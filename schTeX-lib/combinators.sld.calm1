@@ -32,7 +32,6 @@
 
           thrush-syntax λσ~>
           thrush+-syntax σ~>
-          thrush-and-syntax
           thrush*-syntax σ~>*
 
           join wind-pre wind-post wind
