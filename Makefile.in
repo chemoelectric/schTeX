@@ -215,6 +215,7 @@ AUTOCONF = @AUTOCONF@
 AUTOHEADER = @AUTOHEADER@
 AUTOMAKE = @AUTOMAKE@
 AWK = @AWK@
+CALM1 = @CALM1@
 CC = @CC@
 CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
@@ -325,6 +326,8 @@ DISTCLEANFILES = Makefile GNUmakefile
 EXTRA_DIST = silent-rules.mk
 EXTRA_SCRIPTS = 
 BUILT_SOURCES = 
+CALM1_FLAGS = --comment-style=r7rs -D'PACKAGE=$(PACKAGE)' \
+	-D'VERSION=$(VERSION)'
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -724,10 +727,6 @@ install-ps-am:
 
 installcheck-am:
 
-maintainer-clean: maintainer-clean-am
-	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
-	-rm -rf $(top_srcdir)/autom4te.cache
-	-rm -f GNUmakefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 
 mostlyclean: mostlyclean-am
@@ -769,6 +768,29 @@ uninstall-am: uninstall-binPROGRAMS uninstall-libLTLIBRARIES
 .DELETE_ON_ERROR:
 
 @GNU@ include $(top_srcdir)/silent-rules.mk
+
+$(abs_srcdir)/schTeX-lib/%.sld: $(abs_srcdir)/schTeX-lib/%.sld.calm1
+	CALM1_PATH=$(abs_srcdir) $(CALM1) $(CALM1_FLAGS) $(<) -o $(@)
+
+.PHONY: maintainer-build maintainer-clean
+
+$(abs_srcdir)/schTeX-lib/cut.sld: $(abs_srcdir)/schTeX-lib/cut.scm
+maintainer-build:: $(abs_srcdir)/schTeX-lib/cut.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schTeX-lib/cut.sld
+
+$(abs_srcdir)/schTeX-lib/eager-comprehension.sld: \
+	$(abs_srcdir)/schTeX-lib/ec.scm
+maintainer-build:: $(abs_srcdir)/schTeX-lib/eager-comprehension.sld
+maintainer-clean::
+	-rm -f $(abs_srcdir)/schTeX-lib/eager-comprehension.sld
+
+$(abs_srcdir)/schTeX-lib/combinators.sld: \
+	$(abs_srcdir)/schTeX-lib/combinators-macros.calm1
+maintainer-build:: $(abs_srcdir)/schTeX-lib/combinators.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schTeX-lib/combinators.sld
+
+maintainer-build:: $(abs_srcdir)/schTeX-lib/basics.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schTeX-lib/basics.sld
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

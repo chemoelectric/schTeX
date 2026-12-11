@@ -69,7 +69,7 @@ AC_PREREQ([2.72])
 #
 AC_INIT([schTeX],[137.0])
 
-AC_CONFIG_SRCDIR([schTeX-lib/cut.sld])
+AC_CONFIG_SRCDIR([schTeX-lib/ec.scm])
 
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_AUX_DIR([build-aux])
@@ -97,6 +97,7 @@ AC_PROG_SED
 AC_PROG_GREP
 AC_PROG_FGREP
 AC_PROG_EGREP
+AC_CHECK_PROGS([CALM1],[calm1])
 
 # You can use ‘@GNU@’ to make GNU Make constructs unbothersome to
 # Automake. (Often you can use ‘$(eval ...)’ instead, but @GNU@ is

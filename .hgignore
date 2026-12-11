@@ -2,3 +2,5 @@
 .*\.orig$
 ^autom4te\.cache$
 ^___build___$
+
+^tex$
