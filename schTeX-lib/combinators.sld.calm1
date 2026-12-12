@@ -60,7 +60,7 @@
           (only (srfi 1) car+cdr cons* null-list?))
 
   (begin
-            
+    
 ;;;---------------------------------------------------------------------
 
     (define (thrush-maker custom)
@@ -635,25 +635,82 @@
 
     (define-syntax bind*
       (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
-                        if)
+                        begin if)
+
+        ((¶ ())
+         ;;
+         ;; This will catch some cases of missing bodies. Others, such
+         ;; as (define ...) followed by no executable code, might be
+         ;; caught by the (let () ...), although not every Scheme
+         ;; treats it as an error.
+         ;;
+         (syntax-error "the bind* is missing its body"))
 
         ((¶ () body ...)
-         (begin (if #f #f) body ...))
+         ;;
+         ;; After the bindings, the body of the (bind* ...). This is
+         ;; like the body of a (let-values ...).
+         ;;
+         (let () body ...))
 
         ((¶ ((((thrush*-syntax a ...) b ...) => name ...)
              binding ...)
             body ...)
+         ;;
+         ;; A synonym for σ~>*
+         ;;
+         ;; The following will bind x to -1/6:
+         ;;
+         ;;   (((thrush*-syntax 1 2 3) + - /) => x)
+         ;;
+         ;; The following, using SRFI-1, will bind x to "a" and y to
+         ;; "b":
+         ;;
+         ;;   (((thrush*-syntax '("a" . "b")) car+cdr) => x y)
+         ;;
          (let-values (((name ...) (expand-thrush*-syntax
                                    ((thrush*-syntax a ...) b ...))))
            (bind* (binding ...) body ...)))
 
         ((¶ ((((σ~>* a ...) b ...) => name ...) binding ...)
             body ...)
+         ;;
+         ;; A synonym for thrush*-syntax
+         ;;
+         ;; The following will bind x to -1/6:
+         ;;
+         ;;   (((σ~>* 1 2 3) + - /) => x)
+         ;;
+         ;; The following, using SRFI-1, will bind x to "a" and y to
+         ;; "b":
+         ;;
+         ;;   (((σ~>* '("a" . "b")) car+cdr) => x y)
+         ;;
          (let-values (((name ...) (expandσ~>* ((σ~>* a ...) b ...))))
            (bind* (binding ...) body ...)))
 
         ((¶ ((((cps-syntax~>* a ...) b ...) => name ...) binding ...)
             body ...)
+         ;;
+         ;; A synonym for cpsσ~>*
+         ;;
+         ;; Like thrush*-syntax, but for continuation-passing style
+         ;; instead of thrush combination.
+         ;;
+         ;; (This implementation of continuation-passing style does
+         ;; not support multiple-valued procedures. This is so there
+         ;; may be a better chance of macros working in place of
+         ;; procedures.)
+         ;;
+         ;; The following will bind x to -1/6:
+         ;;
+         ;;   (((cps-syntax~>* 1 2 3) (cps +) (cps -) (cps /)) => x)
+         ;;
+         ;; So will this:
+         ;;
+         ;;   (((cps-syntax~>* 1 2 3)
+         ;;     (cps-syntax +) (cps-syntax -) (cps-syntax /)) => x)
+         ;;
          (let-values
              (((name ...)
                (call/cc
@@ -664,6 +721,25 @@
 
         ((¶ ((((cpsσ~>* a ...) b ...) => name ...) binding ...)
             body ...)
+         ;;
+         ;; A synonym for cps-syntax~>*
+         ;;
+         ;; Like σ~>* but for continuation-passing style instead of
+         ;; thrush combination.
+         ;;
+         ;; (This implementation of continuation-passing style does
+         ;; not support multiple-valued procedures. This is so there
+         ;; may be a better chance of macros working in place of
+         ;; procedures.)
+         ;;
+         ;; The following will bind x to -1/6:
+         ;;
+         ;;   (((cpsσ~>* 1 2 3) (cps +) (cps -) (cps /)) => x)
+         ;;
+         ;; So will this:
+         ;;
+         ;;   (((cpsσ~>* 1 2 3) (cpsσ +) (cpsσ -) (cpsσ /)) => x)
+         ;;
          (let-values
              (((name ...)
                (call/cc
@@ -672,9 +748,26 @@
            (bind* (binding ...) body ...)))
 
         ((¶ ((if pred) binding ...) body ...)
+         ;;
+         ;; (if pred) like in SRFI-42. If the test fails, then the
+         ;; (bind* ...) short circuits and returns #f.
+         ;;
          (and pred (bind* (binding ...) body ...)))
 
+        ((¶ ((begin form ...) binding ...) body ...)
+         ;;
+         ;; (begin form ...) like in SRFI-42, allowing arbitrary
+         ;; Scheme code.
+         ;;
+         (begin (if #f #f) form ...
+                (bind* (binding ...) body ...)))
+
         ((¶ ((other => name ...) binding ...) body ...)
+         ;;
+         ;; General binding. For example:
+         ;;
+         ;;   ((lambda () (values 3 4 5)) => x y z)
+         ;;
          (let-values (((name ...) (other)))
            (bind* (binding ...) body ...)))
 
