@@ -632,7 +632,8 @@
          (expand-cps-syntax~>* (a ...)))))
 
     (define-syntax bind*
-      (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*)
+      (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
+                        if)
 
         ((¶ () body ...)
          (begin (if #f #f) body ...))
@@ -667,6 +668,9 @@
                 (lambda (k1)
                   (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
            (bind* (binding ...) body ...)))
+
+        ((¶ ((if pred) binding ...) body ...)
+         (and pred (bind* (binding ...) body ...)))
 
         ((¶ ((other => name ...) binding ...) body ...)
          (let-values (((name ...) (other)))
@@ -735,4 +739,3 @@
 ;;; local variables:
 ;;; coding: utf-8
 ;;; end:
-
