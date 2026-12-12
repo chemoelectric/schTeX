@@ -633,7 +633,7 @@
 
     (define-syntax bind*
       (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
-                        begin if)
+                        begin if not and or)
 
         ((¶ ())
          ;;
@@ -750,15 +750,39 @@
          ;; (if pred) like in SRFI-42. If the test fails, then the
          ;; (bind* ...) short circuits and returns #f.
          ;;
-         (and pred (bind* (binding ...) body ...)))
+         (cond (pred (bind* (binding ...) body ...))
+               (else #f)))
+
+        ((¶ ((not pred) binding ...) body ...)
+         ;;
+         ;; A SRFI-42-like synonym for (if (not pred))
+         ;;
+         (cond (pred #f)
+               (else (bind* (binding ...) body ...))))
+
+        ((¶ ((and pred ...) binding ...) body ...)
+         ;;
+         ;; A SRFI-42-like synonym for (if (and pred ...))
+         ;;
+         (cond ((eq? pred #f) #f)
+               ...
+               (else (bind* (binding ...) body ...))))
+
+        ((¶ ((or pred ...) binding ...) body ...)
+         ;;
+         ;; A SRFI-42-like synonym for (if (or pred ...))
+         ;;
+         (let ((pred^ (cond (pred #t) ... (else #f))))
+           (cond (pred^ (bind* (binding ...) body ...))
+                 (else #f))))
 
         ((¶ ((begin form ...) binding ...) body ...)
          ;;
          ;; (begin form ...) like in SRFI-42, allowing arbitrary
-         ;; Scheme code.
+         ;; Scheme code. You may put (define ...) definitions at the
+         ;; beginning.
          ;;
-         (begin (if #f #f) form ...
-                (bind* (binding ...) body ...)))
+         (let () form ... (bind* (binding ...) body ...)))
 
         ((¶ ((other => name ...) binding ...) body ...)
          ;;
