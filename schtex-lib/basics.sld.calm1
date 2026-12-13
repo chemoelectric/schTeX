@@ -19,7 +19,7 @@
 ;; CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ;; SOFTWARE.
 
-(define-library (schTeX-lib basics)
+(define-library (schtex-lib basics)
 
   (export make-global-constant
           global-constant?

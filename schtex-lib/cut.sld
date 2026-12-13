@@ -19,7 +19,7 @@
 ;; CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ;; SOFTWARE.
 
-(define-library (schTeX-lib cut)
+(define-library (schtex-lib cut)
 
   ;;
   ;; SRFI-26: cut and cute

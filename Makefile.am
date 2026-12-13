@@ -49,25 +49,25 @@ CALM1_FLAGS += --comment-style=r7rs
 CALM1_FLAGS += -D'PACKAGE=$(PACKAGE)'
 CALM1_FLAGS += -D'VERSION=$(VERSION)'
 
-$(abs_srcdir)/schTeX-lib/%.sld: $(abs_srcdir)/schTeX-lib/%.sld.calm1
+$(abs_srcdir)/schtex-lib/%.sld: $(abs_srcdir)/schtex-lib/%.sld.calm1
 	CALM1_PATH=$(abs_srcdir) $(CALM1) $(CALM1_FLAGS) $(<) -o $(@)
 
 .PHONY: maintainer-build maintainer-clean
 
-$(abs_srcdir)/schTeX-lib/cut.sld: $(abs_srcdir)/schTeX-lib/cut.scm
-maintainer-build:: $(abs_srcdir)/schTeX-lib/cut.sld
-maintainer-clean:: ; -rm -f $(abs_srcdir)/schTeX-lib/cut.sld
+$(abs_srcdir)/schtex-lib/cut.sld: $(abs_srcdir)/schtex-lib/cut.scm
+maintainer-build:: $(abs_srcdir)/schtex-lib/cut.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/cut.sld
 
-$(abs_srcdir)/schTeX-lib/eager-comprehension.sld: \
-	$(abs_srcdir)/schTeX-lib/ec.scm
-maintainer-build:: $(abs_srcdir)/schTeX-lib/eager-comprehension.sld
+$(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
+	$(abs_srcdir)/schtex-lib/ec.scm
+maintainer-build:: $(abs_srcdir)/schtex-lib/eager-comprehension.sld
 maintainer-clean::
-	-rm -f $(abs_srcdir)/schTeX-lib/eager-comprehension.sld
+	-rm -f $(abs_srcdir)/schtex-lib/eager-comprehension.sld
 
-$(abs_srcdir)/schTeX-lib/combinators.sld: \
-	$(abs_srcdir)/schTeX-lib/combinators-macros.calm1
-maintainer-build:: $(abs_srcdir)/schTeX-lib/combinators.sld
-maintainer-clean:: ; -rm -f $(abs_srcdir)/schTeX-lib/combinators.sld
+$(abs_srcdir)/schtex-lib/combinators.sld: \
+	$(abs_srcdir)/schtex-lib/combinators-macros.calm1
+maintainer-build:: $(abs_srcdir)/schtex-lib/combinators.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/combinators.sld
 
-maintainer-build:: $(abs_srcdir)/schTeX-lib/basics.sld
-maintainer-clean:: ; -rm -f $(abs_srcdir)/schTeX-lib/basics.sld
+maintainer-build:: $(abs_srcdir)/schtex-lib/basics.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/basics.sld

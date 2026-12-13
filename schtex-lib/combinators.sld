@@ -19,7 +19,7 @@
 ;; CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ;; SOFTWARE.
 
-(define-library (schTeX-lib combinators)
+(define-library (schtex-lib combinators)
 
   (export thrush λ~> lambda~>
           thrush+ ~>

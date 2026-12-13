@@ -67,9 +67,9 @@ AC_PREREQ([2.72])
 # physical realities are determined by consensus amongst PhDs, not by
 # things that are mechanical and can be understood without a PhD.
 #
-AC_INIT([schTeX],[137.0])
+AC_INIT([schtex],[137.0])
 
-AC_CONFIG_SRCDIR([schTeX-lib/ec.scm])
+AC_CONFIG_SRCDIR([schtex-lib/ec.scm])
 
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_AUX_DIR([build-aux])

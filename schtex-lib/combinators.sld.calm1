@@ -19,9 +19,9 @@
 ;; CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 ;; SOFTWARE.
 (@ dnl)
-(@ include "schTeX-lib/combinators-macros.calm1")(@ dnl)
+(@ include "schtex-lib/combinators-macros.calm1")(@ dnl)
 
-(define-library (schTeX-lib combinators)
+(define-library (schtex-lib combinators)
 
   (export thrush λ~> lambda~>
           thrush+ ~>
