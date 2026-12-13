@@ -48,14 +48,15 @@
 
           expand-thrush*-syntax expandσ~>*
           expand-cps-syntax~>* expand-cpsσ~>*
-          bind*
+          bind* goto
 
           lambda-if λif
 
           alternatives cps-alternatives)
 
   (import (scheme base)
-          (only (srfi 1) car+cdr cons* null-list?))
+          (only (srfi 1) car+cdr cons* null-list?)
+          (schtex-lib continuation-capture))
 
   (begin
     
@@ -631,9 +632,11 @@
         ((¶ (a ...))
          (expand-cps-syntax~>* (a ...)))))
 
+    (define goto goto-continuation)
+
     (define-syntax bind*
       (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
-                        nested begin if not and or)
+                        label: nested begin if not and or)
 
         ((¶ ())
          ;;
@@ -763,6 +766,18 @@
                 (lambda (k1)
                   (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
            (bind* (binding ...) body ...)))
+
+        ((¶ (((label: cc a ...) => name ...) binding ...) body ...)
+         ;;
+         ;; Capture a first-class continuation cc and assign the
+         ;; arguments a ... to name ...
+         ;;
+         ;; A subsequent (goto cc b ...) will jump to the
+         ;; label and assign b ... to name ...
+         ;;
+         (bind* ((((σ~>* a ...) current-continuation) => cc name ...)
+                 binding ...)
+                body ...))
 
         ((¶ ((other => name ...) binding ...) body ...)
          ;;
