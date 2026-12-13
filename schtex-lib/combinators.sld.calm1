@@ -638,7 +638,7 @@
 
     (define-syntax bind*
       (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
-                        label: nested begin if not and or)
+                        label: nested begin if not and or when unless)
 
         ((¶ ())
          ;;
@@ -656,6 +656,36 @@
          ;;
          (let () body ...))
 
+        ((¶ ((((thrush*-syntax a ...) b ...) => name ...)
+             binding ...)
+            body ...)
+         (bind*-qualifier ((((thrush*-syntax a ...) b ...) => name ...)
+                           binding ...)
+                          body ...))
+
+        ((¶ ((((σ~>* a ...) b ...) => name ...) binding ...)
+            body ...)
+         (bind*-qualifier ((((σ~>* a ...) b ...) => name ...)
+                           binding ...)
+                          body ...))
+
+        ((¶ ((((cps-syntax~>* a ...) b ...) => name ...) binding ...)
+            body ...)
+         (bind*-qualifier ((((cps-syntax~>* a ...) b ...) => name ...)
+                           binding ...)
+                          body ...))
+
+        ((¶ ((((cpsσ~>* a ...) b ...) => name ...) binding ...)
+            body ...)
+         (bind*-qualifier ((((cpsσ~>* a ...) b ...) => name ...)
+                           binding ...)
+                          body ...))
+
+        ((¶ (((label: cc a ...) => name ...) binding ...) body ...)
+         (bind*-qualifier (((label: cc a ...) => name ...)
+                           binding ...)
+                          body ...))
+
         ((¶ ((begin form ...) binding ...) body ...)
          (bind*-qualifier ((begin form ...) binding ...) body ...))
 
@@ -671,9 +701,28 @@
         ((¶ ((or pred ...) binding ...) body ...)
          (bind*-qualifier ((or pred ...) binding ...) body ...))
 
+        ((¶ ((when pred) binding ...) body ...)
+         (bind*-qualifier ((when pred) binding ...) body ...))
+
+        ((¶ ((unless pred) binding ...) body ...)
+         (bind*-qualifier ((unless pred) binding ...) body ...))
+
         ((¶ ((nested qualifier ...) binding ...) body ...)
          (bind*-qualifier ((nested qualifier ...) binding ...)
                           body ...))
+
+        ((¶ ((other => name ...) binding ...) body ...)
+         (bind*-qualifier ((other => name ...) binding ...) body ...))
+
+        ((¶ ((anything-else ...) binding ...) body ...)
+         (syntax-error "unrecognized bind* syntax:"
+                       anything-else ...))
+
+        ))
+
+    (define-syntax bind*-qualifier
+      (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
+                        label: nested begin if not and or when unless)
 
         ((¶ ((((thrush*-syntax a ...) b ...) => name ...)
              binding ...)
@@ -781,20 +830,6 @@
                  binding ...)
                 body ...))
 
-        ((¶ ((other => name ...) binding ...) body ...)
-         ;;
-         ;; General binding. For example:
-         ;;
-         ;;   ((lambda () (values 3 4 5)) => x y z)
-         ;;
-         (let-values (((name ...) (other)))
-           (bind* (binding ...) body ...)))
-
-        ))
-
-    (define-syntax bind*-qualifier
-      (syntax-rules (nested begin if not and or)
-
         ((¶ ((begin form ...) binding ...) body ...)
          ;;
          ;; (begin form ...) like in SRFI-42, allowing arbitrary
@@ -834,6 +869,18 @@
                 (bind* (binding ...) body ...))
                (else #f)))
 
+        ((¶ ((when pred) binding ...) body ...)
+         ;;
+         ;; A synonym for (if pred). For consistency with R⁷RS.
+         ;;
+         (bind*-qualifier ((if pred) binding ...) body ...))
+
+        ((¶ ((unless pred) binding ...) body ...)
+         ;;
+         ;; A synonym for (not pred). For consistency with R⁷RS.
+         ;;
+         (bind*-qualifier ((not pred) binding ...) body ...))
+
         ((¶ ((nested) binding ...) body ...)
          (bind* (binding ...) body ...))
         ((¶ ((nested qualifier) binding ...) body ...)
@@ -846,6 +893,19 @@
                            (nested qualifier* ...)
                            binding ...)
                           body ...))
+
+        ((¶ ((other => name ...) binding ...) body ...)
+         ;;
+         ;; General binding. For example:
+         ;;
+         ;;   ((lambda () (values 3 4 5)) => x y z)
+         ;;
+         (let-values (((name ...) (other)))
+           (bind* (binding ...) body ...)))
+
+        ((¶ ((anything-else ...) binding ...) body ...)
+         (syntax-error "unrecognized bind* qualifier:"
+                       anything-else ...))
 
         ))
 
