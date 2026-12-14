@@ -635,36 +635,10 @@
     (define goto goto-continuation)
 
     (define-syntax bind*
-      (syntax-rules ()
-
-        ((¶ ())
-         ;;
-         ;; This will catch some cases of missing bodies. Others, such
-         ;; as (define ...) followed by no executable code, might be
-         ;; caught by the (let () ...), although not every Scheme
-         ;; treats it as an error.
-         ;;
-         (syntax-error "the bind* is missing its body"))
-
-        ((¶ () body ...)
-         ;;
-         ;; After the bindings, the body of the (bind* ...). This is
-         ;; like the body of a (let-values ...).
-         ;;
-         (let () body ...))
-
-        ((¶ (binding bindings ...) body ...)
-         (bind*-binding (binding bindings ...) body ...))        
-
-        ))
-
-    (define-syntax bind*-binding
       (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
                         label: nested begin if not and or when unless)
 
-        ((¶ ((((thrush*-syntax a ...) b ...) => name ...)
-             bindings ...)
-            body ...)
+        ((¶ (((thrush*-syntax a ...) b ...) => name ...) rules ...)
          ;;
          ;; A synonym for σ~>*
          ;;
@@ -679,10 +653,9 @@
          ;;
          (let-values (((name ...) (expand-thrush*-syntax
                                    ((thrush*-syntax a ...) b ...))))
-           (bind* (bindings ...) body ...)))
+           (bind* rules ...)))
 
-        ((¶ ((((σ~>* a ...) b ...) => name ...) bindings ...)
-            body ...)
+        ((¶ (((σ~>* a ...) b ...) => name ...) rules ...)
          ;;
          ;; A synonym for thrush*-syntax
          ;;
@@ -696,10 +669,9 @@
          ;;   (((σ~>* '("a" . "b")) car+cdr) => x y)
          ;;
          (let-values (((name ...) (expandσ~>* ((σ~>* a ...) b ...))))
-           (bind* (bindings ...) body ...)))
+           (bind* rules ...)))
 
-        ((¶ ((((cps-syntax~>* a ...) b ...) => name ...) bindings ...)
-            body ...)
+        ((¶ (((cps-syntax~>* a ...) b ...) => name ...) rules ...)
          ;;
          ;; A synonym for cpsσ~>*
          ;;
@@ -726,10 +698,9 @@
                 (lambda (k1)
                   (expand-cps-syntax~>*
                    ((cps-syntax~>* k1 a ...) b ...))))))
-           (bind* (bindings ...) body ...)))
+           (bind* rules ...)))
 
-        ((¶ ((((cpsσ~>* a ...) b ...) => name ...) bindings ...)
-            body ...)
+        ((¶ (((cpsσ~>* a ...) b ...) => name ...) rules ...)
          ;;
          ;; A synonym for cps-syntax~>*
          ;;
@@ -754,11 +725,11 @@
                (call/cc
                 (lambda (k1)
                   (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
-           (bind* (bindings ...) body ...)))
+           (bind* rules ...)))
 
-        ((¶ ((label: cc) bindings ...) body ...)
-         (bind* (((label: cc) =>) bindings ...) body ...))
-        ((¶ (((label: cc a ...) => name ...) bindings ...) body ...)
+        ((¶ (label: cc) rules ...)
+         (bind* ((label: cc) =>) rules ...))
+        ((¶ ((label: cc a ...) => name ...) rules ...)
          ;;
          ;; Capture a first-class continuation cc and assign the
          ;; arguments a ... to name ...
@@ -766,85 +737,91 @@
          ;; A subsequent (goto cc b ...) will jump to the
          ;; label and assign b ... to name ...
          ;;
-         (bind* ((((σ~>* a ...) current-continuation) => cc name ...)
-                 bindings ...)
-                body ...))
+         (bind* (((σ~>* a ...) current-continuation) => cc name ...)
+                rules ...))
 
-        ((¶ ((begin form ...) bindings ...) body ...)
+        ((¶ (begin form ...) rules ...)
          ;;
          ;; (begin form ...) like in SRFI-42, allowing arbitrary
          ;; Scheme code. You may put (define ...) definitions at the
          ;; beginning.
          ;;
-         (let () form ... (bind* (bindings ...) body ...)))
+         (let () form ... (bind* rules ...)))
 
-        ((¶ ((if pred) bindings ...) body ...)
+        ((¶ (if pred) rules ...)
          ;;
          ;; (if pred) like in SRFI-42. If the test fails, then the
          ;; (bind* ...) short circuits and returns #f.
          ;;
-         (cond (pred (bind* (bindings ...) body ...))
-               (else #f)))
+         (cond (pred (bind* rules ...))
+               (else (bind* #f))))
 
-        ((¶ ((not pred) bindings ...) body ...)
+        ((¶ (not pred) rules ...)
          ;;
          ;; A SRFI-42-like synonym for (if (not pred))
          ;;
-         (cond (pred #f)
-               (else (bind* (bindings ...) body ...))))
+         (cond (pred (bind* #f))
+               (else (bind* rules ...))))
 
-        ((¶ ((and pred ...) bindings ...) body ...)
+        ((¶ (and pred ...) rules ...)
          ;;
          ;; A SRFI-42-like synonym for (if (and pred ...))
          ;;
-         (cond ((eq? pred #f) #f)
+         (cond ((eq? pred #f) (bind* #f))
                ...
-               (else (bind* (bindings ...) body ...))))
+               (else (bind* rules ...))))
 
-        ((¶ ((or pred ...) bindings ...) body ...)
+        ((¶ (or pred ...) rules ...)
          ;;
          ;; A SRFI-42-like synonym for (if (or pred ...))
          ;;
          (cond ((cond (pred #t) ... (else #f))
-                (bind* (bindings ...) body ...))
-               (else #f)))
+                (bind* rules ...))
+               (else (bind* #f))))
 
-        ((¶ ((when pred) bindings ...) body ...)
+        ((¶ (when pred) rules ...)
          ;;
          ;; A synonym for (if pred). For consistency with R⁷RS.
          ;;
-         (bind*-binding ((if pred) bindings ...) body ...))
+         (bind* (if pred) rules ...))
 
-        ((¶ ((unless pred) bindings ...) body ...)
+        ((¶ (unless pred) rules ...)
          ;;
          ;; A synonym for (not pred). For consistency with R⁷RS.
          ;;
-         (bind*-binding ((not pred) bindings ...) body ...))
+         (bind* (not pred) rules ...))
 
-        ((¶ ((nested) bindings ...) body ...)
-         (bind* (bindings ...) body ...))
-        ((¶ ((nested binding) bindings ...) body ...)
-         (bind*-binding (binding bindings ...) body ...))
-        ((¶ ((nested binding binding* ...) bindings ...) body ...)
+        ((¶ (nested) rules ...)
+         (bind* rules ...))
+        ((¶ (nested rule) rules ...)
+         (bind* rule rules ...))
+        ((¶ (nested rule rule* ...) rules ...)
          ;;
-         ;; SRFI-42-like nesting of bindings.
+         ;; SRFI-42-like nesting of rules.
          ;;
-         (bind*-binding (binding
-                         (nested binding* ...)
-                         bindings ...)
-                        body ...))
+         (bind* rule (nested rule* ...) rules ...))
 
-        ((¶ ((other => name ...) bindings ...) body ...)
+        ((¶ (other => name ...) rules ...)
          ;;
          ;; General binding. For example:
          ;;
          ;;   ((lambda () (values 3 4 5)) => x y z)
          ;;
          (let-values (((name ...) (other)))
-           (bind* (bindings ...) body ...)))
+           (bind* rules ...)))
 
-        ((¶ (anything-else bindings ...) body ...)
-         (syntax-error "unrecognized bind* binding:" anything-else))
+        ((¶ (anything ...) rules ...)
+         ;;
+         ;; Bare parentheses are a synonym for “nested”
+         ;;
+         (bind* (nested anything ...) rules ...))
+
+        ((¶)
+         (values))
+        ((¶ anything-else)
+         anything-else)
+        ((¶ anything-else rules ...)
+         (anything-else (bind* rules ...)))
 
         ))
 
