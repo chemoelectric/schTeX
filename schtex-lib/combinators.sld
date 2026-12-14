@@ -753,43 +753,37 @@
          ;; (if pred) like in SRFI-42. If the test fails, then the
          ;; (bind* ...) short circuits and returns #f.
          ;;
-         (cond (pred (bind* rules ...))
-               (else (bind* #f))))
+         (bind*-if pred (rules ...)))
 
         ((¶ (not pred) rules ...)
          ;;
          ;; A SRFI-42-like synonym for (if (not pred))
          ;;
-         (cond (pred (bind* #f))
-               (else (bind* rules ...))))
+         (bind*-if (not pred) (rules ...)))
 
         ((¶ (and pred ...) rules ...)
          ;;
          ;; A SRFI-42-like synonym for (if (and pred ...))
          ;;
-         (cond ((eq? pred #f) (bind* #f))
-               ...
-               (else (bind* rules ...))))
+         (bind*-if (and pred ...) (rules ...)))
 
         ((¶ (or pred ...) rules ...)
          ;;
          ;; A SRFI-42-like synonym for (if (or pred ...))
          ;;
-         (cond ((cond (pred #t) ... (else #f))
-                (bind* rules ...))
-               (else (bind* #f))))
+         (bind*-if (or pred ...) (rules ...)))
 
         ((¶ (when pred) rules ...)
          ;;
          ;; A synonym for (if pred). For consistency with R⁷RS.
          ;;
-         (bind* (if pred) rules ...))
+         (bind*-if pred (rules ...)))
 
         ((¶ (unless pred) rules ...)
          ;;
          ;; A synonym for (not pred). For consistency with R⁷RS.
          ;;
-         (bind* (not pred) rules ...))
+         (bind*-if (not pred) (rules ...)))
 
         ((¶ (nested) rules ...)
          (bind* rules ...))
@@ -818,6 +812,13 @@
          (anything-else (bind* rules ...)))
 
         ))
+
+    (define-syntax bind*-if
+      (syntax-rules ()
+        ((_ pred (rules ...))
+         (if pred
+           (bind* rules ...)
+           (bind* #f)))))
 
 ;;;-------------------------------------------------------------------
 ;;;
