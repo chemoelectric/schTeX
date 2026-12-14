@@ -606,7 +606,7 @@ PACKAGE_STRING='schtex 137.0'
 PACKAGE_BUGREPORT=''
 PACKAGE_URL=''
 
-ac_unique_file="schtex-lib/ec.scm"
+ac_unique_file="schtex.egg.in.calm1"
 # Factoring default headers for most tests.
 ac_includes_default="\
 #include <stddef.h>
@@ -5390,6 +5390,8 @@ printf "%s\n" "$as_me: WARNING: Please consider installing and using GNU Make:
    ac_config_files="$ac_config_files GNUmakefile:Makefile.in"
 
 }
+ac_config_files="$ac_config_files schtex.egg"
+
 
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
@@ -6150,6 +6152,7 @@ do
     "depfiles") CONFIG_COMMANDS="$CONFIG_COMMANDS depfiles" ;;
     "Makefile") CONFIG_FILES="$CONFIG_FILES Makefile" ;;
     "GNUmakefile") CONFIG_FILES="$CONFIG_FILES GNUmakefile:Makefile.in" ;;
+    "schtex.egg") CONFIG_FILES="$CONFIG_FILES schtex.egg" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;
   esac

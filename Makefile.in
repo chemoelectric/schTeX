@@ -128,7 +128,7 @@ DIST_COMMON = $(srcdir)/Makefile.am $(top_srcdir)/configure \
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 mkinstalldirs = $(install_sh) -d
-CONFIG_CLEAN_FILES =
+CONFIG_CLEAN_FILES = schtex.egg
 CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)"
 PROGRAMS = $(bin_PROGRAMS)
@@ -179,7 +179,7 @@ am__can_run_installinfo = \
     *) (install-info --version) >/dev/null 2>&1;; \
   esac
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
-am__DIST_COMMON = $(srcdir)/Makefile.in \
+am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/schtex.egg.in \
 	$(top_srcdir)/build-aux/compile \
 	$(top_srcdir)/build-aux/config.guess \
 	$(top_srcdir)/build-aux/config.sub \
@@ -322,8 +322,14 @@ ACLOCAL_AMFLAGS = -I m4 --install
 AUTOMAKE_OPTIONS = -Wno-portability
 lib_LTLIBRARIES = 
 CLEANFILES = 
-DISTCLEANFILES = Makefile GNUmakefile
-EXTRA_DIST = silent-rules.mk
+DISTCLEANFILES = Makefile GNUmakefile schtex.egg
+EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
+	schtex-lib/cut.scm schtex-lib/cut.sld.calm1 schtex-lib/cut.sld \
+	schtex-lib/ec.scm schtex-lib/eager-comprehension.sld.calm1 \
+	schtex-lib/eager-comprehension.sld \
+	schtex-lib/combinators-macros.calm1 \
+	schtex-lib/combinators.sld.calm1 schtex-lib/combinators.sld \
+	schtex-lib/basics.sld.calm1 schtex-lib/basics.sld
 EXTRA_SCRIPTS = 
 BUILT_SOURCES = 
 CALM1_FLAGS = --comment-style=r7rs -D'PACKAGE=$(PACKAGE)' \
@@ -365,6 +371,8 @@ $(top_srcdir)/configure: @MAINTAINER_MODE_TRUE@ $(am__configure_deps)
 $(ACLOCAL_M4): @MAINTAINER_MODE_TRUE@ $(am__aclocal_m4_deps)
 	$(am__cd) $(srcdir) && $(ACLOCAL) $(ACLOCAL_AMFLAGS)
 $(am__aclocal_m4_deps):
+schtex.egg: $(top_builddir)/config.status $(srcdir)/schtex.egg.in
+	cd $(top_builddir) && $(SHELL) ./config.status $@
 install-binPROGRAMS: $(bin_PROGRAMS)
 	@$(NORMAL_INSTALL)
 	@list='$(bin_PROGRAMS)'; test -n "$(bindir)" || list=; \
@@ -772,7 +780,13 @@ uninstall-am: uninstall-binPROGRAMS uninstall-libLTLIBRARIES
 $(abs_srcdir)/schtex-lib/%.sld: $(abs_srcdir)/schtex-lib/%.sld.calm1
 	CALM1_PATH=$(abs_srcdir) $(CALM1) $(CALM1_FLAGS) $(<) -o $(@)
 
+$(abs_srcdir)/%: $(abs_srcdir)/%.calm1
+	CALM1_PATH=$(abs_srcdir) $(CALM1) $(CALM1_FLAGS) $(<) -o $(@)
+
 .PHONY: maintainer-build maintainer-clean
+
+maintainer-build:: $(abs_srcdir)/schtex.egg.in
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex.egg.in
 
 $(abs_srcdir)/schtex-lib/cut.sld: $(abs_srcdir)/schtex-lib/cut.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/cut.sld

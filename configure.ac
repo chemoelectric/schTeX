@@ -69,7 +69,7 @@ AC_PREREQ([2.72])
 #
 AC_INIT([schtex],[137.0])
 
-AC_CONFIG_SRCDIR([schtex-lib/ec.scm])
+AC_CONFIG_SRCDIR([schtex.egg.in.calm1])
 
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_AUX_DIR([build-aux])
@@ -106,6 +106,7 @@ AC_SUBST([GNU],[])
 
 CHEM_REQUIRE_GNU_MAKE_IN_PATH
 CHEM_CONFIG_MAKEFILES
+AC_CONFIG_FILES([schtex.egg])
 
 AC_OUTPUT
 

@@ -1,0 +1,54 @@
+((author "Barry Schwartz")
+ (synopsis "schTeX: a port of TeX to Scheme")
+ (version "(@ VERSION)")
+ (license "MIT")
+ (category doc-tools)
+ (dependencies (chicken "6.0.0")
+               srfi-1)
+ #;(test-dependencies scsh-process test)
+ (component-options (csc-options -O2 -d1))
+ (components
+;;;  (program schtex
+;;;           (source "@srcdir@/schtex.scm")
+;;;           (component-dependencies
+;;;            schtex-lib.basics))
+;;;  (extension schtex-lib.version
+;;;             (source "@srcdir@/schtex-lib/version.sld")
+;;;             (component-dependencies
+;;;              schtex-lib.format))
+;;;  (extension schtex-lib.format
+;;;             (source "@srcdir@/schtex-lib/format.sld")
+;;;             (component-dependencies
+;;;              schtex-lib.uc-string))
+;;;  (extension schtex-lib.match
+;;;             (source "@srcdir@/schtex-lib/match.sld"))
+;;;  (extension schtex-lib.snobol-match
+;;;             (source "@srcdir@/schtex-lib/snobol-match.sld")
+;;;             (component-dependencies schtex-lib.uc-string))
+;;;  (extension schtex-lib.snobol-char-set
+;;;             (source "@srcdir@/schtex-lib/snobol-char-set.sld")
+;;;             (component-dependencies schtex-lib.uc-string))
+;;;  (extension schtex-lib.uc-string
+;;;             (source "@srcdir@/schtex-lib/uc-string.sld")
+;;;             (component-dependencies
+;;;              schtex-lib.define-record-factory))
+;;;  (extension schtex-lib.co-expression
+;;;             (source "@srcdir@/schtex-lib/co-expression.sld"))
+  (extension schtex-lib.combinators
+             (source "@srcdir@/schtex-lib/combinators.sld")
+             (component-dependencies
+              schtex-lib.continuation-capture))
+  (extension schtex-lib.continuation-capture
+             (source "@srcdir@/schtex-lib/continuation-capture.sld"))
+  (extension schtex-lib.cut
+             (source "@srcdir@/schtex-lib/cut.sld"))
+  (extension schtex-lib.eager-comprehension
+             (source "@srcdir@/schtex-lib/eager-comprehension.sld"))
+;;;  (extension schtex-lib.define-record-factory
+;;;             (source "@srcdir@/schtex-lib/define-record-factory.sld"))
+  ))
+
+;;; local variables:
+;;; mode: scheme
+;;; coding: utf-8
+;;; end:
