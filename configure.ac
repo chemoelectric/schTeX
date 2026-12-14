@@ -26,46 +26,20 @@ AC_PREREQ([2.72])
 #   4π³+π²+π − 1/(24(4π³+π²+π))
 #
 # This is a formula for the inverse of the fine structure constant. It
-# is based on a toroidal model of the electron derived from Maxwell’s
-# electromagnetic theory.
+# is based on a model of the electron as a toroid of immensely kinetic
+# little waves within Maxwell’s electromagnetic medium.
 #
-# You will not find this model in physics textbooks. Physicists
-# rejected Maxwell’s theory in the 1890s, declaring incorrectly that
-# there is no electromagnetic medium. They now almost never reëvaluate
-# a conclusion once they have reached it. They sometimes use Maxwell’s
-# equations, but only when it suits them, and they treat the “speed of
-# light” differently from how Maxwell intended. There is an
-# electromagnetic medium and c is a speed unaffected by who is looking
-# at it. There is a Michelson-Morley effect because the interferometer
-# is itself made of waves in the medium. Thus all of theoretical
-# physics developed after the rejection of the medium must be
-# discarded. It is simple as that.
+# James Clerk Maxwell’s theory of electromagnetism surely is banned
+# from online physics forums, so do not use this formula in one of
+# those. There is supposed to be no medium. They are very strict that
+# you should speak only orthodox doctrine.
 #
-# But no, c not being the same for all “observers” does not mean you
-# can make a starship. You would exceed the capacity of the medium and
-# be crushed. Even if you impossibly avoided being crushed, you would
-# become unstructured waves. A starship is made of structured
-# electromagnetic waves, and so are you. The waves cannot exceed c
-# relative to the medium.
-#
-# Inertial mass is proportional to the kinetic energy of those waves.
-# Gravitation and gravitational “time dilation” are due to wave-speed
-# gradients. This is all an intuitive mechanical picture in ordinary
-# Euclidean space, once grasped.
-#
-# There is no “time dilation” due to motion. The Twin Paradox is a
-# disproof of Special Relativity—it requires the amount of asymmetric
-# aging depend on time in coasting motion, which is ridiculous. That
-# is a physical effect with no cause! The usual claim the pivot causes
-# the asymmetry is a brainless sophistry, because the pivot has no
-# control over the quantity. This disproof of Relativity is what set
-# the author looking for a different theory.
-#
-# Do not use this theory in physics exchanges. You will be banned.
-# Expect a skeptical public who may not try to understand, for they
-# defer to authority. Neil de Grasse Tyson has taught them that
-# physical realities are determined by consensus amongst PhDs, not by
-# things that are mechanical and can be understood without a PhD.
+# The author’s degree, however, was in electrical engineering, so he
+# can ignore physics dogma. If matter be made of electromagnetic
+# waves, then the Michelson-Morley experiment requires no explanation
+# and the medium does exist. Also inertial mass is immediately
+# explained, and gravitation and clock slowing can be derived as
+# gradients in the pace of wave motion.
 #
 AC_INIT([schtex],[137.0])
 
