@@ -326,8 +326,9 @@ lib_LTLIBRARIES =
 CLEANFILES = 
 DISTCLEANFILES = Makefile GNUmakefile schtex.egg
 EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
-	schtex-lib/cut.scm schtex-lib/cut.sld.calm1 schtex-lib/cut.sld \
-	schtex-lib/ec.scm schtex-lib/eager-comprehension.sld.calm1 \
+	schtex-lib/continuation-capture.sld schtex-lib/cut.scm \
+	schtex-lib/cut.sld.calm1 schtex-lib/cut.sld schtex-lib/ec.scm \
+	schtex-lib/eager-comprehension.sld.calm1 \
 	schtex-lib/eager-comprehension.sld \
 	schtex-lib/combinators-macros.calm1 \
 	schtex-lib/combinators.sld.calm1 schtex-lib/combinators.sld \
@@ -335,8 +336,9 @@ EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
 EXTRA_SCRIPTS = 
 BUILT_SOURCES = 
 SCHTEX_SRC = 
-SCHTEXLIB_SRC = schtex-lib/cut.sld schtex-lib/eager-comprehension.sld \
-	schtex-lib/combinators.sld schtex-lib/basics.sld
+SCHTEXLIB_SRC = schtex-lib/continuation-capture.sld schtex-lib/cut.sld \
+	schtex-lib/eager-comprehension.sld schtex-lib/combinators.sld \
+	schtex-lib/basics.sld
 CALM1_FLAGS = --comment-style=r7rs -D'PACKAGE=$(PACKAGE)' \
 	-D'VERSION=$(VERSION)'
 all: $(BUILT_SOURCES)

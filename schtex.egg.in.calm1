@@ -6,7 +6,6 @@
  (dependencies (chicken "6.0.0")
                srfi-1)
  #;(test-dependencies scsh-process test)
- (component-options (csc-options -O2 -d1))
  (components
 ;;;  (program schtex
 ;;;           (source "@srcdir@/schtex.scm")
