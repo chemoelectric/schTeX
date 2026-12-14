@@ -810,12 +810,6 @@
          (let-values (((name ...) (other)))
            (bind* rules ...)))
 
-        ((¶ (anything ...) rules ...)
-         ;;
-         ;; Bare parentheses are a synonym for “nested”
-         ;;
-         (bind* (nested anything ...) rules ...))
-
         ((¶)
          (values))
         ((¶ anything-else)
