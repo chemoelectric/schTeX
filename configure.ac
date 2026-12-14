@@ -38,8 +38,8 @@ AC_PREREQ([2.72])
 # can ignore physics dogma. If matter be made of electromagnetic
 # waves, then the Michelson-Morley experiment requires no explanation
 # and the medium does exist. Also inertial mass is immediately
-# explained, and gravitation and clock slowing can be derived as
-# gradients in the pace of wave motion.
+# explained as internal kinetic energy, and gravitation and clock
+# slowing can be derived as gradients in the pace of wave motion.
 #
 AC_INIT([schtex],[137.0])
 
