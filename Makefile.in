@@ -219,6 +219,8 @@ CALM1 = @CALM1@
 CC = @CC@
 CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
+CHICKEN_INSTALL = @CHICKEN_INSTALL@
+CHICKEN_UNINSTALL = @CHICKEN_UNINSTALL@
 CPPFLAGS = @CPPFLAGS@
 CSCOPE = @CSCOPE@
 CTAGS = @CTAGS@
@@ -332,6 +334,9 @@ EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
 	schtex-lib/basics.sld.calm1 schtex-lib/basics.sld
 EXTRA_SCRIPTS = 
 BUILT_SOURCES = 
+SCHTEX_SRC = 
+SCHTEXLIB_SRC = schtex-lib/cut.sld schtex-lib/eager-comprehension.sld \
+	schtex-lib/combinators.sld schtex-lib/basics.sld
 CALM1_FLAGS = --comment-style=r7rs -D'PACKAGE=$(PACKAGE)' \
 	-D'VERSION=$(VERSION)'
 all: $(BUILT_SOURCES)
@@ -782,6 +787,12 @@ $(abs_srcdir)/schtex-lib/%.sld: $(abs_srcdir)/schtex-lib/%.sld.calm1
 
 $(abs_srcdir)/%: $(abs_srcdir)/%.calm1
 	CALM1_PATH=$(abs_srcdir) $(CALM1) $(CALM1_FLAGS) $(<) -o $(@)
+
+.PHONY: build-chicken
+build-chicken: $(SCHTEX_SRC) $(SCHTEXLIB_SRC)
+	$(CHICKEN_INSTALL) -n 2>&1 | \
+	  $(SED) -e '/^Warning: indirect export of syntax binding in module/d' \
+	         -e '/^[[:space:]]*$$/d'
 
 .PHONY: maintainer-build maintainer-clean
 

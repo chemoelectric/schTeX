@@ -72,6 +72,8 @@ AC_PROG_GREP
 AC_PROG_FGREP
 AC_PROG_EGREP
 AC_CHECK_PROGS([CALM1],[calm1])
+AC_CHECK_PROGS([CHICKEN_INSTALL],[chicken-install])
+AC_CHECK_PROGS([CHICKEN_UNINSTALL],[chicken-uninstall])
 
 # You can use ‘@GNU@’ to make GNU Make constructs unbothersome to
 # Automake. (Often you can use ‘$(eval ...)’ instead, but @GNU@ is

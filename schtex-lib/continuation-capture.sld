@@ -52,7 +52,7 @@
   (begin
 
     (cond-expand
-      (chicken (values))
+      (chicken (if #f #f))
       (else
        (define-record-type <continuation>
          (%%make-continuation proc)

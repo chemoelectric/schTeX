@@ -39,6 +39,9 @@ EXTRA_PROGRAMS =
 EXTRA_SCRIPTS =
 BUILT_SOURCES =
 
+SCHTEX_SRC =
+SCHTEXLIB_SRC =
+
 EXTRA_DIST += silent-rules.mk
 
 DISTCLEANFILES += Makefile
@@ -55,6 +58,12 @@ $(abs_srcdir)/schtex-lib/%.sld: $(abs_srcdir)/schtex-lib/%.sld.calm1
 $(abs_srcdir)/%: $(abs_srcdir)/%.calm1
 	CALM1_PATH=$(abs_srcdir) $(CALM1) $(CALM1_FLAGS) $(<) -o $(@)
 
+.PHONY: build-chicken
+build-chicken: $(SCHTEX_SRC) $(SCHTEXLIB_SRC)
+	$(CHICKEN_INSTALL) -n 2>&1 | \
+	  $(SED) -e '/^Warning: indirect export of syntax binding in module/d' \
+	         -e '/^[[:space:]]*$$/d'
+
 .PHONY: maintainer-build maintainer-clean
 
 maintainer-build:: $(abs_srcdir)/schtex.egg.in
@@ -63,12 +72,16 @@ EXTRA_DIST += schtex.egg.in.calm1
 EXTRA_DIST += schtex.egg.in
 DISTCLEANFILES += schtex.egg
 
+EXTRA_DIST += schtex-lib/continuation-capture.sld
+SCHTEXLIB_SRC += schtex-lib/continuation-capture.sld
+
 $(abs_srcdir)/schtex-lib/cut.sld: $(abs_srcdir)/schtex-lib/cut.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/cut.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/cut.sld
 EXTRA_DIST += schtex-lib/cut.scm
 EXTRA_DIST += schtex-lib/cut.sld.calm1
 EXTRA_DIST += schtex-lib/cut.sld
+SCHTEXLIB_SRC += schtex-lib/cut.sld
 
 $(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
 	$(abs_srcdir)/schtex-lib/ec.scm
@@ -78,6 +91,7 @@ maintainer-clean::
 EXTRA_DIST += schtex-lib/ec.scm
 EXTRA_DIST += schtex-lib/eager-comprehension.sld.calm1
 EXTRA_DIST += schtex-lib/eager-comprehension.sld
+SCHTEXLIB_SRC += schtex-lib/eager-comprehension.sld
 
 $(abs_srcdir)/schtex-lib/combinators.sld: \
 	$(abs_srcdir)/schtex-lib/combinators-macros.calm1
@@ -86,8 +100,10 @@ maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/combinators.sld
 EXTRA_DIST += schtex-lib/combinators-macros.calm1
 EXTRA_DIST += schtex-lib/combinators.sld.calm1
 EXTRA_DIST += schtex-lib/combinators.sld
+SCHTEXLIB_SRC += schtex-lib/combinators.sld
 
 maintainer-build:: $(abs_srcdir)/schtex-lib/basics.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/basics.sld
 EXTRA_DIST += schtex-lib/basics.sld.calm1
 EXTRA_DIST += schtex-lib/basics.sld
+SCHTEXLIB_SRC += schtex-lib/basics.sld
