@@ -650,10 +650,19 @@
     (define goto goto-continuation)
 
     (define-syntax bind*
+      (syntax-rules ()
+        ((¶)
+         (values))
+        ((¶ rule)
+         (bind*-rule (bind*-dispatch bind* ()) rule))
+        ((¶ rule rule* ...)
+         (bind*-rule (bind*-dispatch bind* (rule* ...)) rule))))
+
+    (define-syntax bind*-rule
       (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
                         label nested begin if not and or when unless)
 
-        ((¶ (((thrush*-syntax a ...) b ...) => name ...) rules ...)
+        ((¶ (k ...) (((thrush*-syntax a ...) b ...) => name ...))
          ;;
          ;; A synonym for σ~>*
          ;;
@@ -666,10 +675,9 @@
          ;;
          ;;   (((thrush*-syntax '("a" . "b")) car+cdr) => x y)
          ;;
-         (bind*-dispatch bind*-σ~>* bind* ((a ...) (b ...) (name ...))
-                         (rules ...)))
+         (k ... bind*-σ~>* ((a ...) (b ...) (name ...))))
 
-        ((¶ (((σ~>* a ...) b ...) => name ...) rules ...)
+        ((¶ (k ...) (((σ~>* a ...) b ...) => name ...))
          ;;
          ;; A synonym for thrush*-syntax
          ;;
@@ -682,10 +690,9 @@
          ;;
          ;;   (((σ~>* '("a" . "b")) car+cdr) => x y)
          ;;
-         (bind*-dispatch bind*-σ~>* bind* ((a ...) (b ...) (name ...))
-                         (rules ...)))
+         (k ... bind*-σ~>* ((a ...) (b ...) (name ...))))
 
-        ((¶ (((cps-syntax~>* a ...) b ...) => name ...) rules ...)
+        ((¶ (k ...) (((cps-syntax~>* a ...) b ...) => name ...))
          ;;
          ;; A synonym for cpsσ~>*
          ;;
@@ -706,10 +713,9 @@
          ;;   (((cps-syntax~>* 1 2 3)
          ;;     (cps-syntax +) (cps-syntax -) (cps-syntax /)) => x)
          ;;
-         (bind*-dispatch bind*-cpsσ~>* bind*
-                         ((a ...) (b ...) (name ...)) (rules ...)))
+         (k ... bind*-cpsσ~>* ((a ...) (b ...) (name ...))))
 
-        ((¶ (((cpsσ~>* a ...) b ...) => name ...) rules ...)
+        ((¶ (k ...) (((cpsσ~>* a ...) b ...) => name ...))
          ;;
          ;; A synonym for cps-syntax~>*
          ;;
@@ -729,12 +735,11 @@
          ;;
          ;;   (((cpsσ~>* 1 2 3) (cpsσ +) (cpsσ -) (cpsσ /)) => x)
          ;;
-         (bind*-dispatch bind*-cpsσ~>* bind*
-                         ((a ...) (b ...) (name ...)) (rules ...)))
+         (k ... bind*-cpsσ~>* ((a ...) (b ...) (name ...))))
 
-        ((¶ (label cc) rules ...)
-         (bind*-label (cc () ()) (rules ...)))
-        ((¶ ((label cc a ...) => name ...) rules ...)
+        ((¶ (k ...) (label cc))
+         (k ... bind*-label (cc () ())))
+        ((¶ (k ...) ((label cc a ...) => name ...))
          ;;
          ;; Capture a first-class continuation cc and assign the
          ;; arguments a ... to name ...
@@ -742,87 +747,81 @@
          ;; A subsequent (goto cc b ...) will jump to the
          ;; label and assign b ... to name ...
          ;;
-         (bind*-dispatch bind*-label bind* (cc (a ...) (name ...))
-                         (rules ...)))
+         (k ... bind*-label (cc (a ...) (name ...))))
 
-        ((¶ (begin form ...) rules ...)
+        ((¶ (k ...) (begin form ...))
          ;;
          ;; (begin form ...) like in SRFI-42, allowing arbitrary
          ;; Scheme code. You may put (define ...) definitions at the
          ;; beginning.
          ;;
-         (bind*-dispatch bind*-begin bind* (form ...) (rules ...)))
+         (k ... bind*-begin (form ...)))
 
-        ((¶ (if pred) rules ...)
+        ((¶ (k ...) (if pred))
          ;;
          ;; (if pred) like in SRFI-42. If the test fails, then the
          ;; (bind* ...) short circuits and returns #f.
          ;;
-         (bind*-dispatch bind*-if bind* (pred) (rules ...)))
+         (k ... bind*-if (pred)))
 
-        ((¶ (not pred) rules ...)
+        ((¶ (k ...) (not pred))
          ;;
          ;; A SRFI-42-like synonym for (if (not pred))
          ;;
-         (bind*-dispatch bind*-if bind* ((not pred)) (rules ...)))
+         (k ... bind*-if ((not pred))))
 
-        ((¶ (and pred ...) rules ...)
+        ((¶ (k ...) (and pred ...))
          ;;
          ;; A SRFI-42-like synonym for (if (and pred ...))
          ;;
-         (bind*-dispatch bind*-if bind* ((and pred ...)) (rules ...)))
+         (k ... bind*-if ((and pred ...))))
 
-        ((¶ (or pred ...) rules ...)
+        ((¶ (k ...) (or pred ...))
          ;;
          ;; A SRFI-42-like synonym for (if (or pred ...))
          ;;
-         (bind*-dispatch bind*-if bind* ((or pred ...)) (rules ...)))
+         (k ... bind*-if ((or pred ...))))
 
-        ((¶ (when pred) rules ...)
+        ((¶ (k ...) (when pred))
          ;;
          ;; A synonym for (if pred). For consistency with R⁷RS.
          ;;
-         (bind*-dispatch bind*-if bind* (pred) (rules ...)))
+         (k ... bind*-if (pred)))
 
-        ((¶ (unless pred) rules ...)
+        ((¶ (k ...) (unless pred))
          ;;
          ;; A synonym for (not pred). For consistency with R⁷RS.
          ;;
-         (bind*-dispatch bind*-if bind* ((not pred)) (rules ...)))
+         (k ... bind*-if ((not pred))))
 
-        ((¶ (nested) rules ...)
-         (bind*-dispatch bind*-nested bind* () (rules ...)))
-        ((¶ (nested rule) rules ...)
-         (bind*-dispatch bind*-nested bind* (rule) (rules ...)))
-        ((¶ (nested rule rule* ...) rules ...)
+        ((¶ (k ...) (nested))
+         (k ... bind*-nested ()))
+        ((¶ (k ...) (nested rule))
+         (k ... bind*-nested (rule)))
+        ((¶ (k ...) (nested rule rule* ...))
          ;;
          ;; SRFI-42-like nesting of rules.
          ;;
-         (bind*-dispatch bind*-nested bind* (rule rule* ...)
-                         (rules ...)))
+         (k ... bind*-nested (rule rule* ...)))
 
-        ((¶ (other => name ...) rules ...)
+        ((¶ (k ...) (other => name ...))
          ;;
          ;; General binding. For example:
          ;;
          ;;   ((lambda () (values 3 4 5)) => x y z)
          ;;
-         (bind*-dispatch bind*-other bind* (other (name ...))
-                         (rules ...)))
+         (k ... bind*-other (other (name ...))))
 
-        ((¶)
-         (bind*-dispatch bind*-anything-else bind* () ()))
-        ((¶ anything-else)
-         (bind*-dispatch bind*-anything-else bind* (anything-else) ()))
-        ((¶ anything-else rules ...)
-         (bind*-dispatch bind*-anything-else bind* (anything-else)
-                         (rules ...)))
+        ((¶ (k ...))
+         (k ... bind*-anything-else ()))
+        ((¶ (k ...) anything-else)
+         (k ... bind*-anything-else (anything-else)))
 
         ))
 
     (define-syntax bind*-dispatch
       (syntax-rules ()
-        ((_ rule-handler bind* rule-data rules*)
+        ((_ bind* rules* rule-handler rule-data)
          (rule-handler bind* rule-data rules*))))
 
     (define-syntax bind*-σ~>*
