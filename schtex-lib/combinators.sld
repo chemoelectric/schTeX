@@ -56,10 +56,18 @@
           alternatives cps-alternatives)
 
   (import (scheme base)
-          (only (srfi 1) car+cdr cons* null-list?)
-          (schtex-lib continuation-capture))
-
+          (scheme write);;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+          (only (srfi 1) car+cdr cons* iota null-list?)
+          (schtex-lib continuation-capture)
+          (schtex-lib random-fixnum))
+  
   (begin
+
+;;;---------------------------------------------------------------------
+
+    (define random-fixnum (make-random-fixnum))
+    (define random-integer (make-random-integer random-fixnum))
+    (define vector-shuffle! (make-vector-shuffle! random-integer))
 
 ;;;---------------------------------------------------------------------
 
@@ -647,177 +655,6 @@
 
     (define goto goto-continuation)
 
-    #;(define-syntax bind*
-      (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
-                        label nested begin if not and or when unless)
-
-        ((¶ (((thrush*-syntax a ...) b ...) => name ...) rules ...)
-         ;;
-         ;; A synonym for σ~>*
-         ;;
-         ;; The following will bind x to -1/6:
-         ;;
-         ;;   (((thrush*-syntax 1 2 3) + - /) => x)
-         ;;
-         ;; The following, using SRFI-1, will bind x to "a" and y to
-         ;; "b":
-         ;;
-         ;;   (((thrush*-syntax '("a" . "b")) car+cdr) => x y)
-         ;;
-         (bind*-dispatch bind*-σ~>* bind* ((a ...) (b ...) (name ...))
-                         (rules ...)))
-
-        ((¶ (((σ~>* a ...) b ...) => name ...) rules ...)
-         ;;
-         ;; A synonym for thrush*-syntax
-         ;;
-         ;; The following will bind x to -1/6:
-         ;;
-         ;;   (((σ~>* 1 2 3) + - /) => x)
-         ;;
-         ;; The following, using SRFI-1, will bind x to "a" and y to
-         ;; "b":
-         ;;
-         ;;   (((σ~>* '("a" . "b")) car+cdr) => x y)
-         ;;
-         (bind*-dispatch bind*-σ~>* bind* ((a ...) (b ...) (name ...))
-                         (rules ...)))
-
-        ((¶ (((cps-syntax~>* a ...) b ...) => name ...) rules ...)
-         ;;
-         ;; A synonym for cpsσ~>*
-         ;;
-         ;; Like thrush*-syntax, but for continuation-passing style
-         ;; instead of thrush combination.
-         ;;
-         ;; (This implementation of continuation-passing style does
-         ;; not support multiple-valued procedures. This is so there
-         ;; may be a better chance of macros working in place of
-         ;; procedures.)
-         ;;
-         ;; The following will bind x to -1/6:
-         ;;
-         ;;   (((cps-syntax~>* 1 2 3) (cps +) (cps -) (cps /)) => x)
-         ;;
-         ;; So will this:
-         ;;
-         ;;   (((cps-syntax~>* 1 2 3)
-         ;;     (cps-syntax +) (cps-syntax -) (cps-syntax /)) => x)
-         ;;
-         (bind*-dispatch bind*-cpsσ~>* bind*
-                         ((a ...) (b ...) (name ...)) (rules ...)))
-
-        ((¶ (((cpsσ~>* a ...) b ...) => name ...) rules ...)
-         ;;
-         ;; A synonym for cps-syntax~>*
-         ;;
-         ;; Like σ~>* but for continuation-passing style instead of
-         ;; thrush combination.
-         ;;
-         ;; (This implementation of continuation-passing style does
-         ;; not support multiple-valued procedures. This is so there
-         ;; may be a better chance of macros working in place of
-         ;; procedures.)
-         ;;
-         ;; The following will bind x to -1/6:
-         ;;
-         ;;   (((cpsσ~>* 1 2 3) (cps +) (cps -) (cps /)) => x)
-         ;;
-         ;; So will this:
-         ;;
-         ;;   (((cpsσ~>* 1 2 3) (cpsσ +) (cpsσ -) (cpsσ /)) => x)
-         ;;
-         (bind*-dispatch bind*-cpsσ~>* bind*
-                         ((a ...) (b ...) (name ...)) (rules ...)))
-
-        ((¶ (label cc) rules ...)
-         (bind*-label (cc () ()) (rules ...)))
-        ((¶ ((label cc a ...) => name ...) rules ...)
-         ;;
-         ;; Capture a first-class continuation cc and assign the
-         ;; arguments a ... to name ...
-         ;;
-         ;; A subsequent (goto cc b ...) will jump to the
-         ;; label and assign b ... to name ...
-         ;;
-         (bind*-dispatch bind*-label bind* (cc (a ...) (name ...))
-                         (rules ...)))
-
-        ((¶ (begin form ...) rules ...)
-         ;;
-         ;; (begin form ...) like in SRFI-42, allowing arbitrary
-         ;; Scheme code. You may put (define ...) definitions at the
-         ;; beginning.
-         ;;
-         (bind*-dispatch bind*-begin bind* (form ...) (rules ...)))
-
-        ((¶ (if pred) rules ...)
-         ;;
-         ;; (if pred) like in SRFI-42. If the test fails, then the
-         ;; (bind* ...) short circuits and returns #f.
-         ;;
-         (bind*-dispatch bind*-if bind* (pred) (rules ...)))
-
-        ((¶ (not pred) rules ...)
-         ;;
-         ;; A SRFI-42-like synonym for (if (not pred))
-         ;;
-         (bind*-dispatch bind*-if bind* ((not pred)) (rules ...)))
-
-        ((¶ (and pred ...) rules ...)
-         ;;
-         ;; A SRFI-42-like synonym for (if (and pred ...))
-         ;;
-         (bind*-dispatch bind*-if bind* ((and pred ...)) (rules ...)))
-
-        ((¶ (or pred ...) rules ...)
-         ;;
-         ;; A SRFI-42-like synonym for (if (or pred ...))
-         ;;
-         (bind*-dispatch bind*-if bind* ((or pred ...)) (rules ...)))
-
-        ((¶ (when pred) rules ...)
-         ;;
-         ;; A synonym for (if pred). For consistency with R⁷RS.
-         ;;
-         (bind*-dispatch bind*-if bind* (pred) (rules ...)))
-
-        ((¶ (unless pred) rules ...)
-         ;;
-         ;; A synonym for (not pred). For consistency with R⁷RS.
-         ;;
-         (bind*-dispatch bind*-if bind* ((not pred)) (rules ...)))
-
-        ((¶ (nested) rules ...)
-         (bind*-dispatch bind*-nested bind* () (rules ...)))
-        ((¶ (nested rule) rules ...)
-         (bind*-dispatch bind*-nested bind* (rule) (rules ...)))
-        ((¶ (nested rule rule* ...) rules ...)
-         ;;
-         ;; SRFI-42-like nesting of rules.
-         ;;
-         (bind*-dispatch bind*-nested bind* (rule rule* ...)
-                         (rules ...)))
-
-        ((¶ (other => name ...) rules ...)
-         ;;
-         ;; General binding. For example:
-         ;;
-         ;;   ((lambda () (values 3 4 5)) => x y z)
-         ;;
-         (bind*-dispatch bind*-other bind* (other (name ...))
-                         (rules ...)))
-
-        ((¶)
-         (bind*-dispatch bind*-anything-else bind* () ()))
-        ((¶ anything-else)
-         (bind*-dispatch bind*-anything-else bind* (anything-else) ()))
-        ((¶ anything-else rules ...)
-         (bind*-dispatch bind*-anything-else bind* (anything-else)
-                         (rules ...)))
-
-        ))
-
     (define-syntax bind*
       (syntax-rules ()
         ((¶)
@@ -828,8 +665,11 @@
          (bind*-rule (bind*-dispatch bind* (rule* ...)) rule))))
 
     (define-syntax bind*-rule
-      (syntax-rules (=> thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
-                        label nested begin if not and or when unless)
+      (syntax-rules (=>
+                     thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
+                     values label nested begin §
+                     do-if do-while
+                     if not and or when unless)
 
         ((¶ (k ...) (((thrush*-syntax a ...) b ...) => name ...))
          ;;
@@ -906,6 +746,14 @@
          ;;
          (k ... bind*-cpsσ~>* ((a ...) (b ...) (name ...))))
 
+        ((¶ (k ...) ((values a ...) => name ...))
+         ;;
+         ;; Bind the values a ... to name ...
+         ;;
+         ;; A shorthand for ((lambda () (values a ...)) => name ...)
+         ;;
+         (k ... bind*-values ((a ...) (name ...))))
+
         ((¶ (k ...) (label cc))
          (k ... bind*-label (cc () ())))
         ((¶ (k ...) ((label cc a ...) => name ...))
@@ -925,6 +773,22 @@
          ;; beginning.
          ;;
          (k ... bind*-begin (form ...)))
+
+        ((¶ (k ...) (§ form ...))
+         ;;
+         ;; (§ form ...) is a synonym for (begin form ...)
+         ;;
+         (k ... bind*-begin (form ...)))
+
+        ((¶ (k ...) (do-if (pred1 rule1 rule1* ...)
+                           (pred2 rule2 rule2* ...)
+                           ...))
+         ;;
+         ;; Nondeterministic branching.
+         ;;
+         (k ... bind*-do-if ((pred1 rule1 rule1* ...)
+                             (pred2 rule2 rule2* ...)
+                             ...)))
 
         ((¶ (k ...) (if pred))
          ;;
@@ -981,17 +845,20 @@
          ;;
          (k ... bind*-other (other (name ...))))
 
-        ((¶ (k ...))
-         (k ... bind*-anything-else ()))
         ((¶ (k ...) anything-else)
+         ;;
+         ;; A general interface for extensions.
+         ;;
          (k ... bind*-anything-else (anything-else)))
 
-        ))
+        ((¶ (k ...))
+         ;;
+         ;; This case might not be possible within R⁷RS syntax. I am
+         ;; not sure.
+         ;;
+         (k ... bind*-nothing ()))
 
-    #;(define-syntax bind*-dispatch
-      (syntax-rules ()
-        ((_ rule-handler bind* rule-data rules*)
-    (rule-handler bind* rule-data rules*))))
+        ))
 
     (define-syntax bind*-dispatch
       (syntax-rules ()
@@ -1014,6 +881,12 @@
                   (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
            (bind* rules ...)))))
 
+    (define-syntax bind*-values
+      (syntax-rules ()
+        ((_ bind* ((a ...) (name ...)) (rules ...))
+         (let-values (((name ...) (values a ...)))
+           (bind* rules ...)))))
+
     (define-syntax bind*-label
       (syntax-rules (=> σ~>*)
         ((_ bind* (cc (a ...) (name ...)) (rules ...))
@@ -1032,6 +905,51 @@
            (bind* rules ...)
            (bind* #f)))))
 
+    (define-syntax bind*-do-if
+      (syntax-rules ()
+        ((_ bind* ((pred1 rule1 rule1* ...)
+                   (pred2 rule2 rule2* ...)
+                   ...)
+            (rules ...))
+         (let ((n #f)
+               (case-order #f))
+           (unless n
+             ;;
+             ;; This is not meant to be thread-safe. Write a
+             ;; thread-safe implementation if you need one, but I do
+             ;; not believe there is a standard way to do so in R⁷RS.
+             ;;
+             ;; The order in which the do-if clauses are tested will
+             ;; be different on each run.
+             ;;
+             (set! n (length '((pred1 rule1 rule1* ...)
+                               (pred2 rule2 rule2* ...)
+                               ...)))
+             (set! case-order (list->vector (iota (+ n 1))))
+             (vector-shuffle! case-order 0 n))
+           (bind*
+            (begin
+              (let loop ((i 0)
+                         (leave #f))
+                (unless leave
+                  (let ((j (vector-ref case-order i)))
+                    (if (= j n)
+                      (error "do-if with no guard satisfied")
+                      (let ((k 0))
+                        (if (and (= i k) pred1)
+                          (let ()
+                            (set! leave #t)
+                            (bind* rule1 rule1* ...))
+                          (set! k (+ k 1)))
+                        (if (and (= i k) pred2)
+                          (let ()
+                            (set! leave #t)
+                            (bind* rule2 rule2* ...))
+                          (set! k (+ k 1)))
+                        ...)))
+                  (loop (+ i 1) leave))))
+            rules ...)))))
+
     (define-syntax bind*-other
       (syntax-rules ()
         ((_ bind* (other (name ...)) (rules ...))
@@ -1049,12 +967,13 @@
 
     (define-syntax bind*-anything-else
       (syntax-rules ()
-        ((_ bind* () ())
-         (values))
-        ((_ bind* (anything-else) ())
-         anything-else)
         ((_ bind* (anything-else) (rules ...))
-         (anything-else (bind* rules ...)))))
+         (anything-else bind* (bind* rules ...)))))
+
+    (define-syntax bind*-nothing
+      (syntax-rules ()
+        ((_ bind* () (rules ...))
+         (bind* rules ...))))
 
 ;;;-------------------------------------------------------------------
 ;;;

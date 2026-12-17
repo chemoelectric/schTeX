@@ -32,6 +32,7 @@ check_PROGRAMS =
 bin_PROGRAMS =
 lib_LTLIBRARIES =
 
+MOSTLYCLEANFILES =
 CLEANFILES =
 DISTCLEANFILES =
 EXTRA_DIST =
@@ -66,14 +67,23 @@ build-chicken: $(SCHTEX_SRC) $(SCHTEXLIB_SRC)
 
 .PHONY: maintainer-build maintainer-clean
 
+CLEAN_EXTENSIONS = {static.o,{import.{scm,so},{link,so}}}
+
+MOSTLYCLEANFILES += schtex.{build,install}.sh
+
 maintainer-build:: $(abs_srcdir)/schtex.egg.in
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex.egg.in
 EXTRA_DIST += schtex.egg.in.calm1
 EXTRA_DIST += schtex.egg.in
 DISTCLEANFILES += schtex.egg
 
+EXTRA_DIST += schtex-lib/random-fixnum.sld
+SCHTEXLIB_SRC += schtex-lib/random-fixnum.sld
+CLEANFILES += schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS)
+
 EXTRA_DIST += schtex-lib/continuation-capture.sld
 SCHTEXLIB_SRC += schtex-lib/continuation-capture.sld
+CLEANFILES += schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS)
 
 $(abs_srcdir)/schtex-lib/cut.sld: $(abs_srcdir)/schtex-lib/cut.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/cut.sld
@@ -82,6 +92,7 @@ EXTRA_DIST += schtex-lib/cut.scm
 EXTRA_DIST += schtex-lib/cut.sld.calm1
 EXTRA_DIST += schtex-lib/cut.sld
 SCHTEXLIB_SRC += schtex-lib/cut.sld
+CLEANFILES += schtex-lib.cut.$(CLEAN_EXTENSIONS)
 
 $(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
 	$(abs_srcdir)/schtex-lib/ec.scm
@@ -92,6 +103,7 @@ EXTRA_DIST += schtex-lib/ec.scm
 EXTRA_DIST += schtex-lib/eager-comprehension.sld.calm1
 EXTRA_DIST += schtex-lib/eager-comprehension.sld
 SCHTEXLIB_SRC += schtex-lib/eager-comprehension.sld
+CLEANFILES += schtex-lib.eager-comprehension.$(CLEAN_EXTENSIONS)
 
 $(abs_srcdir)/schtex-lib/combinators.sld: \
 	$(abs_srcdir)/schtex-lib/combinators-macros.calm1
@@ -101,9 +113,11 @@ EXTRA_DIST += schtex-lib/combinators-macros.calm1
 EXTRA_DIST += schtex-lib/combinators.sld.calm1
 EXTRA_DIST += schtex-lib/combinators.sld
 SCHTEXLIB_SRC += schtex-lib/combinators.sld
+CLEANFILES += schtex-lib.combinators.$(CLEAN_EXTENSIONS)
 
 maintainer-build:: $(abs_srcdir)/schtex-lib/basics.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/basics.sld
 EXTRA_DIST += schtex-lib/basics.sld.calm1
 EXTRA_DIST += schtex-lib/basics.sld
 SCHTEXLIB_SRC += schtex-lib/basics.sld
+CLEANFILES += schtex-lib.basics.$(CLEAN_EXTENSIONS)

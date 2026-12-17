@@ -35,11 +35,7 @@ AC_PREREQ([2.72])
 # you should speak only orthodox doctrine.
 #
 # The author’s degree, however, was in electrical engineering, so he
-# can ignore physics dogma. If matter be made of electromagnetic
-# waves, then the Michelson-Morley experiment requires no explanation
-# and the medium does exist. Also inertial mass is immediately
-# explained as internal kinetic energy, and gravitation and clock
-# slowing can be derived as gradients in the pace of wave motion.
+# can ignore physics dogma.
 #
 AC_INIT([schtex],[137.0])
 
@@ -85,6 +81,54 @@ CHEM_CONFIG_MAKEFILES
 AC_CONFIG_FILES([schtex.egg])
 
 AC_OUTPUT
+
+#
+# A final comment.
+#
+# The formula above comes from the unified field theory, which was
+# discovered by James Clerk Maxwell, although he could not prove his
+# equations contained the law of gravitation. That has now been
+# proved. Gravitation is due to stress in the electromagnetic medium
+# (the field) slowing down the pace of activity. The gradient in
+# speeds causes waves to curl towards a center of gravity. Matter is
+# made of waves, moving mostly in toroidal arrangements, and so these
+# waves, too, curl towards a center of gravity, accounting for
+# gravitational mass proportional to internal kinetic energy. The
+# internal kinetic energy is the inertial mass, and so the equivalence
+# of gravitational and inertial masses is solved.
+#
+# The slowing of the pace of activity also accounts for the effect of
+# gravitation on clocks, without the word magic that is “time
+# dilation.” It was never possible that performing a coordinate
+# transformation could have a physical effect. I do not know how to
+# get this through to physicists. Your time gauge is arbitrary. There
+# always had to be something like a field stress as the cause.
+#
+# I also do not know how to explain how perverse it was to retain
+# Maxwell’s equations but pretend they did not require a medium and
+# then even forget they imply and require strict action by direct
+# contect.
+#
+# Finally, if matter be made of electromagnetic waves in the medium,
+# then the Michelson-Morley experiment requires no explanation. None.
+# The interferometer and the light waves simply moved together with
+# the medium.
+#
+# That this did not occur to physicists was an enormous tragedy. It is
+# an even more enormous tragedy that they will no doubt now reject the
+# theory, not on scientific grounds, but on grounds that it would
+# destroy all their work, lose them all their current funding sources,
+# and require retracting everything in theoretical physics and
+# astrophysics from the 1890s onwards.
+#
+# On another day we can talk about the decline of the IEEE, which is
+# becoming a pseudoscientific physics organization without a strict
+# engineering code of ethics. The ACM remains intact, however, despite
+# that programmers no longer read “A Discipline of Programming” and
+# practice almost no discipline worth practicing.
+#
+#      -- Frédéric Blondin Custer, 15 December 2026
+# 
 
 # local variables:
 # coding: utf-8

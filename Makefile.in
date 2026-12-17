@@ -323,9 +323,16 @@ top_srcdir = @top_srcdir@
 ACLOCAL_AMFLAGS = -I m4 --install
 AUTOMAKE_OPTIONS = -Wno-portability
 lib_LTLIBRARIES = 
-CLEANFILES = 
+MOSTLYCLEANFILES = schtex.{build,install}.sh
+CLEANFILES = schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
+	schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS) \
+	schtex-lib.cut.$(CLEAN_EXTENSIONS) \
+	schtex-lib.eager-comprehension.$(CLEAN_EXTENSIONS) \
+	schtex-lib.combinators.$(CLEAN_EXTENSIONS) \
+	schtex-lib.basics.$(CLEAN_EXTENSIONS)
 DISTCLEANFILES = Makefile GNUmakefile schtex.egg
 EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
+	schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld schtex-lib/cut.scm \
 	schtex-lib/cut.sld.calm1 schtex-lib/cut.sld schtex-lib/ec.scm \
 	schtex-lib/eager-comprehension.sld.calm1 \
@@ -336,11 +343,13 @@ EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
 EXTRA_SCRIPTS = 
 BUILT_SOURCES = 
 SCHTEX_SRC = 
-SCHTEXLIB_SRC = schtex-lib/continuation-capture.sld schtex-lib/cut.sld \
+SCHTEXLIB_SRC = schtex-lib/random-fixnum.sld \
+	schtex-lib/continuation-capture.sld schtex-lib/cut.sld \
 	schtex-lib/eager-comprehension.sld schtex-lib/combinators.sld \
 	schtex-lib/basics.sld
 CALM1_FLAGS = --comment-style=r7rs -D'PACKAGE=$(PACKAGE)' \
 	-D'VERSION=$(VERSION)'
+CLEAN_EXTENSIONS = {static.o,{import.{scm,so},{link,so}}}
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -679,6 +688,7 @@ install-strip:
 	    "INSTALL_PROGRAM_ENV=STRIPPROG='$(STRIP)'" install; \
 	fi
 mostlyclean-generic:
+	-$(am__rm_f) $(MOSTLYCLEANFILES)
 
 clean-generic:
 	-$(am__rm_f) $(CLEANFILES)
