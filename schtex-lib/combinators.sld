@@ -56,7 +56,6 @@
           alternatives cps-alternatives)
 
   (import (scheme base)
-          (scheme write);;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
           (only (srfi 1) car+cdr cons* iota null-list?)
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
@@ -668,7 +667,7 @@
       (syntax-rules (=>
                      thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
                      values label nested begin §
-                     do-if do-while)
+                     do-if do-while do-for do-generate)
 
         ((¶ (k ...) (((thrush*-syntax a ...) b ...) => name ...))
          ;;
@@ -789,13 +788,31 @@
                              (pred2 rule2 rule2* ...)
                              ...)))
 
-        ((¶ (k ...) (do-while (pred1 rule1 rule1* ...)
-                              ...))
+        ((¶ (k ...) (do-while (pred1 rule1 rule1* ...) ...))
          ;;
          ;; Nondeterministic looping.
          ;;
-         (k ... bind*-do-while ((pred1 rule1 rule1* ...)
-                                ...)))
+         (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
+
+        ((¶ (k ...) (do-for ((make-generator ...) => name)
+                            rule rule* ...))
+         ;;
+         ;; SRFI-158 generators. Loop until an end of file object is
+         ;; returned. Make a generator and then use it.
+         ;;
+         (k ... bind*-do-for ((make-generator ...) (name)
+                              (rule rule* ...))))
+
+        ((¶ (k ...) (do-generate ((generator ...) => name)
+                                 rule rule* ...))
+         ;;
+         ;; A generalization of SRFI-158 generators. Loop until an end
+         ;; of file object is returned. Use a SRFI-158 generator that
+         ;; has already been made, or use some procedure or macro that
+         ;; takes arguments (for example a co-expression).
+         ;;
+         (k ... bind*-do-generate ((generator ...) (name)
+                                   (rule rule* ...))))
 
         ((¶ (k ...) (nested))
          (k ... bind*-nested ()))
@@ -947,6 +964,32 @@
                          ...)))
                    (loop (+ i 1))))))
             rules ...)))))
+
+    (define-syntax bind*-do-for
+      (syntax-rules ()
+        ((_ bind* ((make-generator ...) (name) (rule rule* ...))
+            (rules ...))
+         (let ((generator (make-generator ...)))
+           (let loop ((leave #f))
+             (unless leave
+               (let ((name (generator)))
+                 (if (eof-object? name)
+                   (loop #t)
+                   (bind* rule rule* ... (begin (loop #f)))))))
+           (bind* rules ...)))))
+
+    (define-syntax bind*-do-generate
+      (syntax-rules ()
+        ((_ bind* ((generator ...) (name) (rule rule* ...))
+            (rules ...))
+         (let ()
+           (let loop ((leave #f))
+             (unless leave
+               (let ((name (generator ...)))
+                 (if (eof-object? name)
+                   (loop #t)
+                   (bind* rule rule* ... (begin (loop #f)))))))
+           (bind* rules ...)))))
 
     (define-syntax bind*-nested
       (syntax-rules ()
