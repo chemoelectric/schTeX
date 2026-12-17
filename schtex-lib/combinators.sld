@@ -668,8 +668,7 @@
       (syntax-rules (=>
                      thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
                      values label nested begin §
-                     do-if do-while
-                     if not and or when unless)
+                     do-if do-while)
 
         ((¶ (k ...) (((thrush*-syntax a ...) b ...) => name ...))
          ;;
@@ -798,43 +797,6 @@
          (k ... bind*-do-while ((pred1 rule1 rule1* ...)
                                 ...)))
 
-        ((¶ (k ...) (if pred))
-         ;;
-         ;; (if pred) like in SRFI-42. If the test fails, then the
-         ;; (bind* ...) short circuits and returns #f.
-         ;;
-         (k ... bind*-if (pred)))
-
-        ((¶ (k ...) (not pred))
-         ;;
-         ;; A SRFI-42-like synonym for (if (not pred))
-         ;;
-         (k ... bind*-if ((not pred))))
-
-        ((¶ (k ...) (and pred ...))
-         ;;
-         ;; A SRFI-42-like synonym for (if (and pred ...))
-         ;;
-         (k ... bind*-if ((and pred ...))))
-
-        ((¶ (k ...) (or pred ...))
-         ;;
-         ;; A SRFI-42-like synonym for (if (or pred ...))
-         ;;
-         (k ... bind*-if ((or pred ...))))
-
-        ((¶ (k ...) (when pred))
-         ;;
-         ;; A synonym for (if pred). For consistency with R⁷RS.
-         ;;
-         (k ... bind*-if (pred)))
-
-        ((¶ (k ...) (unless pred))
-         ;;
-         ;; A synonym for (not pred). For consistency with R⁷RS.
-         ;;
-         (k ... bind*-if ((not pred))))
-
         ((¶ (k ...) (nested))
          (k ... bind*-nested ()))
         ((¶ (k ...) (nested rule))
@@ -905,13 +867,6 @@
       (syntax-rules ()
         ((_ bind* (form ...) (rules ...))
          (let () form ... (bind* rules ...)))))
-
-    (define-syntax bind*-if
-      (syntax-rules ()
-        ((_ bind* (pred) (rules ...))
-         (if pred
-           (bind* rules ...)
-           (bind* #f)))))
 
     (define-syntax bind*-do-if
       (syntax-rules ()
@@ -993,12 +948,6 @@
                    (loop (+ i 1))))))
             rules ...)))))
 
-    (define-syntax bind*-other
-      (syntax-rules ()
-        ((_ bind* (other (name ...)) (rules ...))
-         (let-values (((name ...) (other)))
-           (bind* rules ...)))))
-
     (define-syntax bind*-nested
       (syntax-rules ()
         ((_ bind* () (rules ...))
@@ -1007,6 +956,12 @@
          (bind* rule rules ...))
         ((_ bind* (rule rule* ...) (rules ...))
          (bind* rule (nested rule* ...) rules ...))))
+
+    (define-syntax bind*-other
+      (syntax-rules ()
+        ((_ bind* (other (name ...)) (rules ...))
+         (let-values (((name ...) (other)))
+           (bind* rules ...)))))
 
     (define-syntax bind*-anything-else
       (syntax-rules ()
