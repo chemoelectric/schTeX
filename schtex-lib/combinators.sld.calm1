@@ -754,6 +754,13 @@
          ;;
          (k ... bind*-values ((a ...) (name ...))))
 
+        ((¶ (k ...) (values a ...))
+         ;;
+         ;; Return values. If there are rules following it, then this
+         ;; becomes a shorthand for (begin (values (a ...)))
+         ;;
+         (k ... bind*-values-return (a ...)))
+
         ((¶ (k ...) (label cc))
          (k ... bind*-label (cc () ())))
         ((¶ (k ...) ((label cc a ...) => name ...))
@@ -875,6 +882,13 @@
         ((_ bind* ((a ...) (name ...)) (rules ...))
          (let-values (((name ...) (values a ...)))
            (bind* rules ...)))))
+
+    (define-syntax bind*-values-return
+      (syntax-rules ()
+        ((_ bind* (a ...) ())
+         (values a ...))
+        ((_ bind* (a ...) (rules ...))
+         (bind* (begin (values a ...)) rules ...))))
 
     (define-syntax bind*-label
       (syntax-rules (=> σ~>*)
