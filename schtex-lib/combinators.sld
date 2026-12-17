@@ -790,6 +790,14 @@
                              (pred2 rule2 rule2* ...)
                              ...)))
 
+        ((¶ (k ...) (do-while (pred1 rule1 rule1* ...)
+                              ...))
+         ;;
+         ;; Nondeterministic looping.
+         ;;
+         (k ... bind*-do-while ((pred1 rule1 rule1* ...)
+                                ...)))
+
         ((¶ (k ...) (if pred))
          ;;
          ;; (if pred) like in SRFI-42. If the test fails, then the
@@ -920,7 +928,7 @@
              ;; not believe there is a standard way to do so in R⁷RS.
              ;;
              ;; The order in which the do-if clauses are tested will
-             ;; be different on each run.
+             ;; be different on each run of the program.
              ;;
              (set! n (length '((pred1 rule1 rule1* ...)
                                (pred2 rule2 rule2* ...)
@@ -948,6 +956,41 @@
                           (set! k (+ k 1)))
                         ...)))
                   (loop (+ i 1) leave))))
+            rules ...)))))
+
+    (define-syntax bind*-do-while
+      (syntax-rules ()
+        ((_ bind* ((pred1 rule1 rule1* ...) ...) (rules ...))
+         (let ((n #f)
+               (case-order #f))
+           (unless n
+             ;;
+             ;; This is not meant to be thread-safe. Write a
+             ;; thread-safe implementation if you need one, but I do
+             ;; not believe there is a standard way to do so in R⁷RS.
+             ;;
+             ;; The order in which the do-while clauses are tested
+             ;; will be different on each run of the program.
+             ;;
+             (set! n (length '((pred1 rule1 rule1* ...) ...)))
+             (set! case-order (list->vector (iota (+ n 1))))
+             (vector-shuffle! case-order 0 n))
+           (bind*
+            (begin
+              (call/cc
+               (lambda (leave)
+                 (let loop ((i 0))
+                   (let ((j (vector-ref case-order i)))
+                     (if (= j n)
+                       (leave #t)
+                       (let ((k 0))
+                         (if (and (= j k) pred1)
+                           (let ()
+                             (set! i -1)
+                             (bind* rule1 rule1* ...))
+                           (set! k (+ k 1)))
+                         ...)))
+                   (loop (+ i 1))))))
             rules ...)))))
 
     (define-syntax bind*-other
