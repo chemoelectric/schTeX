@@ -57,7 +57,7 @@
 
           alternatives cps-alternatives
 
-          !generator !from !fxfrom)
+          !generator !from !fxfrom !list)
 
   (import (scheme base)
           (only (srfi 1) car+cdr cons* iota null-list?)
@@ -1158,6 +1158,28 @@
                  (let ((result istart))
                    (set! istart (fx- istart 1))
                    result))))))))
+
+    (define-syntax !list
+      ;;
+      ;; Syntax to make a list generator. Multiple lists are gone
+      ;; through in order, as in SRFI-42’s :list generator.
+      ;;
+      (syntax-rules ()
+        ((_ list1 list2 ...)
+         (let ((lst list1)
+               (lst* (list list2 ...)))
+           (lambda ()
+             (let loop ()
+               (if (pair? lst)
+                 (let ((result (car lst)))
+                   (set! lst (cdr lst))
+                   result)
+                 (if (pair? lst*)
+                   (begin
+                     (set! lst (car lst*))
+                     (set! lst* (cdr lst*))
+                     (loop))
+                   (eof-object)))))))))
 
 ;;;-------------------------------------------------------------------
 ;;;
