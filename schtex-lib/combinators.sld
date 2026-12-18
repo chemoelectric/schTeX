@@ -55,7 +55,7 @@
 
           alternatives cps-alternatives
 
-          !generator !fxfrom)
+          !generator !from !fxfrom)
 
   (import (scheme base)
           (only (srfi 1) car+cdr cons* iota null-list?)
@@ -1071,6 +1071,49 @@
         ((_ gen)
          gen)))
 
+    (define-syntax !from
+      ;;
+      ;; Syntax to make a range generator. It is only by steps of 1 or
+      ;; -1 so the test can be a disciplined equals, rather than an
+      ;; undisciplined < or >
+      ;;
+      ;; Examples:
+      ;;
+      ;;   (do-for ((!from 1 upto 9) => i) ...)
+      ;;   (do-for ((!from 9 downto 1) => i) ...)
+      ;;
+      ;; The numbers must be exact integers.
+      ;;
+      (syntax-rules (upto downto)
+        ((_ start upto end)
+         (let ()
+           (unless (and (exact-integer? start) (exact-integer? end)
+                        (<= start (+ end 1)))
+             (error "!from range is not exact integers \
+                     or is in the wrong order"))
+           (let ((istart start)
+                 (ifinish (+ end 1)))
+             (lambda ()
+               (if (= istart ifinish)
+                 (eof-object)
+                 (let ((result istart))
+                   (set! istart (+ istart 1))
+                   result))))))
+        ((_ start downto end)
+         (let ()
+           (unless (and (exact-integer? start) (exact-integer? end)
+                        (<= (- end 1) start))
+             (error "!from range is not exact integers \
+                     or is in the wrong order"))
+           (let ((istart start)
+                 (ifinish (- end 1)))
+             (lambda ()
+               (if (= istart ifinish)
+                 (eof-object)
+                 (let ((result istart))
+                   (set! istart (- istart 1))
+                   result))))))))
+
     (define-syntax !fxfrom
       ;;
       ;; Syntax to make a range generator. It is only by steps of 1 or
@@ -1089,7 +1132,8 @@
          (let ()
            (unless (and (fixnum? start) (fixnum? end)
                         (fx<=? start (fx+ end 1)))
-             (error "!from range is not fixnums or is in the wrong order"))
+             (error "!fxfrom range is not fixnums \
+                     or is in the wrong order"))
            (let ((istart start)
                  (ifinish (fx+ end 1)))
              (lambda ()
@@ -1102,7 +1146,8 @@
          (let ()
            (unless (and (fixnum? start) (fixnum? end)
                         (fx<=? (fx- end 1) start))
-             (error "!from range is not fixnums or is in the wrong order"))
+             (error "!fxfrom range is not fixnums \
+                     or is in the wrong order"))
            (let ((istart start)
                  (ifinish (fx- end 1)))
              (lambda ()
