@@ -57,7 +57,7 @@
 
           alternatives cps-alternatives
 
-          !generator !from !fxfrom !list)
+          !generator !from !fxfrom !list !read)
 
   (import (scheme base)
           (only (srfi 1) car+cdr cons* iota null-list?)
@@ -1180,6 +1180,25 @@
                      (set! lst* (cdr lst*))
                      (loop))
                    (eof-object)))))))))
+
+    (define-syntax !read
+      ;;
+      ;; Syntax to make a port input generator.
+      ;;
+      ;; Example:
+      ;;
+      ;;   (do-for ((!read (current-input-port) with read) => form)
+      ;;      (write form))
+      ;;
+      (syntax-rules (with)
+        ((_ port with reader)
+         (let ((obj #f))
+           (lambda ()
+             (if (eof-object? obj)
+               obj
+               (begin
+                 (set! obj (reader port))
+                 obj)))))))
 
 ;;;-------------------------------------------------------------------
 ;;;
