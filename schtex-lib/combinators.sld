@@ -668,7 +668,7 @@
       (syntax-rules (=>
                      thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
                      values label goto nested begin §
-                     do-if do-while do-for)
+                     do-if do-while do-for join)
 
         ((¶ (k ...) (((thrush*-syntax a ...) b ...) => name ...))
          ;;
@@ -819,6 +819,20 @@
          ;;
          (k ... bind*-do-for
             ((make-generator ...) (name) (rule rule* ...))))
+
+        ((¶ (k ...) (do-for (join
+                             ((make-generator1 . args1) => name1)
+                             ((make-generator2 . args2) => name2)
+                             ...)
+                            rule rule* ...))
+         ;;
+         ;; Parallel generators.
+         ;;
+         (k ... bind*-do-for-join
+            ((((make-generator1 . args1) (name1))
+              ((make-generator2 . args2) (name2))
+              ...)
+             (rule rule* ...))))
 
         ((¶ (k ...) (nested))
          (k ... bind*-nested ()))
@@ -991,17 +1005,39 @@
             (rules ...))
          (call-with-values
              (lambda () (make-generator ...))
-           (lambda generator
-             (let ((cargen (car generator))
-                   (cdrgen (cdr generator)))
-               (let loop ((leave #f))
-                 (unless leave
-                   (let ((name (apply cargen cdrgen)))
-                     (if (eof-object? name)
-                       (loop #t)
-                       (bind* rule rule* ... (begin (loop #f))))))))
+           (lambda (cargen . cdrgen)
+             (let loop ((leave #f))
+               (unless leave
+                 (let ((name (apply cargen cdrgen)))
+                   (if (eof-object? name)
+                     (loop #t)
+                     (bind* rule rule* ... (begin (loop #f)))))))
              (bind* rules ...))))))
 
+    (define-syntax bind*-do-for-join
+      (syntax-rules (begin)
+        ((_ bind* ((((make-generator1 . args1) (name1))
+                    ((make-generator2 . args2) (name2))
+                    ...)
+                   (rule rule* ...))
+            (rules ...))
+         (let-values (((cargen1 . cdrgen1)
+                       (make-generator1 . args1))
+                      ((cargen2 . cdrgen2)
+                       (make-generator2 . args2))
+                      ...)
+           (let loop ((leave #f))
+             (unless leave
+               (let ((name1 (apply cargen1 cdrgen1))
+                     (name2 (apply cargen2 cdrgen2))
+                     ...)
+                 (if (or (eof-object? name1)
+                         (eof-object? name2)
+                         ...)
+                   (loop #t)
+                   (bind* rule rule* ... (begin (loop #f)))))))
+           (bind* rules ...)))))
+    
     (define-syntax bind*-nested
       (syntax-rules ()
         ((_ bind* () (rules ...))
