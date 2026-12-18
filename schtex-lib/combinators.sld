@@ -49,7 +49,7 @@
 
           expand-thrush*-syntax expandσ~>*
           expand-cps-syntax~>* expand-cpsσ~>*
-          bind* goto
+          bind*
 
           lambda-if λif
 
@@ -652,8 +652,6 @@
         ((¶ (a ...))
          (expand-cps-syntax~>* (a ...)))))
 
-    (define goto goto-continuation)
-
     (define-syntax bind*
       (syntax-rules ()
         ((¶)
@@ -773,7 +771,9 @@
 
         ((¶ (k ...) (goto cc arg ...))
          ;;
-         ;; So you do not have to say (begin (goto arg ...))
+         ;; So you do not have to say
+         ;;
+         ;;    (begin (goto-continuation arg ...))
          ;;
          (k ... bind*-goto (cc arg ...)))
 
@@ -905,9 +905,9 @@
     (define-syntax bind*-goto
       (syntax-rules (begin)
         ((_ bind* (cc arg ...) ())
-         (goto cc arg ...))
+         (goto-continuation cc arg ...))
         ((_ bind* (cc arg ...) (rules ...))
-         (bind* (begin (goto cc arg ...)) rules ...))))
+         (bind* (begin (goto-continuation cc arg ...)) rules ...))))
 
     (define-syntax bind*-begin
       (syntax-rules ()
