@@ -668,7 +668,7 @@
     (define-syntax bind*-rule
       (syntax-rules (=>
                      thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
-                     values label nested begin §
+                     values label goto nested begin §
                      do-if do-while do-for !)
 
         ((¶ (k ...) (((thrush*-syntax a ...) b ...) => name ...))
@@ -772,6 +772,12 @@
          ;; label and assign b ... to name ...
          ;;
          (k ... bind*-label (cc (a ...) (name ...))))
+
+        ((¶ (k ...) (goto cc arg ...))
+         ;;
+         ;; So you do not have to say (begin (goto arg ...))
+         ;;
+         (k ... bind*-goto (cc arg ...)))
 
         ((¶ (k ...) (begin form ...))
          ;;
@@ -886,7 +892,7 @@
            (bind* rules ...)))))
 
     (define-syntax bind*-values-return
-      (syntax-rules ()
+      (syntax-rules (begin)
         ((_ bind* (a ...) ())
          (values a ...))
         ((_ bind* (a ...) (rules ...))
@@ -898,13 +904,20 @@
          (bind* (((σ~>* a ...) current-continuation) => cc name ...)
                 rules ...))))
 
+    (define-syntax bind*-goto
+      (syntax-rules (begin)
+        ((_ bind* (cc arg ...) ())
+         (goto cc arg ...))
+        ((_ bind* (cc arg ...) (rules ...))
+         (bind* (begin (goto cc arg ...)) rules ...))))
+
     (define-syntax bind*-begin
       (syntax-rules ()
         ((_ bind* (form ...) (rules ...))
          (let () form ... (bind* rules ...)))))
 
     (define-syntax bind*-do-if
-      (syntax-rules ()
+      (syntax-rules (begin)
         ((_ bind* ((pred1 rule1 rule1* ...)
                    (pred2 rule2 rule2* ...)
                    ...)
@@ -949,7 +962,7 @@
             rules ...)))))
 
     (define-syntax bind*-do-while
-      (syntax-rules ()
+      (syntax-rules (begin)
         ((_ bind* ((pred1 rule1 rule1* ...) ...) (rules ...))
          (let ((n #f)
                (case-order #f))
@@ -984,7 +997,7 @@
             rules ...)))))
 
     (define-syntax bind*-do-for-make-generator
-      (syntax-rules ()
+      (syntax-rules (begin)
         ((_ bind* ((make-generator ...) (name) (rule rule* ...))
             (rules ...))
          (let ((generator (make-generator ...)))
@@ -997,7 +1010,7 @@
            (bind* rules ...)))))
 
     (define-syntax bind*-do-for-generator
-      (syntax-rules ()
+      (syntax-rules (begin)
         ((_ bind* ((generator ...) (name) (rule rule* ...))
             (rules ...))
          (let ()
