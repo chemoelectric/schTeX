@@ -53,10 +53,13 @@
 
           lambda-if λif
 
-          alternatives cps-alternatives)
+          alternatives cps-alternatives
+
+          !generator !fxfrom)
 
   (import (scheme base)
           (only (srfi 1) car+cdr cons* iota null-list?)
+          (srfi 143)
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
   
@@ -665,7 +668,7 @@
       (syntax-rules (=>
                      thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
                      values label goto nested begin §
-                     do-if do-while do-for !)
+                     do-if do-while do-for)
 
         ((¶ (k ...) (((thrush*-syntax a ...) b ...) => name ...))
          ;;
@@ -807,27 +810,15 @@
          ;;
          (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
 
-        ((¶ (k ...) (do-for-make-generator
-                     (! (make-generator ...) => name)
-                     rule rule* ...))
+        ((¶ (k ...) (do-for ((make-generator ...) => name)
+                            rule rule* ...))
          ;;
-         ;; SRFI-158 generators. Make a generator and then use it.
-         ;; Loop until an end of file object is returned.
+         ;; SRFI-158 generators (or actually a slight generalization
+         ;; of them—see the source code). Make a generator and then
+         ;; use it. Loop until an end of file object is returned.
          ;;
-         (k ... bind*-do-for-make-generator
+         (k ... bind*-do-for
             ((make-generator ...) (name) (rule rule* ...))))
-
-        ((¶ (k ...) (do-for-generator ((generator ...) => name)
-                                      rule rule* ...))
-         ;;
-         ;; A generalization of SRFI-158 generators. Use a SRFI-158
-         ;; generator that has already been made, or use some
-         ;; procedure or macro that takes arguments (for example a
-         ;; co-expression). Loop until an end of file object is
-         ;; returned.
-         ;;
-         (k ... bind*-do-for-generator ((generator ...) (name)
-                                        (rule rule* ...))))
 
         ((¶ (k ...) (nested))
          (k ... bind*-nested ()))
@@ -994,31 +985,22 @@
                    (loop (+ i 1))))))
             rules ...)))))
 
-    (define-syntax bind*-do-for-make-generator
+    (define-syntax bind*-do-for
       (syntax-rules (begin)
         ((_ bind* ((make-generator ...) (name) (rule rule* ...))
             (rules ...))
-         (let ((generator (make-generator ...)))
-           (let loop ((leave #f))
-             (unless leave
-               (let ((name (generator)))
-                 (if (eof-object? name)
-                   (loop #t)
-                   (bind* rule rule* ... (begin (loop #f)))))))
-           (bind* rules ...)))))
-
-    (define-syntax bind*-do-for-generator
-      (syntax-rules (begin)
-        ((_ bind* ((generator ...) (name) (rule rule* ...))
-            (rules ...))
-         (let ()
-           (let loop ((leave #f))
-             (unless leave
-               (let ((name (generator ...)))
-                 (if (eof-object? name)
-                   (loop #t)
-                   (bind* rule rule* ... (begin (loop #f)))))))
-           (bind* rules ...)))))
+         (call-with-values
+             (lambda () (make-generator ...))
+           (lambda generator
+             (let ((cargen (car generator))
+                   (cdrgen (cdr generator)))
+               (let loop ((leave #f))
+                 (unless leave
+                   (let ((name (apply cargen cdrgen)))
+                     (if (eof-object? name)
+                       (loop #t)
+                       (bind* rule rule* ... (begin (loop #f))))))))
+             (bind* rules ...))))))
 
     (define-syntax bind*-nested
       (syntax-rules ()
@@ -1044,6 +1026,55 @@
       (syntax-rules ()
         ((_ bind* () (rules ...))
          (bind* rules ...))))
+
+    (define-syntax !generator
+      ;;
+      ;; Syntax to use a pre-made SRFI-158 generator in a do-for.
+      ;;
+      (syntax-rules ()
+        ((_ gen)
+         gen)))
+
+    (define-syntax !fxfrom
+      ;;
+      ;; Syntax to make a range generator. It is only by steps of 1 or
+      ;; -1 so the test can be a disciplined equals, rather than an
+      ;; undisciplined < or >
+      ;;
+      ;; Examples:
+      ;;
+      ;;   (do-for ((!fxfrom 1 upto 9) => i) ...)
+      ;;   (do-for ((!fxfrom 9 downto 1) => i) ...)
+      ;;
+      ;; The numbers must be fixnums.
+      ;;
+      (syntax-rules (upto downto)
+        ((_ start upto end)
+         (let ()
+           (unless (and (fixnum? start) (fixnum? end)
+                        (fx<=? start (fx+ end 1)))
+             (error "!from range is not fixnums or is in the wrong order"))
+           (let ((istart start)
+                 (ifinish (fx+ end 1)))
+             (lambda ()
+               (if (fx=? istart ifinish)
+                 (eof-object)
+                 (let ((result istart))
+                   (set! istart (fx+ istart 1))
+                   result))))))
+        ((_ start downto end)
+         (let ()
+           (unless (and (fixnum? start) (fixnum? end)
+                        (fx<=? (fx- end 1) start))
+             (error "!from range is not fixnums or is in the wrong order"))
+           (let ((istart start)
+                 (ifinish (fx- end 1)))
+             (lambda ()
+               (if (fx=? istart ifinish)
+                 (eof-object)
+                 (let ((result istart))
+                   (set! istart (fx- istart 1))
+                   result))))))))
 
 ;;;-------------------------------------------------------------------
 ;;;
