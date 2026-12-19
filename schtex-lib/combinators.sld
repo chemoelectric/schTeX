@@ -55,7 +55,7 @@
 
           alternatives cps-alternatives
 
-          !generator !from !fxfrom !list !read)
+          !from !fxfrom !list !read)
 
   (import (scheme base)
           (only (srfi 1) car+cdr cons* iota null-list?)
@@ -810,27 +810,26 @@
          ;;
          (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
 
-        ((¶ (k ...) (do-for ((make-generator ...) => name)
+        ((¶ (k ...) (do-for (generator => name)
                             rule rule* ...))
          ;;
-         ;; SRFI-158 generators (or actually a slight generalization
-         ;; of them—see the source code). Make a generator and then
+         ;; SRFI-158 generators. Obtain or make a generator and then
          ;; use it. Loop until an end of file object is returned.
          ;;
          (k ... bind*-do-for
-            ((make-generator ...) (name) (rule rule* ...))))
+            ((generator name) (rule rule* ...))))
 
         ((¶ (k ...) (do-for (join
-                             ((make-generator1 . args1) => name1)
-                             ((make-generator2 . args2) => name2)
+                             (generator1 => name1)
+                             (generator2 => name2)
                              ...)
                             rule rule* ...))
          ;;
          ;; Parallel generators.
          ;;
          (k ... bind*-do-for-join
-            ((((make-generator1 . args1) (name1))
-              ((make-generator2 . args2) (name2))
+            (((generator1 name1)
+              (generator2 name2)
               ...)
              (rule rule* ...))))
 
@@ -1001,30 +1000,26 @@
 
     (define-syntax bind*-do-for
       (syntax-rules (begin)
-        ((_ bind* ((make-generator ...) (name) (rule rule* ...))
+        ((_ bind* ((generator name) (rule rule* ...))
             (rules ...))
-         (call-with-values
-             (lambda () (make-generator ...))
-           (lambda (cargen . cdrgen)
-             (let loop ((leave #f))
-               (unless leave
-                 (let ((name (apply cargen cdrgen)))
-                   (if (eof-object? name)
-                     (loop #t)
-                     (bind* rule rule* ... (begin (loop #f)))))))
-             (bind* rules ...))))))
+         (let-values (((cargen . cdrgen) generator))
+           (let loop ((leave #f))
+             (unless leave
+               (let ((name (apply cargen cdrgen)))
+                 (if (eof-object? name)
+                   (loop #t)
+                   (bind* rule rule* ... (begin (loop #f)))))))
+           (bind* rules ...)))))
 
     (define-syntax bind*-do-for-join
       (syntax-rules (begin)
-        ((_ bind* ((((make-generator1 . args1) (name1))
-                    ((make-generator2 . args2) (name2))
+        ((_ bind* (((generator1 name1)
+                    (generator2 name2)
                     ...)
                    (rule rule* ...))
             (rules ...))
-         (let-values (((cargen1 . cdrgen1)
-                       (make-generator1 . args1))
-                      ((cargen2 . cdrgen2)
-                       (make-generator2 . args2))
+         (let-values (((cargen1 . cdrgen1) generator1)
+                      ((cargen2 . cdrgen2) generator2)
                       ...)
            (let loop ((leave #f))
              (unless leave
@@ -1062,14 +1057,6 @@
       (syntax-rules ()
         ((_ bind* () (rules ...))
          (bind* rules ...))))
-
-    (define-syntax !generator
-      ;;
-      ;; Syntax to use a pre-made SRFI-158 generator in a do-for.
-      ;;
-      (syntax-rules ()
-        ((_ gen)
-         gen)))
 
     (define-syntax !from
       ;;
