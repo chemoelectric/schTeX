@@ -326,6 +326,7 @@ lib_LTLIBRARIES =
 MOSTLYCLEANFILES = schtex.{build,install}.sh
 CLEANFILES = schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
 	schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS) \
+	schtex-lib.iset.$(CLEAN_EXTENSIONS) \
 	schtex-lib.cut.$(CLEAN_EXTENSIONS) \
 	schtex-lib.eager-comprehension.$(CLEAN_EXTENSIONS) \
 	schtex-lib.combinators.$(CLEAN_EXTENSIONS) \
@@ -333,7 +334,9 @@ CLEANFILES = schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
 DISTCLEANFILES = Makefile GNUmakefile schtex.egg
 EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
 	schtex-lib/random-fixnum.sld \
-	schtex-lib/continuation-capture.sld schtex-lib/cut.scm \
+	schtex-lib/continuation-capture.sld schtex-lib/217.scm \
+	schtex-lib/trie.scm schtex-lib/iset.sld.calm1 \
+	schtex-lib/iset.sld schtex-lib/cut.scm \
 	schtex-lib/cut.sld.calm1 schtex-lib/cut.sld schtex-lib/ec.scm \
 	schtex-lib/eager-comprehension.sld.calm1 \
 	schtex-lib/eager-comprehension.sld \
@@ -344,9 +347,9 @@ EXTRA_SCRIPTS =
 BUILT_SOURCES = 
 SCHTEX_SRC = 
 SCHTEXLIB_SRC = schtex-lib/random-fixnum.sld \
-	schtex-lib/continuation-capture.sld schtex-lib/cut.sld \
-	schtex-lib/eager-comprehension.sld schtex-lib/combinators.sld \
-	schtex-lib/basics.sld
+	schtex-lib/continuation-capture.sld schtex-lib/iset.sld \
+	schtex-lib/cut.sld schtex-lib/eager-comprehension.sld \
+	schtex-lib/combinators.sld schtex-lib/basics.sld
 CALM1_FLAGS = --comment-style=r7rs -D'PACKAGE=$(PACKAGE)' \
 	-D'VERSION=$(VERSION)'
 CLEAN_EXTENSIONS = {static.o,{import.{scm,so},{link,so}}}
@@ -810,6 +813,11 @@ build-chicken: $(SCHTEX_SRC) $(SCHTEXLIB_SRC)
 
 maintainer-build:: $(abs_srcdir)/schtex.egg.in
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex.egg.in
+
+$(abs_srcdir)/schtex-lib/iset.sld: $(abs_srcdir)/schtex-lib/217.scm
+$(abs_srcdir)/schtex-lib/iset.sld: $(abs_srcdir)/schtex-lib/trie.scm
+maintainer-build:: $(abs_srcdir)/schtex-lib/iset.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/iset.sld
 
 $(abs_srcdir)/schtex-lib/cut.sld: $(abs_srcdir)/schtex-lib/cut.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/cut.sld

@@ -4,9 +4,11 @@
  (license "MIT")
  (category doc-tools)
  (dependencies (chicken "6.0.0")
-               srfi-1
-               srfi-143
-               srfi-158)
+               srfi-1   ;; lists
+               srfi-143 ;; fixnums
+               srfi-145 ;; assumptions
+               srfi-158 ;; generators and accumulators
+               )
  #;(test-dependencies scsh-process test)
  (components
 ;;;  (program schtex
@@ -38,10 +40,13 @@
   (extension schtex-lib.combinators
              (source "@srcdir@/schtex-lib/combinators.sld")
              (component-dependencies
+              schtex-lib.iset
               schtex-lib.continuation-capture
               schtex-lib.random-fixnum))
   (extension schtex-lib.continuation-capture
              (source "@srcdir@/schtex-lib/continuation-capture.sld"))
+  (extension schtex-lib.iset
+             (source "@srcdir@/schtex-lib/iset.sld"))
   (extension schtex-lib.cut
              (source "@srcdir@/schtex-lib/cut.sld"))
   (extension schtex-lib.eager-comprehension

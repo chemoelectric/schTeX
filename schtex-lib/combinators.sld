@@ -55,12 +55,13 @@
 
           alternatives cps-alternatives
 
-          !from !fxfrom !list !read)
+          !from !fxfrom !list !iset !read)
 
   (import (scheme base)
           (only (srfi 1) car+cdr cons* iota null-list?)
           (srfi 143)
           (only (srfi 158) gappend)
+          (schtex-lib iset) ;; SRFI-217
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
   
@@ -812,7 +813,7 @@
          (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
 
         ((¶ (k ...) (do-for (generator generator* ... => name)
-                            rule rule* ...))
+                      rule rule* ...))
          ;;
          ;; SRFI-158 generators. Obtain or make a generator and then
          ;; use it. Loop until an end of file object is returned.
@@ -824,7 +825,7 @@
                              (generator1 generator1* ... => name1)
                              (generator2 generator2* ... => name2)
                              ...)
-                            rule rule* ...))
+                      rule rule* ...))
          ;;
          ;; Parallel generators.
          ;;
@@ -942,27 +943,27 @@
              (set! case-order (list->vector (iota (+ n 1))))
              (vector-shuffle! case-order 0 n))
            (bind*
-            (begin
-              (let loop ((i 0)
-                         (leave #f))
-                (unless leave
-                  (let ((j (vector-ref case-order i)))
-                    (if (= j n)
-                      (error "do-if with no guard satisfied")
-                      (let ((k 0))
-                        (if (and (= j k) pred1)
-                          (let ()
-                            (set! leave #t)
-                            (bind* rule1 rule1* ...))
-                          (set! k (+ k 1)))
-                        (if (and (= j k) pred2)
-                          (let ()
-                            (set! leave #t)
-                            (bind* rule2 rule2* ...))
-                          (set! k (+ k 1)))
-                        ...)))
-                  (loop (+ i 1) leave))))
-            rules ...)))))
+             (begin
+               (let loop ((i 0)
+                          (leave #f))
+                 (unless leave
+                   (let ((j (vector-ref case-order i)))
+                     (if (= j n)
+                       (error "do-if with no guard satisfied")
+                       (let ((k 0))
+                         (if (and (= j k) pred1)
+                           (let ()
+                             (set! leave #t)
+                             (bind* rule1 rule1* ...))
+                           (set! k (+ k 1)))
+                         (if (and (= j k) pred2)
+                           (let ()
+                             (set! leave #t)
+                             (bind* rule2 rule2* ...))
+                           (set! k (+ k 1)))
+                         ...)))
+                   (loop (+ i 1) leave))))
+             rules ...)))))
 
     (define-syntax bind*-do-while
       (syntax-rules (begin)
@@ -982,22 +983,22 @@
              (set! case-order (list->vector (iota (+ n 1))))
              (vector-shuffle! case-order 0 n))
            (bind*
-            (begin
-              (call/cc
-               (lambda (leave)
-                 (let loop ((i 0))
-                   (let ((j (vector-ref case-order i)))
-                     (if (= j n)
-                       (leave #t)
-                       (let ((k 0))
-                         (if (and (= j k) pred1)
-                           (let ()
-                             (set! i -1)
-                             (bind* rule1 rule1* ...))
-                           (set! k (+ k 1)))
-                         ...)))
-                   (loop (+ i 1))))))
-            rules ...)))))
+             (begin
+               (call/cc
+                (lambda (leave)
+                  (let loop ((i 0))
+                    (let ((j (vector-ref case-order i)))
+                      (if (= j n)
+                        (leave #t)
+                        (let ((k 0))
+                          (if (and (= j k) pred1)
+                            (let ()
+                              (set! i -1)
+                              (bind* rule1 rule1* ...))
+                            (set! k (+ k 1)))
+                          ...)))
+                    (loop (+ i 1))))))
+             rules ...)))))
 
     (define-syntax bind*-do-for
       (syntax-rules (begin)
@@ -1026,17 +1027,17 @@
                    (rule rule* ...))
             (rules ...))
          (let ((gen1 (if (zero? (length '(generator1* ...)))
-                      generator1
-                      (let-values
-                          ((generator-list
-                            (values generator1 generator1* ...)))
-                        (apply gappend generator-list))))
+                       generator1
+                       (let-values
+                           ((generator-list
+                             (values generator1 generator1* ...)))
+                         (apply gappend generator-list))))
                (gen2 (if (zero? (length '(generator2* ...)))
-                      generator2
-                      (let-values
-                          ((generator-list
-                            (values generator2 generator2* ...)))
-                        (apply gappend generator-list))))
+                       generator2
+                       (let-values
+                           ((generator-list
+                             (values generator2 generator2* ...)))
+                         (apply gappend generator-list))))
                ...)
            (let loop ((leave #f))
              (unless leave
@@ -1182,6 +1183,48 @@
                      (set! lst* (cdr lst*))
                      (loop))
                    (eof-object)))))))))
+
+    (define-syntax !iset
+      ;;
+      ;; Syntax to make a generator from one or more SRFI-217 iset.
+      ;;
+      (syntax-rules ()
+        ((_ iset1)
+         (let ((iset iset1)
+               (caller #f)
+               (resumption-point #f))
+           (let ((proc (lambda (i)
+                         (call/cc
+                          (lambda (ξ)
+                            (set! resumption-point ξ)
+                            (caller i))))))
+             (lambda ()
+               (call/cc
+                (lambda (ε)
+                  (set! caller ε)
+                  (if resumption-point
+                    (resumption-point (if #f #f))
+                    (begin
+                      (iset-for-each proc iset)
+                      (set! resumption-point
+                        (lambda _ (caller (eof-object))))
+                      (caller (eof-object))))))))))
+        ((_ iset1 iset2 ...)
+         (let ((lst (list (!iset iset1) (!iset iset2) ...))
+               (done? #f))
+           (lambda ()
+             (if done?
+               (eof-object)
+               (let loop ((i ((car lst))))
+                 (if (not (eof-object? i))
+                   i
+                   (begin
+                     (set! lst (cdr lst))
+                     (if (pair? lst)
+                       (loop ((car lst)))
+                       (begin
+                         (set! done? #t)
+                         (eof-object))))))))))))
 
     (define-syntax !read
       ;;

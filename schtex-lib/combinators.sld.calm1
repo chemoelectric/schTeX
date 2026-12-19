@@ -57,12 +57,13 @@
 
           alternatives cps-alternatives
 
-          !from !fxfrom !list !read)
+          !from !fxfrom !list !iset !read)
 
   (import (scheme base)
           (only (srfi 1) car+cdr cons* iota null-list?)
           (srfi 143)
           (only (srfi 158) gappend)
+          (schtex-lib iset) ;; SRFI-217
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
   
@@ -1184,6 +1185,48 @@
                      (set! lst* (cdr lst*))
                      (loop))
                    (eof-object)))))))))
+
+    (define-syntax !iset
+      ;;
+      ;; Syntax to make a generator from one or more SRFI-217 iset.
+      ;;
+      (syntax-rules ()
+        ((_ iset1)
+         (let ((iset iset1)
+               (caller #f)
+               (resumption-point #f))
+           (let ((proc (lambda (i)
+                         (call/cc
+                          (lambda (ξ)
+                            (set! resumption-point ξ)
+                            (caller i))))))
+             (lambda ()
+               (call/cc
+                (lambda (ε)
+                  (set! caller ε)
+                  (if resumption-point
+                    (resumption-point (if #f #f))
+                    (begin
+                      (iset-for-each proc iset)
+                      (set! resumption-point
+                        (lambda _ (caller (eof-object))))
+                      (caller (eof-object))))))))))
+        ((_ iset1 iset2 ...)
+         (let ((lst (list (!iset iset1) (!iset iset2) ...))
+               (done? #f))
+           (lambda ()
+             (if done?
+               (eof-object)
+               (let loop ((i ((car lst))))
+                 (if (not (eof-object? i))
+                   i
+                   (begin
+                     (set! lst (cdr lst))
+                     (if (pair? lst)
+                       (loop ((car lst)))
+                       (begin
+                         (set! done? #t)
+                         (eof-object))))))))))))
 
     (define-syntax !read
       ;;

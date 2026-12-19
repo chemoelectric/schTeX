@@ -85,6 +85,17 @@ EXTRA_DIST += schtex-lib/continuation-capture.sld
 SCHTEXLIB_SRC += schtex-lib/continuation-capture.sld
 CLEANFILES += schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS)
 
+$(abs_srcdir)/schtex-lib/iset.sld: $(abs_srcdir)/schtex-lib/217.scm
+$(abs_srcdir)/schtex-lib/iset.sld: $(abs_srcdir)/schtex-lib/trie.scm
+maintainer-build:: $(abs_srcdir)/schtex-lib/iset.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/iset.sld
+EXTRA_DIST += schtex-lib/217.scm
+EXTRA_DIST += schtex-lib/trie.scm
+EXTRA_DIST += schtex-lib/iset.sld.calm1
+EXTRA_DIST += schtex-lib/iset.sld
+SCHTEXLIB_SRC += schtex-lib/iset.sld
+CLEANFILES += schtex-lib.iset.$(CLEAN_EXTENSIONS)
+
 $(abs_srcdir)/schtex-lib/cut.sld: $(abs_srcdir)/schtex-lib/cut.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/cut.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/cut.sld
