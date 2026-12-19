@@ -62,6 +62,7 @@
   (import (scheme base)
           (only (srfi 1) car+cdr cons* iota null-list?)
           (srfi 143)
+          (only (srfi 158) gappend)
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
   
@@ -812,26 +813,26 @@
          ;;
          (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
 
-        ((¶ (k ...) (do-for (generator => name)
-                            rule rule* ...))
+        ((¶ (k ...) (do-for (generator generator* ... => name)
+                      rule rule* ...))
          ;;
          ;; SRFI-158 generators. Obtain or make a generator and then
          ;; use it. Loop until an end of file object is returned.
          ;;
          (k ... bind*-do-for
-            ((generator name) (rule rule* ...))))
+            (((generator generator* ...) (name)) (rule rule* ...))))
 
         ((¶ (k ...) (do-for (join
-                             (generator1 => name1)
-                             (generator2 => name2)
+                             (generator1 generator1* ... => name1)
+                             (generator2 generator2* ... => name2)
                              ...)
-                            rule rule* ...))
+                      rule rule* ...))
          ;;
          ;; Parallel generators.
          ;;
          (k ... bind*-do-for-join
-            (((generator1 name1)
-              (generator2 name2)
+            ((((generator1 generator1* ...) (name1))
+              ((generator2 generator2* ...) (name2))
               ...)
              (rule rule* ...))))
 
@@ -943,27 +944,27 @@
              (set! case-order (list->vector (iota (+ n 1))))
              (vector-shuffle! case-order 0 n))
            (bind*
-            (begin
-              (let loop ((i 0)
-                         (leave #f))
-                (unless leave
-                  (let ((j (vector-ref case-order i)))
-                    (if (= j n)
-                      (error "do-if with no guard satisfied")
-                      (let ((k 0))
-                        (if (and (= j k) pred1)
-                          (let ()
-                            (set! leave #t)
-                            (bind* rule1 rule1* ...))
-                          (set! k (+ k 1)))
-                        (if (and (= j k) pred2)
-                          (let ()
-                            (set! leave #t)
-                            (bind* rule2 rule2* ...))
-                          (set! k (+ k 1)))
-                        ...)))
-                  (loop (+ i 1) leave))))
-            rules ...)))))
+             (begin
+               (let loop ((i 0)
+                          (leave #f))
+                 (unless leave
+                   (let ((j (vector-ref case-order i)))
+                     (if (= j n)
+                       (error "do-if with no guard satisfied")
+                       (let ((k 0))
+                         (if (and (= j k) pred1)
+                           (let ()
+                             (set! leave #t)
+                             (bind* rule1 rule1* ...))
+                           (set! k (+ k 1)))
+                         (if (and (= j k) pred2)
+                           (let ()
+                             (set! leave #t)
+                             (bind* rule2 rule2* ...))
+                           (set! k (+ k 1)))
+                         ...)))
+                   (loop (+ i 1) leave))))
+             rules ...)))))
 
     (define-syntax bind*-do-while
       (syntax-rules (begin)
@@ -983,31 +984,37 @@
              (set! case-order (list->vector (iota (+ n 1))))
              (vector-shuffle! case-order 0 n))
            (bind*
-            (begin
-              (call/cc
-               (lambda (leave)
-                 (let loop ((i 0))
-                   (let ((j (vector-ref case-order i)))
-                     (if (= j n)
-                       (leave #t)
-                       (let ((k 0))
-                         (if (and (= j k) pred1)
-                           (let ()
-                             (set! i -1)
-                             (bind* rule1 rule1* ...))
-                           (set! k (+ k 1)))
-                         ...)))
-                   (loop (+ i 1))))))
-            rules ...)))))
+             (begin
+               (call/cc
+                (lambda (leave)
+                  (let loop ((i 0))
+                    (let ((j (vector-ref case-order i)))
+                      (if (= j n)
+                        (leave #t)
+                        (let ((k 0))
+                          (if (and (= j k) pred1)
+                            (let ()
+                              (set! i -1)
+                              (bind* rule1 rule1* ...))
+                            (set! k (+ k 1)))
+                          ...)))
+                    (loop (+ i 1))))))
+             rules ...)))))
 
     (define-syntax bind*-do-for
       (syntax-rules (begin)
-        ((_ bind* ((generator name) (rule rule* ...))
+        ((_ bind* (((generator generator* ...) (name))
+                   (rule rule* ...))
             (rules ...))
-         (let-values (((cargen . cdrgen) generator))
+         (let ((gen (if (zero? (length '(generator* ...)))
+                      generator
+                      (let-values
+                          ((generator-list
+                            (values generator generator* ...)))
+                        (apply gappend generator-list)))))
            (let loop ((leave #f))
              (unless leave
-               (let ((name (apply cargen cdrgen)))
+               (let ((name (gen)))
                  (if (eof-object? name)
                    (loop #t)
                    (bind* rule rule* ... (begin (loop #f)))))))
@@ -1015,18 +1022,28 @@
 
     (define-syntax bind*-do-for-join
       (syntax-rules (begin)
-        ((_ bind* (((generator1 name1)
-                    (generator2 name2)
+        ((_ bind* ((((generator1 generator1* ...) (name1))
+                    ((generator2 generator2* ...) (name2))
                     ...)
                    (rule rule* ...))
             (rules ...))
-         (let-values (((cargen1 . cdrgen1) generator1)
-                      ((cargen2 . cdrgen2) generator2)
-                      ...)
+         (let ((gen1 (if (zero? (length '(generator1* ...)))
+                       generator1
+                       (let-values
+                           ((generator-list
+                             (values generator1 generator1* ...)))
+                         (apply gappend generator-list))))
+               (gen2 (if (zero? (length '(generator2* ...)))
+                       generator2
+                       (let-values
+                           ((generator-list
+                             (values generator2 generator2* ...)))
+                         (apply gappend generator-list))))
+               ...)
            (let loop ((leave #f))
              (unless leave
-               (let ((name1 (apply cargen1 cdrgen1))
-                     (name2 (apply cargen2 cdrgen2))
+               (let ((name1 (gen1))
+                     (name2 (gen2))
                      ...)
                  (if (or (eof-object? name1)
                          (eof-object? name2)

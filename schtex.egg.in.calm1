@@ -5,7 +5,8 @@
  (category doc-tools)
  (dependencies (chicken "6.0.0")
                srfi-1
-               srfi-143)
+               srfi-143
+               srfi-158)
  #;(test-dependencies scsh-process test)
  (components
 ;;;  (program schtex
