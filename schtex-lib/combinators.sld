@@ -865,14 +865,12 @@
          ;;
          ;; A synonym.
          ;;
-         (k ... bind*-do-case
-            ((element)
-             (domain)
-             (((case1a case2a ...) (rule1a rule2a ...))
-              ((case1b case2b ...) (rule1b rule2b ...))
-              ...)
-             #t
-             (rule1else rule2else ...))))
+         (bind*-rule
+          (k ...) (do-case (element element-of domain)
+                    ((case1a case2a ...) rule1a rule2a ...)
+                    ((case1b case2b ...) rule1b rule2b ...)
+                    ...
+                    (else rule1else rule2else ...))))
 
         ((¶ (k ...) (do-case (element element-of domain)
                       ((case1a case2a ...) rule1a rule2a ...)
@@ -899,14 +897,11 @@
          ;;
          ;; A synonym.
          ;;
-         (k ... bind*-do-case
-            ((element)
-             (domain)
-             (((case1a case2a ...) (rule1a rule2a ...))
-              ((case1b case2b ...) (rule1b rule2b ...))
-              ...)
-             #f
-             (#f))))
+         (bind*-rule
+          (k ...) (do-case (element element-of domain)
+                    ((case1a case2a ...) rule1a rule2a ...)
+                    ((case1b case2b ...) rule1b rule2b ...)
+                    ...)))
 
         ((¶ (k ...) (nested))
          (k ... bind*-nested ()))
