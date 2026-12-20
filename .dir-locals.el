@@ -40,6 +40,7 @@
               (eval . (put 'do-if 'scheme-indent-function 0))
               (eval . (put 'do-while 'scheme-indent-function 0))
               (eval . (put 'do-for 'scheme-indent-function 1))
+              (eval . (put 'do-case 'scheme-indent-function 1))
               (indent-tabs-mode . nil)
               (geiser-scheme-implementation . chicken)
               ))

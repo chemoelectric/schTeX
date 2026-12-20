@@ -58,7 +58,9 @@
           !from !fxfrom !list !iset !read)
 
   (import (scheme base)
-          (only (srfi 1) car+cdr cons* iota null-list?)
+          (only (srfi 1)
+                car+cdr cons* every for-each
+                iota list-index null-list?)
           (srfi 143)
           (only (srfi 158) gappend)
           (schtex-lib iset) ;; SRFI-217
@@ -669,8 +671,10 @@
     (define-syntax bind*-rule
       (syntax-rules (=>
                      thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
-                     values label goto nested begin §
-                     do-if do-while do-for join)
+                     values label goto nested begin § else
+                     do-if do-while
+                     do-for join
+                     do-case element-of ∈)
 
         ((¶ (k ...) (((thrush*-syntax a ...) b ...) => name ...))
          ;;
@@ -834,6 +838,75 @@
               ((generator2 generator2* ...) (name2))
               ...)
              (rule rule* ...))))
+
+        ((¶ (k ...) (do-case (element element-of domain)
+                      ((case1a case2a ...) rule1a rule2a ...)
+                      ((case1b case2b ...) rule1b rule2b ...)
+                      ...
+                      (else rule1else rule2else ...)))
+         ;;
+         ;; A fastidious case construct. The cases must be mutually
+         ;; exclusive and within the domain.
+         ;;
+         (k ... bind*-do-case
+            ((element)
+             (domain)
+             (((case1a case2a ...) (rule1a rule2a ...))
+              ((case1b case2b ...) (rule1b rule2b ...))
+              ...)
+             #t
+             (rule1else rule2else ...))))
+
+        ((¶ (k ...) (do-case (element ∈ domain)
+                      ((case1a case2a ...) rule1a rule2a ...)
+                      ((case1b case2b ...) rule1b rule2b ...)
+                      ...
+                      (else rule1else rule2else ...)))
+         ;;
+         ;; A synonym.
+         ;;
+         (k ... bind*-do-case
+            ((element)
+             (domain)
+             (((case1a case2a ...) (rule1a rule2a ...))
+              ((case1b case2b ...) (rule1b rule2b ...))
+              ...)
+             #t
+             (rule1else rule2else ...))))
+
+        ((¶ (k ...) (do-case (element element-of domain)
+                      ((case1a case2a ...) rule1a rule2a ...)
+                      ((case1b case2b ...) rule1b rule2b ...)
+                      ...))
+         ;;
+         ;; A fastidious case construct. The entire domain must be
+         ;; covered by mutually exclusive cases. The cases must all be
+         ;; within the domain.
+         ;;
+         (k ... bind*-do-case
+            ((element)
+             (domain)
+             (((case1a case2a ...) (rule1a rule2a ...))
+              ((case1b case2b ...) (rule1b rule2b ...))
+              ...)
+             #f
+             (#f))))
+
+        ((¶ (k ...) (do-case (element ∈ domain)
+                      ((case1a case2a ...) rule1a rule2a ...)
+                      ((case1b case2b ...) rule1b rule2b ...)
+                      ...))
+         ;;
+         ;; A synonym.
+         ;;
+         (k ... bind*-do-case
+            ((element)
+             (domain)
+             (((case1a case2a ...) (rule1a rule2a ...))
+              ((case1b case2b ...) (rule1b rule2b ...))
+              ...)
+             #f
+             (#f))))
 
         ((¶ (k ...) (nested))
          (k ... bind*-nested ()))
@@ -1050,7 +1123,102 @@
                    (loop #t)
                    (bind* rule rule* ... (begin (loop #f)))))))
            (bind* rules ...)))))
-    
+
+    (define-syntax bind*-do-case
+      (syntax-rules ()
+        ((_ bind* ((element)
+                   (domain)
+                   (((case1a case2a ...) (rule1a rule2a ...))
+                    ((case1b case2b ...) (rule1b rule2b ...))
+                    ...)
+                   has-else?
+                   (rule1else rule2else ...))
+            (rules ...))
+         (let ((elem element)
+               (dom domain))
+           (if (and (fixnum? elem) (iset? dom))
+             (bind*-do-case-fixnum-iset
+              bind* ((elem) (dom)
+                     (((case1a case2a ...) (rule1a rule2a ...))
+                      ((case1b case2b ...) (rule1b rule2b ...))
+                      ...)
+                     has-else?
+                     (rule1else rule2else ...))
+              (rules ...))
+             (error "types not supported by do-case"))))))
+
+    (define-syntax bind*-do-case-fixnum-iset
+      (syntax-rules ()
+        ((_ bind* ((elem)
+                   (dom)
+                   (((case1a case2a ...) (rule1a rule2a ...))
+                    ((case1b case2b ...) (rule1b rule2b ...))
+                    ...)
+                   has-else?
+                   (rule1else rule2else ...))
+            (rules ...))
+         (let ()
+
+           (define (new-iset lst)
+             (let ((set (iset)))
+               (for-each
+                (lambda (x)
+                  (cond
+                    ((fixnum? x)
+                     (set! set (iset-adjoin! set x)))
+                    ((iset? x)
+                     (set! set (iset-union! set x)))
+                    (else
+                     (error "do-case: wrong type:" x))))
+                lst)
+               set))
+
+           (define (test-element)
+             (unless (iset-contains? dom elem)
+               (error "do-case: element is not in the domain")))
+
+           (define (test-cases cases)
+             (unless (every (lambda (s) (iset<=? s dom)) cases)
+               (error "do-case: a case is not in the domain"))
+             (unless (iset-empty? (apply iset-intersection cases))
+               (error "do-case: some cases are not \
+                       mutually exclusive")))
+
+           (define (test-if-else-redundant diff)
+             (when (iset-empty? diff)
+               (error "do-case: else clause is redundant")))
+
+           (define (test-if-domain-not-covered diff)
+             (unless (iset-empty? diff)
+               (error "do-case: the domain is not covered")))
+
+           (define (test-coverage diff)
+             (if has-else?
+               (test-if-else-redundant diff)
+               (test-if-domain-not-covered diff)))
+
+           (test-element)
+           (let* ((cases (list (new-iset (list case1a case2a ...))
+                               (new-iset (list case1b case2b ...))
+                               ...))
+                  (diff (apply iset-difference (cons dom cases))))
+             (test-cases cases)
+             (test-coverage diff)
+             (let ((index (list-index (lambda (set)
+                                        (iset-contains? set elem))
+                                      cases)))
+               (if index
+                 (let ()
+                   (let ()
+                     (if (fxzero? index) (bind* rule1a rule2a ...))
+                     (set! index (fx- index 1)))
+                   (let ()
+                     (if (fxzero? index) (bind* rule1b rule2b ...))
+                     (set! index (fx- index 1)))
+                   ...)
+                 (bind* rule1else rule2else ...)))
+             (bind* rules ...))))))
+
     (define-syntax bind*-nested
       (syntax-rules ()
         ((_ bind* () (rules ...))
