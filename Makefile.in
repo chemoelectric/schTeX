@@ -324,7 +324,8 @@ ACLOCAL_AMFLAGS = -I m4 --install
 AUTOMAKE_OPTIONS = -Wno-portability
 lib_LTLIBRARIES = 
 MOSTLYCLEANFILES = schtex.{build,install}.sh
-CLEANFILES = schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
+CLEANFILES = schtex-lib.assume.$(CLEAN_EXTENSIONS) \
+	schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
 	schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS) \
 	schtex-lib.iset.$(CLEAN_EXTENSIONS) \
 	schtex-lib.cut.$(CLEAN_EXTENSIONS) \
@@ -333,7 +334,7 @@ CLEANFILES = schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
 	schtex-lib.basics.$(CLEAN_EXTENSIONS)
 DISTCLEANFILES = Makefile GNUmakefile schtex.egg
 EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
-	schtex-lib/random-fixnum.sld \
+	schtex-lib/assume.sld schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld schtex-lib/217.scm \
 	schtex-lib/trie.scm schtex-lib/iset.sld.calm1 \
 	schtex-lib/iset.sld schtex-lib/cut.scm \
@@ -346,7 +347,7 @@ EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
 EXTRA_SCRIPTS = 
 BUILT_SOURCES = 
 SCHTEX_SRC = 
-SCHTEXLIB_SRC = schtex-lib/random-fixnum.sld \
+SCHTEXLIB_SRC = schtex-lib/assume.sld schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld schtex-lib/iset.sld \
 	schtex-lib/cut.sld schtex-lib/eager-comprehension.sld \
 	schtex-lib/combinators.sld schtex-lib/basics.sld

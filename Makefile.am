@@ -77,6 +77,10 @@ EXTRA_DIST += schtex.egg.in.calm1
 EXTRA_DIST += schtex.egg.in
 DISTCLEANFILES += schtex.egg
 
+EXTRA_DIST += schtex-lib/assume.sld
+SCHTEXLIB_SRC += schtex-lib/assume.sld
+CLEANFILES += schtex-lib.assume.$(CLEAN_EXTENSIONS)
+
 EXTRA_DIST += schtex-lib/random-fixnum.sld
 SCHTEXLIB_SRC += schtex-lib/random-fixnum.sld
 CLEANFILES += schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS)

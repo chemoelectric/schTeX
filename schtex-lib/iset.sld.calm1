@@ -24,20 +24,11 @@
   (import (scheme base))
   (cond-expand
     ((library (srfi 217)) (import (srfi 217)))
-    (else
-     (begin
-       (import (scheme case-lambda)
-               (scheme inexact)
-               (only (srfi 1) fold every xcons)
-               (srfi 143))
-       (cond-expand
-         ((library (srfi 145)) (import (srfi 145)))
-         (else
-          (begin
-            (define-syntax assume
-              (syntax-rules ()
-                ((assume form . form*)
-                 (or form (error "unexpectedly false:" form)))))))))))
+    (else (import (scheme case-lambda)
+                  (scheme inexact)
+                  (only (srfi 1) fold every xcons)
+                  (srfi 143)
+                  (schtex-lib assume))))
 
   (export iset list->iset
           list->iset!

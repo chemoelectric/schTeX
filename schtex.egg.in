@@ -46,7 +46,11 @@
   (extension schtex-lib.continuation-capture
              (source "@srcdir@/schtex-lib/continuation-capture.sld"))
   (extension schtex-lib.iset
-             (source "@srcdir@/schtex-lib/iset.sld"))
+             (source "@srcdir@/schtex-lib/iset.sld")
+             (component-dependencies
+              schtex-lib.assume))
+  (extension schtex-lib.assume
+             (source "@srcdir@/schtex-lib/assume.sld"))
   (extension schtex-lib.cut
              (source "@srcdir@/schtex-lib/cut.sld"))
   (extension schtex-lib.eager-comprehension

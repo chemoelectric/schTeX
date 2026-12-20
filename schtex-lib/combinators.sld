@@ -63,7 +63,7 @@
                 iota list-index null-list?)
           (srfi 143)
           (only (srfi 158) gappend)
-          (schtex-lib iset) ;; SRFI-217
+          (schtex-lib iset)   ;; SRFI-217
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
   
