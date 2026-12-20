@@ -55,7 +55,8 @@
 
           alternatives cps-alternatives
 
-          !from !fxfrom !list !iset !read)
+          !from !fxfrom !list !iset !read
+          $fxfrom)
 
   (import (scheme base)
           (only (srfi 1)
@@ -63,6 +64,7 @@
                 iota list-index null-list?)
           (srfi 143)
           (only (srfi 158) gappend)
+          (schtex-lib assume) ;; SRFI-145
           (schtex-lib iset)   ;; SRFI-217
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
@@ -1407,6 +1409,24 @@
                (begin
                  (set! obj (reader port))
                  obj)))))))
+
+    (define-syntax $fxfrom
+      ;;
+      ;; Syntax to make a range iset.
+      ;;
+      (syntax-rules (upto downto)
+        ((_ start upto end)
+         (let ()
+           (assume (fixnum? start))
+           (assume (fixnum? end))
+           (assume (fx<=? start end))
+           (make-range-iset start (fx+ end 1))))
+        ((_ start downto end)
+         (let ()
+           (assume (fixnum? start))
+           (assume (fixnum? end))
+           (assume (fx<=? end start))
+           (make-range-iset end (fx+ start 1))))))
 
 ;;;-------------------------------------------------------------------
 ;;;

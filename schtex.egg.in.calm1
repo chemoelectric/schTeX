@@ -40,6 +40,7 @@
   (extension schtex-lib.combinators
              (source "@srcdir@/schtex-lib/combinators.sld")
              (component-dependencies
+              schtex-lib.assume
               schtex-lib.iset
               schtex-lib.continuation-capture
               schtex-lib.random-fixnum))
