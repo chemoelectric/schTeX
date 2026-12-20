@@ -324,17 +324,17 @@ ACLOCAL_AMFLAGS = -I m4 --install
 AUTOMAKE_OPTIONS = -Wno-portability
 lib_LTLIBRARIES = 
 MOSTLYCLEANFILES = schtex.{build,install}.sh
-CLEANFILES = schtex-lib.assume.$(CLEAN_EXTENSIONS) \
+CLEANFILES = schtex schtex-lib.assume.$(CLEAN_EXTENSIONS) \
 	schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
 	schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS) \
 	schtex-lib.iset.$(CLEAN_EXTENSIONS) \
 	schtex-lib.cut.$(CLEAN_EXTENSIONS) \
 	schtex-lib.eager-comprehension.$(CLEAN_EXTENSIONS) \
 	schtex-lib.combinators.$(CLEAN_EXTENSIONS) \
-	schtex-lib.basics.$(CLEAN_EXTENSIONS)
+	schtex-lib.basic-parameters.$(CLEAN_EXTENSIONS)
 DISTCLEANFILES = Makefile GNUmakefile schtex.egg
 EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
-	schtex-lib/assume.sld schtex-lib/random-fixnum.sld \
+	schtex.scm schtex-lib/assume.sld schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld schtex-lib/217.scm \
 	schtex-lib/trie.scm schtex-lib/iset.sld.calm1 \
 	schtex-lib/iset.sld schtex-lib/cut.scm \
@@ -343,14 +343,15 @@ EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
 	schtex-lib/eager-comprehension.sld \
 	schtex-lib/combinators-macros.calm1 \
 	schtex-lib/combinators.sld.calm1 schtex-lib/combinators.sld \
-	schtex-lib/basics.sld.calm1 schtex-lib/basics.sld
+	schtex-lib/basic-parameters.sld.calm1 \
+	schtex-lib/basic-parameters.sld
 EXTRA_SCRIPTS = 
 BUILT_SOURCES = 
 SCHTEX_SRC = 
 SCHTEXLIB_SRC = schtex-lib/assume.sld schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld schtex-lib/iset.sld \
 	schtex-lib/cut.sld schtex-lib/eager-comprehension.sld \
-	schtex-lib/combinators.sld schtex-lib/basics.sld
+	schtex-lib/combinators.sld schtex-lib/basic-parameters.sld
 CALM1_FLAGS = --comment-style=r7rs -D'PACKAGE=$(PACKAGE)' \
 	-D'VERSION=$(VERSION)'
 CLEAN_EXTENSIONS = {static.o,{import.{scm,so},{link,so}}}
@@ -835,8 +836,8 @@ $(abs_srcdir)/schtex-lib/combinators.sld: \
 maintainer-build:: $(abs_srcdir)/schtex-lib/combinators.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/combinators.sld
 
-maintainer-build:: $(abs_srcdir)/schtex-lib/basics.sld
-maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/basics.sld
+maintainer-build:: $(abs_srcdir)/schtex-lib/basic-parameters.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/basic-parameters.sld
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

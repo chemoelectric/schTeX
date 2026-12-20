@@ -11,10 +11,10 @@
                )
  #;(test-dependencies scsh-process test)
  (components
-;;;  (program schtex
-;;;           (source "@srcdir@/schtex.scm")
-;;;           (component-dependencies
-;;;            schtex-lib.basics))
+  (program schtex
+           (source "@srcdir@/schtex.scm")
+           (component-dependencies
+            schtex-lib.basic-parameters))
 ;;;  (extension schtex-lib.version
 ;;;             (source "@srcdir@/schtex-lib/version.sld")
 ;;;             (component-dependencies
@@ -37,6 +37,10 @@
 ;;;              schtex-lib.define-record-factory))
 ;;;  (extension schtex-lib.co-expression
 ;;;             (source "@srcdir@/schtex-lib/co-expression.sld"))
+  (extension schtex-lib.basic-parameters
+             (source "@srcdir@/schtex-lib/basic-parameters.sld")
+             (component-dependencies
+              schtex-lib.assume))
   (extension schtex-lib.combinators
              (source "@srcdir@/schtex-lib/combinators.sld")
              (component-dependencies
