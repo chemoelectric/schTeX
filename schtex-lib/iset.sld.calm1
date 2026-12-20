@@ -85,5 +85,5 @@
     ((library (srfi 217)) (if #f #f))
     (else
      (begin
-       (@ include "schtex-lib/trie.scm")
-       (@ include "schtex-lib/217.scm")))))
+       (@ include-raw "schtex-lib/trie.scm")
+       (@ include-raw "schtex-lib/217.scm")))))
