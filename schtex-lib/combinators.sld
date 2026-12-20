@@ -1201,7 +1201,7 @@
            (let* ((cases (list (new-iset (list case1a case2a ...))
                                (new-iset (list case1b case2b ...))
                                ...))
-                  (diff (apply iset-difference (cons dom cases))))
+                  (diff (apply iset-difference dom cases)))
              (test-cases cases)
              (test-coverage diff)
              (let ((index (list-index (lambda (set)
