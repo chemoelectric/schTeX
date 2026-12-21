@@ -28,6 +28,13 @@
           fxparam-set!
           fxparamize)
 
+  (export define-strparam
+          make-strparam
+          strparam?
+          strparam-ref
+          strparam-set!
+          strparamize)
+
   (export mem-max
           mem-min
           buf-size
@@ -125,6 +132,55 @@
 
 ;;;---------------------------------------------------------------------
 ;;;
+;;; Thread-unsafe dynamic parameters for strings
+;;;
+
+    (define-record-type <strparam>
+      (%make-strparam value)
+      strparam?
+      (value strparam-ref %strparam-set!))
+
+    (define (make-strparam value)
+      (assume (string? value) "make-strparam: not a string:" value)
+      (%make-strparam value))
+
+    (define (strparam-set! param value)
+      (assume (string? value))
+      (%strparam-set! param value))
+
+    (define-syntax strparamize
+      (syntax-rules ()
+        ((¶ ((name value) ...) . body)
+         (strparamize-aux () ((name value) ...) body))))
+
+    (define-syntax strparamize-aux
+      (syntax-rules ()
+        ((¶ ((name value nm old-value new-value) ...) () body)
+         (let ((nm name) ...)
+           (let ((old-value (strparam-ref nm))
+                 ...
+                 (new-value value)
+                 ...)
+             (dynamic-wind
+               (lambda ()
+                 (begin
+                   (assume (string? new-value)
+                     "strparamize: not a string:" new-value)
+                   (%strparam-set! name new-value))
+                 ...)
+               (lambda () . body)
+               (lambda () (strparam-set! name old-value) ...)))))
+        ((¶ args ((name value) . rest) body)
+         (strparamize-aux ((name value nm old-value new-value) . args)
+                          rest body))))
+
+    (define-syntax define-strparam
+      (syntax-rules ()
+        ((¶ name value)
+         (define name (make-strparam value)))))
+
+;;;---------------------------------------------------------------------
+;;;
 ;;; The following are declared const in the original WEB, but are
 ;;; declared differently in initex and regular tex.
 ;;;
@@ -212,9 +268,8 @@
 
     ;; string of length ﬁle-name-size ; tells where the string pool
     ;; appears. FIXME: LOCATION WILL BE WHEREVER
-    (define pool-name
-      (make-parameter
-       "TeXformats:TEX.POOL                     "))
+    (define-strparam pool-name
+      "TeXformats:TEX.POOL                     ")
 
 ;;;---------------------------------------------------------------------
 ;;;
