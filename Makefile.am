@@ -80,6 +80,10 @@ DISTCLEANFILES += schtex.egg
 EXTRA_DIST += schtex.scm
 CLEANFILES += schtex
 
+EXTRA_DIST += schtex-lib/types.sld
+SCHTEXLIB_SRC += schtex-lib/types.sld
+CLEANFILES += schtex-lib.types.$(CLEAN_EXTENSIONS)
+
 EXTRA_DIST += schtex-lib/box.sld
 SCHTEXLIB_SRC += schtex-lib/box.sld
 CLEANFILES += schtex-lib.box.$(CLEAN_EXTENSIONS)

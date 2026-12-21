@@ -38,6 +38,11 @@
 ;;;              schtex-lib.define-record-factory))
 ;;;  (extension schtex-lib.co-expression
 ;;;             (source "@srcdir@/schtex-lib/co-expression.sld"))
+  (extension schtex-lib.types
+             (source "@srcdir@/schtex-lib/types.sld")
+             (component-dependencies
+              schtex-lib.iset
+              schtex-lib.combinators))
   (extension schtex-lib.param
              (source "@srcdir@/schtex-lib/param.sld")
              (component-dependencies
