@@ -20,4 +20,4 @@
 ;; SOFTWARE.
 
 (import (scheme base)
-        (schtex-lib basic-parameters))
+        (schtex-lib param))

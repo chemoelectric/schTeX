@@ -4,6 +4,7 @@
  (license "MIT")
  (category doc-tools)
  (dependencies (chicken "6.0.0")
+               box
                srfi-1   ;; lists
                srfi-143 ;; fixnums
                srfi-145 ;; assumptions
@@ -14,7 +15,7 @@
   (program schtex
            (source "@srcdir@/schtex.scm")
            (component-dependencies
-            schtex-lib.basic-parameters))
+            schtex-lib.param))
 ;;;  (extension schtex-lib.version
 ;;;             (source "@srcdir@/schtex-lib/version.sld")
 ;;;             (component-dependencies
@@ -37,8 +38,8 @@
 ;;;              schtex-lib.define-record-factory))
 ;;;  (extension schtex-lib.co-expression
 ;;;             (source "@srcdir@/schtex-lib/co-expression.sld"))
-  (extension schtex-lib.basic-parameters
-             (source "@srcdir@/schtex-lib/basic-parameters.sld")
+  (extension schtex-lib.param
+             (source "@srcdir@/schtex-lib/param.sld")
              (component-dependencies
               schtex-lib.assume))
   (extension schtex-lib.combinators
@@ -62,6 +63,8 @@
              (source "@srcdir@/schtex-lib/eager-comprehension.sld"))
   (extension schtex-lib.random-fixnum
              (source "@srcdir@/schtex-lib/random-fixnum.sld"))
+  (extension schtex-lib.box
+             (source "@srcdir@/schtex-lib/box.sld"))
 ;;;  (extension schtex-lib.define-record-factory
 ;;;             (source "@srcdir@/schtex-lib/define-record-factory.sld"))
   ))

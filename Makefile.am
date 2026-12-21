@@ -80,6 +80,10 @@ DISTCLEANFILES += schtex.egg
 EXTRA_DIST += schtex.scm
 CLEANFILES += schtex
 
+EXTRA_DIST += schtex-lib/box.sld
+SCHTEXLIB_SRC += schtex-lib/box.sld
+CLEANFILES += schtex-lib.box.$(CLEAN_EXTENSIONS)
+
 EXTRA_DIST += schtex-lib/assume.sld
 SCHTEXLIB_SRC += schtex-lib/assume.sld
 CLEANFILES += schtex-lib.assume.$(CLEAN_EXTENSIONS)
@@ -133,9 +137,9 @@ EXTRA_DIST += schtex-lib/combinators.sld
 SCHTEXLIB_SRC += schtex-lib/combinators.sld
 CLEANFILES += schtex-lib.combinators.$(CLEAN_EXTENSIONS)
 
-maintainer-build:: $(abs_srcdir)/schtex-lib/basic-parameters.sld
-maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/basic-parameters.sld
-EXTRA_DIST += schtex-lib/basic-parameters.sld.calm1
-EXTRA_DIST += schtex-lib/basic-parameters.sld
-SCHTEXLIB_SRC += schtex-lib/basic-parameters.sld
-CLEANFILES += schtex-lib.basic-parameters.$(CLEAN_EXTENSIONS)
+maintainer-build:: $(abs_srcdir)/schtex-lib/param.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/param.sld
+EXTRA_DIST += schtex-lib/param.sld.calm1
+EXTRA_DIST += schtex-lib/param.sld
+SCHTEXLIB_SRC += schtex-lib/param.sld
+CLEANFILES += schtex-lib.param.$(CLEAN_EXTENSIONS)
