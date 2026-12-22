@@ -820,9 +820,11 @@
 
         ((¶ (k ...) (begin form ...))
          ;;
-         ;; (begin form ...) like in SRFI-42, allowing arbitrary
-         ;; Scheme code. You may put (define ...) definitions at the
-         ;; beginning.
+         ;; (begin form ...), somewhate like in SRFI-42, allowing
+         ;; arbitrary Scheme code. You MAY NOT put (define ...)
+         ;; definitions at the beginning, but you MAY have an empty
+         ;; (begin). Such an empty (begin) returns an unspecified
+         ;; value.
          ;;
          (k ... bind*-begin (form ...)))
 
@@ -839,7 +841,8 @@
          ;; Nondeterministic branching. Branches return an unspecified
          ;; value.
          ;;
-         ;; ALL THE GUARDS ARE EVALUATED.
+         ;; ALL THE GUARDS ARE EVALUATED. The order of evaluation is
+         ;; not specified.
          ;;
          (k ... bind*-do-if ((pred1 rule1 rule1* ...)
                              (pred2 rule2 rule2* ...)
@@ -851,6 +854,7 @@
          ;; value.
          ;;
          ;; ALL THE GUARDS ARE EVALUATED EACH TIME THROUGH THE LOOP.
+         ;; The order of evaluation is not specified.
          ;;
          (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
 
@@ -991,14 +995,12 @@
       (syntax-rules ()
         ((_ bind* ((a ...) (b ...) (name ...)) (rules ...))
          (let-values (((name ...) (expandσ~>* ((σ~>* a ...) b ...))))
-           (unspecified-value)
            (bind* rules ...)))))
 
     (define-syntax bind*-σ~>*-assign
       (syntax-rules ()
         ((_ bind* ((a ...) (b ...) (name ...)) (rules ...))
          (let-values ((temp* (expandσ~>* ((σ~>* a ...) b ...))))
-           (unspecified-value)
            (begin (set! name (car temp*))
                   (set! temp* (cdr temp*)))
            ...
@@ -1013,7 +1015,6 @@
                (call/cc
                 (lambda (k1)                  
                   (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
-           (unspecified-value)
            (bind* rules ...)))))
 
     (define-syntax bind*-cpsσ~>*-assign
@@ -1023,7 +1024,6 @@
              ((temp* (call/cc
                       (lambda (k1)
                         (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
-           (unspecified-value)
            (begin (set! name (car temp*))
                   (set! temp* (cdr temp*)))
            ...
@@ -1034,14 +1034,12 @@
       (syntax-rules ()
         ((_ bind* ((a ...) (name ...)) (rules ...))
          (let-values (((name ...) (values a ...)))
-           (unspecified-value)
            (bind* rules ...)))))
 
     (define-syntax bind*-values-assign
       (syntax-rules ()
         ((_ bind* ((a ...) (name ...)) (rules ...))
          (let-values ((temp* (values a ...)))
-           (unspecified-value)
            (begin (set! name (car temp*))
                   (set! temp* (cdr temp*)))
            ...
@@ -1051,13 +1049,9 @@
     (define-syntax bind*-values-return
       (syntax-rules (begin)
         ((_ bind* (a ...) ())
-         (let ()
-           (unspecified-value)
-           (values a ...)))
+         (values a ...))
         ((_ bind* (a ...) (rules ...))
-         (let ()
-           (unspecified-value)
-           (bind* (begin (values a ...)) rules ...)))))
+         (bind* (begin (values a ...)) rules ...))))
 
     (define-syntax bind*-label
       (syntax-rules (=> σ~>*)
@@ -1075,6 +1069,10 @@
     (define-syntax bind*-begin
       (syntax-rules ()
         ((_ bind* (form ...) (rules ...))
+         ;;
+         ;; This implementation lets you have an empty (begin).
+         ;; However, you cannot put (define ...) at the beginning.
+         ;;
          (begin (begin (unspecified-value) form ...)
                 (bind* rules ...)))))
 
