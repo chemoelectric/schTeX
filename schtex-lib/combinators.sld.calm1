@@ -62,7 +62,8 @@
 
   (import (scheme base)
           (only (srfi 1)
-                car+cdr cons* every iota list-index null-list?)
+                append! car+cdr cons* every
+                iota list-index null-list?)
           (srfi 143)
           (only (srfi 158) gappend)
           (schtex-lib assume) ;; SRFI-145
@@ -1276,25 +1277,20 @@
            (let* ((cases (list (new-iset (list case1a case2a ...))
                                (new-iset (list case1b case2b ...))
                                ...))
-                  (diff (apply iset-difference dom cases)))
+                  (diff (apply iset-difference dom cases))
+                  (clauses (vector
+                            (lambda () (bind* rule1a rule2a ...))
+                            (lambda () (bind* rule1b rule2b ...))
+                            ...
+                            (lambda ()
+                              (bind* rule1else rule2else ...)))))
              (test-cases cases)
              (test-coverage diff)
-             (call/cc
-              (lambda (leave)
-                (let ((index (list-index (lambda (set)
-                                           (iset-contains? set elem))
-                                         cases)))
-                  (cond (index (begin (when (fxzero? index)
-                                        (bind* rule1a rule2a ...)
-                                        (leave (unspecified-value)))
-                                      (set! index (fx- index 1)))
-                               (begin (when (fxzero? index)
-                                        (bind* rule1b rule2b ...)
-                                        (leave (unspecified-value)))
-                                      (set! index (fx- index 1)))
-                               ...)
-                        (else (bind* rule1else rule2else ...)
-                              (unspecified-value))))))
+             (set! cases (append! cases (list diff)))
+             (let ((i (list-index (lambda (set)
+                                    (iset-contains? set elem))
+                                  cases)))
+               ((vector-ref clauses i)))
              (bind* rules ...))))))
 
     (define-syntax bind*-nested
