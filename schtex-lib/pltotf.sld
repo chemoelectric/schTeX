@@ -148,11 +148,11 @@
                 (result invalid-code))
             (bind*
               (do-if ((char? ch) (((σ~>* ch) char->integer) =: i))
-                     ((exact-integer? ch) (values #f)))
+                     ((exact-integer? ch) (values)))
               (do-if ((<= 0 i 127)
                       (((σ~>* arr i) bytevector-u8-ref) =: result))
-                     ((negative? i) (values #f))
-                     ((<= 128 i) (values #f))))
+                     ((negative? i) (values))
+                     ((<= 128 i) (values))))
             result))))
 
     (define line (box 0)) ;;;;;;;;; FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME

@@ -76,6 +76,11 @@
     (define random-integer (make-random-integer random-fixnum))
     (define vector-shuffle! (make-vector-shuffle! random-integer))
 
+    (define-syntax unspecified-value
+      (syntax-rules ()
+        ((unspecified-value)
+         (if #f #f))))
+
 ;;;---------------------------------------------------------------------
 
     (define-syntax λ
@@ -663,7 +668,7 @@
     (define-syntax bind*
       (syntax-rules ()
         ((¶)
-         (values))
+         (unspecified-value))
         ((¶ rule)
          (bind*-rule (bind*-dispatch bind* ()) rule))
         ((¶ rule rule* ...)
@@ -830,7 +835,8 @@
                            (pred2 rule2 rule2* ...)
                            ...))
          ;;
-         ;; Nondeterministic branching. Branches return no values.
+         ;; Nondeterministic branching. Branches return an unspecified
+         ;; value.
          ;;
          (k ... bind*-do-if ((pred1 rule1 rule1* ...)
                              (pred2 rule2 rule2* ...)
@@ -838,7 +844,8 @@
 
         ((¶ (k ...) (do-while (pred1 rule1 rule1* ...) ...))
          ;;
-         ;; Nondeterministic looping. Branches return no values.
+         ;; Nondeterministic looping. Branches return an unspecified
+         ;; value.
          ;;
          (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
 
@@ -979,12 +986,14 @@
       (syntax-rules ()
         ((_ bind* ((a ...) (b ...) (name ...)) (rules ...))
          (let-values (((name ...) (expandσ~>* ((σ~>* a ...) b ...))))
+           (unspecified-value)
            (bind* rules ...)))))
 
     (define-syntax bind*-σ~>*-assign
       (syntax-rules ()
         ((_ bind* ((a ...) (b ...) (name ...)) (rules ...))
          (let-values ((temp* (expandσ~>* ((σ~>* a ...) b ...))))
+           (unspecified-value)
            (begin (set! name (car temp*))
                   (set! temp* (cdr temp*)))
            ...
@@ -997,8 +1006,9 @@
          (let-values
              (((name ...)
                (call/cc
-                (lambda (k1)
+                (lambda (k1)                  
                   (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
+           (unspecified-value)
            (bind* rules ...)))))
 
     (define-syntax bind*-cpsσ~>*-assign
@@ -1008,6 +1018,7 @@
              ((temp* (call/cc
                       (lambda (k1)
                         (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
+           (unspecified-value)
            (begin (set! name (car temp*))
                   (set! temp* (cdr temp*)))
            ...
@@ -1018,12 +1029,14 @@
       (syntax-rules ()
         ((_ bind* ((a ...) (name ...)) (rules ...))
          (let-values (((name ...) (values a ...)))
+           (unspecified-value)
            (bind* rules ...)))))
 
     (define-syntax bind*-values-assign
       (syntax-rules ()
         ((_ bind* ((a ...) (name ...)) (rules ...))
          (let-values ((temp* (values a ...)))
+           (unspecified-value)
            (begin (set! name (car temp*))
                   (set! temp* (cdr temp*)))
            ...
@@ -1033,9 +1046,13 @@
     (define-syntax bind*-values-return
       (syntax-rules (begin)
         ((_ bind* (a ...) ())
-         (values a ...))
+         (let ()
+           (unspecified-value)
+           (values a ...)))
         ((_ bind* (a ...) (rules ...))
-         (bind* (begin (values a ...)) rules ...))))
+         (let ()
+           (unspecified-value)
+           (bind* (begin (values a ...)) rules ...)))))
 
     (define-syntax bind*-label
       (syntax-rules (=> σ~>*)
@@ -1053,9 +1070,10 @@
     (define-syntax bind*-begin
       (syntax-rules ()
         ((_ bind* (form ...) (rules ...))
-         (let () form ... (bind* rules ...)))))
+         (begin (begin (unspecified-value) form ...)
+                (bind* rules ...)))))
 
-    (define-syntax bind*-do-if
+    #;(define-syntax bind*-do-if
       (syntax-rules (begin)
         ((_ bind* ((pred1 rule1 rule1* ...)
                    (pred2 rule2 rule2* ...)
@@ -1077,36 +1095,61 @@
                                ...)))
              (set! case-order (list->vector (iota (+ n 1))))
              (vector-shuffle! case-order 0 n))
-           (bind*
-             (begin
-               (let loop ((i 0)
-                          (leave #f))
-                 (unless leave
-                   (let ((j (vector-ref case-order i)))
-                     (if (= j n)
-                       (let ()
-                         (error "do-if with no guard satisfied")
-                         (values))
-                       (let ((k 0))
-                         (if (and (= j k) pred1)
-                           (let ()
-                             (set! leave #t)
+           (call/cc
+            (lambda (leave)
+              (let loop ((i 0))
+                (let ((j (vector-ref case-order i)))
+                  (if (= j n)
+                    (error "do-if with no guard satisfied")
+                    (let ((k 0))
+                      (cond ((and (= j k) pred1)
                              (bind* rule1 rule1* ...)
-                             (values))
-                           (let ()
-                             (set! k (+ k 1))
-                             (values)))
-                         (if (and (= j k) pred2)
-                           (let ()
-                             (set! leave #t)
+                             (leave (unspecified-value)))
+                            (else (set! k (+ k 1))))
+                      (cond ((and (= j k) pred2)
                              (bind* rule2 rule2* ...)
-                             (values))
-                           (let ()
-                             (set! k (+ k 1))
-                             (values)))
-                         ...)))
-                   (loop (+ i 1) leave))))
-             rules ...)))))
+                             (leave (unspecified-value)))
+                            (else (set! k (+ k 1))))
+                      ...)))
+                (loop (+ i 1)))))
+           (bind* rules ...)))))
+
+  (define-syntax bind*-do-if
+    (syntax-rules (begin)
+      ((_ bind* ((pred1 rule1 rule1* ...)
+                 (pred2 rule2 rule2* ...)
+                 ...)
+          (rules ...))
+       (let ((n #f)
+             (case-order #f))
+         (unless n
+           ;;
+           ;; This is not meant to be thread-safe. Write a
+           ;; thread-safe implementation if you need one, but I do
+           ;; not believe there is a standard way to do so in R⁷RS.
+           ;;
+           ;; The order in which the do-if clauses are tested will
+           ;; be different on each run of the program.
+           ;;
+           (set! n (length '((pred1 rule1 rule1* ...)
+                             (pred2 rule2 rule2* ...)
+                             ...)))
+           (set! case-order (list->vector (iota (+ n 1))))
+           (vector-shuffle! case-order 0 n))
+
+         (let ((predicates (vector pred1 pred2 ... #t))
+               (clauses (vector
+                         (lambda () (bind* rule1 rule1* ...))
+                         (lambda () (bind* rule2 rule2* ...))
+                         ...
+                         (lambda () (error "do-if with no guard \
+                                            satisfied")))))
+           (let loop ((i 0))
+             (let ((j (vector-ref case-order i)))
+               (if (vector-ref predicates j)
+                 ((vector-ref clauses j))
+                 (loop (+ i 1)))))
+           (bind* rules ...))))))
 
     (define-syntax bind*-do-while
       (syntax-rules (begin)
@@ -1125,27 +1168,21 @@
              (set! n (length '((pred1 rule1 rule1* ...) ...)))
              (set! case-order (list->vector (iota (+ n 1))))
              (vector-shuffle! case-order 0 n))
-           (bind*
-             (begin
-               (call/cc
-                (lambda (leave)
-                  (let loop ((i 0))
-                    (let ((j (vector-ref case-order i)))
-                      (if (= j n)
-                        (leave #t)
-                        (let ((k 0))
-                          (if (and (= j k) pred1)
-                            (let ()
-                              (set! i -1)
-                              (bind* rule1 rule1* ...)
-                              (values))
-                            (let ()
-                              (set! k (+ k 1))
-                              (values)))
-                          ...)))
-                    (loop (+ i 1))))))
-             rules ...)))))
-
+           (call/cc
+            (lambda (leave)
+              (let loop ((i 0))
+                (let ((j (vector-ref case-order i)))
+                  (if (= j n)
+                    (leave (unspecified-value))
+                    (let ((k 0))
+                      (cond ((and (= j k) pred1)
+                             (bind* rule1 rule1* ...)
+                             (set! i -1))
+                            (else (set! k (+ k 1))))
+                      ...)))
+                (loop (+ i 1)))))
+           (bind* rules ...)))))
+    
     (define-syntax bind*-do-for
       (syntax-rules (begin)
         ((_ bind* (((generator generator* ...) (name))
@@ -1277,19 +1314,22 @@
                   (diff (apply iset-difference dom cases)))
              (test-cases cases)
              (test-coverage diff)
-             (let ((index (list-index (lambda (set)
-                                        (iset-contains? set elem))
-                                      cases)))
-               (if index
-                 (let ()
-                   (let ()
-                     (if (fxzero? index) (bind* rule1a rule2a ...))
-                     (set! index (fx- index 1)))
-                   (let ()
-                     (if (fxzero? index) (bind* rule1b rule2b ...))
-                     (set! index (fx- index 1)))
-                   ...)
-                 (bind* rule1else rule2else ...)))
+             (call/cc
+              (lambda (leave)
+                (let ((index (list-index (lambda (set)
+                                           (iset-contains? set elem))
+                                         cases)))
+                  (cond (index (begin (when (fxzero? index)
+                                        (bind* rule1a rule2a ...)
+                                        (leave (unspecified-value)))
+                                      (set! index (fx- index 1)))
+                               (begin (when (fxzero? index)
+                                        (bind* rule1b rule2b ...)
+                                        (leave (unspecified-value)))
+                                      (set! index (fx- index 1)))
+                               ...)
+                        (else (bind* rule1else rule2else ...)
+                              (unspecified-value))))))
              (bind* rules ...))))))
 
     (define-syntax bind*-nested
@@ -1454,7 +1494,7 @@
                 (lambda (ε)
                   (set! caller ε)
                   (if resumption-point
-                    (resumption-point (if #f #f))
+                    (resumption-point (unspecified-value))
                     (begin
                       (iset-for-each proc iset)
                       (set! resumption-point
@@ -1561,7 +1601,7 @@
                 (call/cc
                  (lambda (k^)
                    (f k^ . a*))))))
-           (if #f #f)
+           (unspecified-value)
            (call-f f1 . arg*)
            ...))))
 
