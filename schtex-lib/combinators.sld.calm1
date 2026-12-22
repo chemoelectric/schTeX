@@ -840,6 +840,8 @@
          ;; Nondeterministic branching. Branches return an unspecified
          ;; value.
          ;;
+         ;; ALL THE GUARDS ARE EVALUATED.
+         ;;
          (k ... bind*-do-if ((pred1 rule1 rule1* ...)
                              (pred2 rule2 rule2* ...)
                              ...)))
@@ -848,6 +850,8 @@
          ;;
          ;; Nondeterministic looping. Branches return an unspecified
          ;; value.
+         ;;
+         ;; ALL THE GUARDS ARE EVALUATED EACH TIME THROUGH THE LOOP.
          ;;
          (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
 
@@ -1075,41 +1079,41 @@
          (begin (begin (unspecified-value) form ...)
                 (bind* rules ...)))))
 
-  (define-syntax bind*-do-if
-    (syntax-rules (begin)
-      ((_ bind* ((pred1 rule1 rule1* ...)
-                 (pred2 rule2 rule2* ...)
-                 ...)
-          (rules ...))
-       (let ((n #f)
-             (case-order #f))
-         (unless n
-           ;;
-           ;; This is not meant to be thread-safe. Write a
-           ;; thread-safe implementation if you need one, but I do
-           ;; not believe there is a standard way to do so in R⁷RS.
-           ;;
-           ;; The order in which the do-if clauses are tested will
-           ;; be different on each run of the program.
-           ;;
-           (set! n (length '((pred1 rule1 rule1* ...)
-                             (pred2 rule2 rule2* ...)
-                             ...)))
-           (set! case-order (list->vector (iota (+ n 1))))
-           (vector-shuffle! case-order 0 n))
-         (let ((predicates (vector pred1 pred2 ... #t))
-               (clauses (vector
-                         (lambda () (bind* rule1 rule1* ...))
-                         (lambda () (bind* rule2 rule2* ...))
-                         ...
-                         (lambda () (error "do-if with no guard \
+    (define-syntax bind*-do-if
+      (syntax-rules (begin)
+        ((_ bind* ((pred1 rule1 rule1* ...)
+                   (pred2 rule2 rule2* ...)
+                   ...)
+            (rules ...))
+         (let ((n #f)
+               (case-order #f))
+           (unless n
+             ;;
+             ;; This is not meant to be thread-safe. Write a
+             ;; thread-safe implementation if you need one, but I do
+             ;; not believe there is a standard way to do so in R⁷RS.
+             ;;
+             ;; The order in which the do-if clauses are tested will
+             ;; be different on each run of the program.
+             ;;
+             (set! n (length '((pred1 rule1 rule1* ...)
+                               (pred2 rule2 rule2* ...)
+                               ...)))
+             (set! case-order (list->vector (iota (+ n 1))))
+             (vector-shuffle! case-order 0 n))
+           (let ((predicates (vector pred1 pred2 ... #t))
+                 (clauses (vector
+                           (lambda () (bind* rule1 rule1* ...))
+                           (lambda () (bind* rule2 rule2* ...))
+                           ...
+                           (lambda () (error "do-if with no guard \
                                             satisfied")))))
-           (let loop ((i 0))
-             (let ((j (vector-ref case-order i)))
-               (if (vector-ref predicates j)
-                 ((vector-ref clauses j))
-                 (loop (+ i 1)))))
-           (bind* rules ...))))))
+             (let loop ((i 0))
+               (let ((j (vector-ref case-order i)))
+                 (if (vector-ref predicates j)
+                   ((vector-ref clauses j))
+                   (loop (+ i 1)))))
+             (bind* rules ...))))))
 
     (define-syntax bind*-do-while
       (syntax-rules (begin)
@@ -1130,19 +1134,20 @@
              (vector-shuffle! case-order 0 n))
            (call/cc
             (lambda (leave)
-              (let loop ((i 0))
-                (let ((j (vector-ref case-order i)))
-                  (if (= j n)
-                    (leave (unspecified-value))
-                    (let ((k 0))
-                      (cond ((and (= j k) pred1)
-                             (bind* rule1 rule1* ...)
-                             (set! i -1))
-                            (else (set! k (+ k 1))))
-                      ...)))
-                (loop (+ i 1)))))
+              (let loop1 ()
+                (let ((predicates (vector pred1 ... #t))
+                      (clauses
+                       (vector
+                        (lambda () (bind* rule1 rule1* ...) (loop1))
+                        ...
+                        (lambda () (leave (unspecified-value))))))
+                  (let loop2 ((i 0))
+                    (let ((j (vector-ref case-order i)))
+                      (if (vector-ref predicates j)
+                        ((vector-ref clauses j))
+                        (loop2 (+ i 1)))))))))
            (bind* rules ...)))))
-    
+
     (define-syntax bind*-do-for
       (syntax-rules (begin)
         ((_ bind* (((generator generator* ...) (name))
