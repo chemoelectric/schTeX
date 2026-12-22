@@ -73,7 +73,7 @@
           )
 
   (cond-expand
-    ((library (srfi 217)) (if #f #f))
+    ((library (srfi 217)) )
     (else
      (begin
        ;;; This file implements integers sets as compressed binary radix

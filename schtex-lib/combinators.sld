@@ -60,8 +60,7 @@
 
   (import (scheme base)
           (only (srfi 1)
-                car+cdr cons* every for-each
-                iota list-index null-list?)
+                car+cdr cons* every iota list-index null-list?)
           (srfi 143)
           (only (srfi 158) gappend)
           (schtex-lib assume) ;; SRFI-145
@@ -670,8 +669,13 @@
         ((¶ rule rule* ...)
          (bind*-rule (bind*-dispatch bind* (rule* ...)) rule))))
 
+    (define-syntax too-many-values-for-assign
+      (syntax-rules ()
+        ((¶) "bind*: too many values for =: assignment")))
+
     (define-syntax bind*-rule
       (syntax-rules (=>
+                     =:
                      thrush*-syntax σ~>* cps-syntax~>* cpsσ~>*
                      values label goto nested begin § else
                      do-if do-while
@@ -753,6 +757,18 @@
          ;;
          (k ... bind*-cpsσ~>* ((a ...) (b ...) (name ...))))
 
+        ;;
+        ;; Assignment versions of the above.
+        ;;
+        ((¶ (k ...) (((thrush*-syntax a ...) b ...) =: name ...))
+         (k ... bind*-σ~>*-assign ((a ...) (b ...) (name ...))))
+        ((¶ (k ...) (((σ~>* a ...) b ...) =: name ...))
+         (k ... bind*-σ~>*-assign ((a ...) (b ...) (name ...))))
+        ((¶ (k ...) (((cps-syntax~>* a ...) b ...) =: name ...))
+         (k ... bind*-cpsσ~>*-assign ((a ...) (b ...) (name ...))))
+        ((¶ (k ...) (((cpsσ~>* a ...) b ...) =: name ...))
+         (k ... bind*-cpsσ~>*-assign ((a ...) (b ...) (name ...))))
+
         ((¶ (k ...) ((values a ...) => name ...))
          ;;
          ;; Bind the values a ... to name ...
@@ -760,6 +776,14 @@
          ;; A shorthand for ((lambda () (values a ...)) => name ...)
          ;;
          (k ... bind*-values ((a ...) (name ...))))
+
+        ((¶ (k ...) ((values a ...) =: name ...))
+         ;;
+         ;; Assign the values a ... to name ...
+         ;;
+         ;; A shorthand for ((lambda () (values a ...)) =: name ...)
+         ;;
+         (k ... bind*-values-assign ((a ...) (name ...))))
 
         ((¶ (k ...) (values a ...))
          ;;
@@ -806,7 +830,7 @@
                            (pred2 rule2 rule2* ...)
                            ...))
          ;;
-         ;; Nondeterministic branching.
+         ;; Nondeterministic branching. Branches return no values.
          ;;
          (k ... bind*-do-if ((pred1 rule1 rule1* ...)
                              (pred2 rule2 rule2* ...)
@@ -814,7 +838,7 @@
 
         ((¶ (k ...) (do-while (pred1 rule1 rule1* ...) ...))
          ;;
-         ;; Nondeterministic looping.
+         ;; Nondeterministic looping. Branches return no values.
          ;;
          (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
 
@@ -923,6 +947,14 @@
          ;;
          (k ... bind*-other (other (name ...))))
 
+        ((¶ (k ...) (other =: name ...))
+         ;;
+         ;; General assignment. For example:
+         ;;
+         ;;   ((lambda () (values 3 4 5)) =: x y z)
+         ;;
+         (k ... bind*-other-assign (other (name ...))))
+
         ((¶ (k ...) anything-else)
          ;;
          ;; A general interface for extensions.
@@ -949,6 +981,16 @@
          (let-values (((name ...) (expandσ~>* ((σ~>* a ...) b ...))))
            (bind* rules ...)))))
 
+    (define-syntax bind*-σ~>*-assign
+      (syntax-rules ()
+        ((_ bind* ((a ...) (b ...) (name ...)) (rules ...))
+         (let-values ((temp* (expandσ~>* ((σ~>* a ...) b ...))))
+           (begin (set! name (car temp*))
+                  (set! temp* (cdr temp*)))
+           ...
+           (assume (null? temp*) (too-many-values-for-assign))
+           (bind* rules ...)))))
+
     (define-syntax bind*-cpsσ~>*
       (syntax-rules ()
         ((_ bind* ((a ...) (b ...) (name ...)) (rules ...))
@@ -959,10 +1001,33 @@
                   (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
            (bind* rules ...)))))
 
+    (define-syntax bind*-cpsσ~>*-assign
+      (syntax-rules ()
+        ((_ bind* ((a ...) (b ...) (name ...)) (rules ...))
+         (let-values
+             ((temp* (call/cc
+                      (lambda (k1)
+                        (expand-cpsσ~>* ((cpsσ~>* k1 a ...) b ...))))))
+           (begin (set! name (car temp*))
+                  (set! temp* (cdr temp*)))
+           ...
+           (assume (null? temp*) (too-many-values-for-assign))
+           (bind* rules ...)))))
+
     (define-syntax bind*-values
       (syntax-rules ()
         ((_ bind* ((a ...) (name ...)) (rules ...))
          (let-values (((name ...) (values a ...)))
+           (bind* rules ...)))))
+
+    (define-syntax bind*-values-assign
+      (syntax-rules ()
+        ((_ bind* ((a ...) (name ...)) (rules ...))
+         (let-values ((temp* (values a ...)))
+           (begin (set! name (car temp*))
+                  (set! temp* (cdr temp*)))
+           ...
+           (assume (null? temp*) (too-many-values-for-assign))
            (bind* rules ...)))))
 
     (define-syntax bind*-values-return
@@ -1019,18 +1084,26 @@
                  (unless leave
                    (let ((j (vector-ref case-order i)))
                      (if (= j n)
-                       (error "do-if with no guard satisfied")
+                       (let ()
+                         (error "do-if with no guard satisfied")
+                         (values))
                        (let ((k 0))
                          (if (and (= j k) pred1)
                            (let ()
                              (set! leave #t)
-                             (bind* rule1 rule1* ...))
-                           (set! k (+ k 1)))
+                             (bind* rule1 rule1* ...)
+                             (values))
+                           (let ()
+                             (set! k (+ k 1))
+                             (values)))
                          (if (and (= j k) pred2)
                            (let ()
                              (set! leave #t)
-                             (bind* rule2 rule2* ...))
-                           (set! k (+ k 1)))
+                             (bind* rule2 rule2* ...)
+                             (values))
+                           (let ()
+                             (set! k (+ k 1))
+                             (values)))
                          ...)))
                    (loop (+ i 1) leave))))
              rules ...)))))
@@ -1064,8 +1137,11 @@
                           (if (and (= j k) pred1)
                             (let ()
                               (set! i -1)
-                              (bind* rule1 rule1* ...))
-                            (set! k (+ k 1)))
+                              (bind* rule1 rule1* ...)
+                              (values))
+                            (let ()
+                              (set! k (+ k 1))
+                              (values)))
                           ...)))
                     (loop (+ i 1))))))
              rules ...)))))
@@ -1229,6 +1305,16 @@
       (syntax-rules ()
         ((_ bind* (other (name ...)) (rules ...))
          (let-values (((name ...) (other)))
+           (bind* rules ...)))))
+
+    (define-syntax bind*-other-assign
+      (syntax-rules ()
+        ((_ bind* (other (name ...)) (rules ...))
+         (let-values ((temp* (other)))
+           (begin (set! name (car temp*))
+                  (set! temp* (cdr temp*)))
+           ...
+           (assume (null? temp*) (too-many-values-for-assign))
            (bind* rules ...)))))
 
     (define-syntax bind*-anything-else

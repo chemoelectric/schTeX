@@ -128,7 +128,9 @@ DIST_COMMON = $(srcdir)/Makefile.am $(top_srcdir)/configure \
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 mkinstalldirs = $(install_sh) -d
-CONFIG_CLEAN_FILES = schtex.egg
+CONFIG_CLEAN_FILES = schtex.egg schtex-lib/unicode0.body.raw \
+	schtex-lib/unicode4.body.raw schtex-lib/strcase.raw \
+	schtex-lib/format.raw
 CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)"
 PROGRAMS = $(bin_PROGRAMS)
@@ -184,7 +186,11 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/schtex.egg.in \
 	$(top_srcdir)/build-aux/config.guess \
 	$(top_srcdir)/build-aux/config.sub \
 	$(top_srcdir)/build-aux/install-sh \
-	$(top_srcdir)/build-aux/missing build-aux/compile \
+	$(top_srcdir)/build-aux/missing \
+	$(top_srcdir)/schtex-lib/format.scm \
+	$(top_srcdir)/schtex-lib/strcase.scm \
+	$(top_srcdir)/schtex-lib/unicode0.body.scm \
+	$(top_srcdir)/schtex-lib/unicode4.body.scm build-aux/compile \
 	build-aux/config.guess build-aux/config.sub \
 	build-aux/install-sh build-aux/missing
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
@@ -324,26 +330,38 @@ ACLOCAL_AMFLAGS = -I m4 --install
 AUTOMAKE_OPTIONS = -Wno-portability
 lib_LTLIBRARIES = 
 MOSTLYCLEANFILES = schtex.{build,install}.sh
-CLEANFILES = schtex schtex-lib.types.$(CLEAN_EXTENSIONS) \
+CLEANFILES = schtex schpltotf schtex-lib.types.$(CLEAN_EXTENSIONS) \
 	schtex-lib.box.$(CLEAN_EXTENSIONS) \
 	schtex-lib.assume.$(CLEAN_EXTENSIONS) \
 	schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
 	schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS) \
+	schtex-lib.define-record-factory.$(CLEAN_EXTENSIONS) \
+	schtex-lib.pltotf.$(CLEAN_EXTENSIONS) \
+	schtex-lib.format.$(CLEAN_EXTENSIONS) \
+	schtex-lib.uc-string.$(CLEAN_EXTENSIONS) \
 	schtex-lib.iset.$(CLEAN_EXTENSIONS) \
 	schtex-lib.cut.$(CLEAN_EXTENSIONS) \
-	schtex-lib.eager-comprehension.$(CLEAN_EXTENSIONS) \
 	schtex-lib.combinators.$(CLEAN_EXTENSIONS) \
 	schtex-lib.param.$(CLEAN_EXTENSIONS)
-DISTCLEANFILES = Makefile GNUmakefile schtex.egg
+DISTCLEANFILES = Makefile GNUmakefile schtex.egg \
+	schtex-lib/strcase.raw schtex-lib/format.raw \
+	schtex-lib/unicode0.body.raw schtex-lib/unicode4.body.raw
 EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
-	schtex.scm schtex-lib/types.sld schtex-lib/box.sld \
-	schtex-lib/assume.sld schtex-lib/random-fixnum.sld \
-	schtex-lib/continuation-capture.sld schtex-lib/217.scm \
-	schtex-lib/trie.scm schtex-lib/iset.sld.calm1 \
-	schtex-lib/iset.sld schtex-lib/cut.scm \
-	schtex-lib/cut.sld.calm1 schtex-lib/cut.sld schtex-lib/ec.scm \
-	schtex-lib/eager-comprehension.sld.calm1 \
-	schtex-lib/eager-comprehension.sld \
+	schtex.scm schpltotf.scm schtex-lib/types.sld \
+	schtex-lib/box.sld schtex-lib/assume.sld \
+	schtex-lib/random-fixnum.sld \
+	schtex-lib/continuation-capture.sld \
+	schtex-lib/define-record-factory.sld \
+	schtex-lib/pltotf.sld.calm1 schtex-lib/pltotf.sld \
+	schtex-lib/strcase.scm schtex-lib/format.scm \
+	schtex-lib/replacements-for-slib.scm \
+	schtex-lib/format.sld.calm1 schtex-lib/format.sld \
+	schtex-lib/unicode0.body.scm schtex-lib/unicode4.body.scm \
+	schtex-lib/uc-string-macros.calm1 \
+	schtex-lib/uc-string.sld.calm1 schtex-lib/uc-string.sld \
+	schtex-lib/217.scm schtex-lib/trie.scm \
+	schtex-lib/iset.sld.calm1 schtex-lib/iset.sld \
+	schtex-lib/cut.scm schtex-lib/cut.sld.calm1 schtex-lib/cut.sld \
 	schtex-lib/combinators-macros.calm1 \
 	schtex-lib/combinators.sld.calm1 schtex-lib/combinators.sld \
 	schtex-lib/param.sld.calm1 schtex-lib/param.sld
@@ -352,11 +370,13 @@ BUILT_SOURCES =
 SCHTEX_SRC = 
 SCHTEXLIB_SRC = schtex-lib/types.sld schtex-lib/box.sld \
 	schtex-lib/assume.sld schtex-lib/random-fixnum.sld \
-	schtex-lib/continuation-capture.sld schtex-lib/iset.sld \
-	schtex-lib/cut.sld schtex-lib/eager-comprehension.sld \
+	schtex-lib/continuation-capture.sld \
+	schtex-lib/define-record-factory.sld schtex-lib/pltotf.sld \
+	schtex-lib/format.sld schtex-lib/uc-string.sld \
+	schtex-lib/iset.sld schtex-lib/cut.sld \
 	schtex-lib/combinators.sld schtex-lib/param.sld
-CALM1_FLAGS = --comment-style=r7rs -D'PACKAGE=$(PACKAGE)' \
-	-D'VERSION=$(VERSION)'
+CALM1_FLAGS = --comment-style=r7rs -D'SRCDIR=$(srcdir)' \
+	-D'PACKAGE=$(PACKAGE)' -D'VERSION=$(VERSION)'
 CLEAN_EXTENSIONS = {static.o,{import.{scm,so},{link,so}}}
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
@@ -819,6 +839,21 @@ build-chicken: $(SCHTEX_SRC) $(SCHTEXLIB_SRC)
 maintainer-build:: $(abs_srcdir)/schtex.egg.in
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex.egg.in
 
+maintainer-build:: $(abs_srcdir)/schtex-lib/pltotf.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/pltotf.sld
+
+$(abs_srcdir)/schtex-lib/format.sld: $(abs_srcdir)/schtex-lib/strcase.scm
+$(abs_srcdir)/schtex-lib/format.sld: $(abs_srcdir)/schtex-lib/format.scm
+$(abs_srcdir)/schtex-lib/format.sld: $(abs_srcdir)/schtex-lib/replacements-for-slib.scm
+maintainer-build:: $(abs_srcdir)/schtex-lib/format.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/format.sld
+
+$(abs_srcdir)/schtex-lib/uc-string.sld: $(abs_srcdir)/schtex-lib/unicode0.body.scm
+$(abs_srcdir)/schtex-lib/uc-string.sld: $(abs_srcdir)/schtex-lib/unicode4.body.scm
+$(abs_srcdir)/schtex-lib/uc-string.sld: $(abs_srcdir)/schtex-lib/uc-string-macros.calm1
+maintainer-build:: $(abs_srcdir)/schtex-lib/uc-string.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/uc-string.sld
+
 $(abs_srcdir)/schtex-lib/iset.sld: $(abs_srcdir)/schtex-lib/217.scm
 $(abs_srcdir)/schtex-lib/iset.sld: $(abs_srcdir)/schtex-lib/trie.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/iset.sld
@@ -828,11 +863,16 @@ $(abs_srcdir)/schtex-lib/cut.sld: $(abs_srcdir)/schtex-lib/cut.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/cut.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/cut.sld
 
-$(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
-	$(abs_srcdir)/schtex-lib/ec.scm
-maintainer-build:: $(abs_srcdir)/schtex-lib/eager-comprehension.sld
-maintainer-clean::
-	-rm -f $(abs_srcdir)/schtex-lib/eager-comprehension.sld
+#$(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
+#	$(abs_srcdir)/schtex-lib/ec.scm
+#maintainer-build:: $(abs_srcdir)/schtex-lib/eager-comprehension.sld
+#maintainer-clean::
+#	-rm -f $(abs_srcdir)/schtex-lib/eager-comprehension.sld
+#EXTRA_DIST += schtex-lib/ec.scm
+#EXTRA_DIST += schtex-lib/eager-comprehension.sld.calm1
+#EXTRA_DIST += schtex-lib/eager-comprehension.sld
+#SCHTEXLIB_SRC += schtex-lib/eager-comprehension.sld
+#CLEANFILES += schtex-lib.eager-comprehension.$(CLEAN_EXTENSIONS)
 
 $(abs_srcdir)/schtex-lib/combinators.sld: \
 	$(abs_srcdir)/schtex-lib/combinators-macros.calm1

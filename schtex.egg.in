@@ -16,14 +16,25 @@
            (source "@srcdir@/schtex.scm")
            (component-dependencies
             schtex-lib.param))
+  (program schpltotf
+           (source "@srcdir@/schpltotf.scm")
+           (component-dependencies
+            schtex-lib.pltotf))
+  (extension schtex-lib.pltotf
+             (source "@srcdir@/schtex-lib/pltotf.sld")
+             (component-dependencies
+              schtex-lib.box
+              schtex-lib.assume
+              schtex-lib.uc-string
+              schtex-lib.combinators))
 ;;;  (extension schtex-lib.version
 ;;;             (source "@srcdir@/schtex-lib/version.sld")
 ;;;             (component-dependencies
 ;;;              schtex-lib.format))
-;;;  (extension schtex-lib.format
-;;;             (source "@srcdir@/schtex-lib/format.sld")
-;;;             (component-dependencies
-;;;              schtex-lib.uc-string))
+  (extension schtex-lib.format
+             (source "@srcdir@/schtex-lib/format.sld")
+             (component-dependencies
+              schtex-lib.uc-string))
 ;;;  (extension schtex-lib.match
 ;;;             (source "@srcdir@/schtex-lib/match.sld"))
 ;;;  (extension schtex-lib.snobol-match
@@ -32,10 +43,10 @@
 ;;;  (extension schtex-lib.snobol-char-set
 ;;;             (source "@srcdir@/schtex-lib/snobol-char-set.sld")
 ;;;             (component-dependencies schtex-lib.uc-string))
-;;;  (extension schtex-lib.uc-string
-;;;             (source "@srcdir@/schtex-lib/uc-string.sld")
-;;;             (component-dependencies
-;;;              schtex-lib.define-record-factory))
+  (extension schtex-lib.uc-string
+             (source "@srcdir@/schtex-lib/uc-string.sld")
+             (component-dependencies
+              schtex-lib.define-record-factory))
 ;;;  (extension schtex-lib.co-expression
 ;;;             (source "@srcdir@/schtex-lib/co-expression.sld"))
   (extension schtex-lib.types
@@ -64,14 +75,14 @@
              (source "@srcdir@/schtex-lib/assume.sld"))
   (extension schtex-lib.cut
              (source "@srcdir@/schtex-lib/cut.sld"))
-  (extension schtex-lib.eager-comprehension
-             (source "@srcdir@/schtex-lib/eager-comprehension.sld"))
+;;;  (extension schtex-lib.eager-comprehension
+;;;             (source "@srcdir@/schtex-lib/eager-comprehension.sld"))
   (extension schtex-lib.random-fixnum
              (source "@srcdir@/schtex-lib/random-fixnum.sld"))
   (extension schtex-lib.box
              (source "@srcdir@/schtex-lib/box.sld"))
-;;;  (extension schtex-lib.define-record-factory
-;;;             (source "@srcdir@/schtex-lib/define-record-factory.sld"))
+  (extension schtex-lib.define-record-factory
+             (source "@srcdir@/schtex-lib/define-record-factory.sld"))
   ))
 
 ;;; local variables:

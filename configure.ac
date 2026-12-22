@@ -79,6 +79,10 @@ AC_SUBST([GNU],[])
 CHEM_REQUIRE_GNU_MAKE_IN_PATH
 CHEM_CONFIG_MAKEFILES
 AC_CONFIG_FILES([schtex.egg])
+AC_CONFIG_LINKS([schtex-lib/unicode0.body.raw:schtex-lib/unicode0.body.scm
+                 schtex-lib/unicode4.body.raw:schtex-lib/unicode4.body.scm
+                 schtex-lib/strcase.raw:schtex-lib/strcase.scm
+                 schtex-lib/format.raw:schtex-lib/format.scm])
 
 AC_OUTPUT
 

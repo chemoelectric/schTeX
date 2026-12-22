@@ -50,6 +50,7 @@ DISTCLEANFILES += GNUmakefile
 
 CALM1_FLAGS =
 CALM1_FLAGS += --comment-style=r7rs
+CALM1_FLAGS += -D'SRCDIR=$(srcdir)'
 CALM1_FLAGS += -D'PACKAGE=$(PACKAGE)'
 CALM1_FLAGS += -D'VERSION=$(VERSION)'
 
@@ -80,6 +81,9 @@ DISTCLEANFILES += schtex.egg
 EXTRA_DIST += schtex.scm
 CLEANFILES += schtex
 
+EXTRA_DIST += schpltotf.scm
+CLEANFILES += schpltotf
+
 EXTRA_DIST += schtex-lib/types.sld
 SCHTEXLIB_SRC += schtex-lib/types.sld
 CLEANFILES += schtex-lib.types.$(CLEAN_EXTENSIONS)
@@ -99,6 +103,47 @@ CLEANFILES += schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS)
 EXTRA_DIST += schtex-lib/continuation-capture.sld
 SCHTEXLIB_SRC += schtex-lib/continuation-capture.sld
 CLEANFILES += schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS)
+
+EXTRA_DIST += schtex-lib/define-record-factory.sld
+SCHTEXLIB_SRC += schtex-lib/define-record-factory.sld
+CLEANFILES += schtex-lib.define-record-factory.$(CLEAN_EXTENSIONS)
+
+maintainer-build:: $(abs_srcdir)/schtex-lib/pltotf.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/pltotf.sld
+EXTRA_DIST += schtex-lib/pltotf.sld.calm1
+EXTRA_DIST += schtex-lib/pltotf.sld
+SCHTEXLIB_SRC += schtex-lib/pltotf.sld
+CLEANFILES += schtex-lib.pltotf.$(CLEAN_EXTENSIONS)
+
+$(abs_srcdir)/schtex-lib/format.sld: $(abs_srcdir)/schtex-lib/strcase.scm
+$(abs_srcdir)/schtex-lib/format.sld: $(abs_srcdir)/schtex-lib/format.scm
+$(abs_srcdir)/schtex-lib/format.sld: $(abs_srcdir)/schtex-lib/replacements-for-slib.scm
+maintainer-build:: $(abs_srcdir)/schtex-lib/format.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/format.sld
+EXTRA_DIST += schtex-lib/strcase.scm
+EXTRA_DIST += schtex-lib/format.scm
+EXTRA_DIST += schtex-lib/replacements-for-slib.scm
+EXTRA_DIST += schtex-lib/format.sld.calm1
+EXTRA_DIST += schtex-lib/format.sld
+SCHTEXLIB_SRC += schtex-lib/format.sld
+CLEANFILES += schtex-lib.format.$(CLEAN_EXTENSIONS)
+DISTCLEANFILES += schtex-lib/strcase.raw
+DISTCLEANFILES += schtex-lib/format.raw
+
+$(abs_srcdir)/schtex-lib/uc-string.sld: $(abs_srcdir)/schtex-lib/unicode0.body.scm
+$(abs_srcdir)/schtex-lib/uc-string.sld: $(abs_srcdir)/schtex-lib/unicode4.body.scm
+$(abs_srcdir)/schtex-lib/uc-string.sld: $(abs_srcdir)/schtex-lib/uc-string-macros.calm1
+maintainer-build:: $(abs_srcdir)/schtex-lib/uc-string.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/uc-string.sld
+EXTRA_DIST += schtex-lib/unicode0.body.scm
+EXTRA_DIST += schtex-lib/unicode4.body.scm
+EXTRA_DIST += schtex-lib/uc-string-macros.calm1
+EXTRA_DIST += schtex-lib/uc-string.sld.calm1
+EXTRA_DIST += schtex-lib/uc-string.sld
+SCHTEXLIB_SRC += schtex-lib/uc-string.sld
+CLEANFILES += schtex-lib.uc-string.$(CLEAN_EXTENSIONS)
+DISTCLEANFILES += schtex-lib/unicode0.body.raw
+DISTCLEANFILES += schtex-lib/unicode4.body.raw
 
 $(abs_srcdir)/schtex-lib/iset.sld: $(abs_srcdir)/schtex-lib/217.scm
 $(abs_srcdir)/schtex-lib/iset.sld: $(abs_srcdir)/schtex-lib/trie.scm
@@ -120,16 +165,16 @@ EXTRA_DIST += schtex-lib/cut.sld
 SCHTEXLIB_SRC += schtex-lib/cut.sld
 CLEANFILES += schtex-lib.cut.$(CLEAN_EXTENSIONS)
 
-$(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
-	$(abs_srcdir)/schtex-lib/ec.scm
-maintainer-build:: $(abs_srcdir)/schtex-lib/eager-comprehension.sld
-maintainer-clean::
-	-rm -f $(abs_srcdir)/schtex-lib/eager-comprehension.sld
-EXTRA_DIST += schtex-lib/ec.scm
-EXTRA_DIST += schtex-lib/eager-comprehension.sld.calm1
-EXTRA_DIST += schtex-lib/eager-comprehension.sld
-SCHTEXLIB_SRC += schtex-lib/eager-comprehension.sld
-CLEANFILES += schtex-lib.eager-comprehension.$(CLEAN_EXTENSIONS)
+#$(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
+#	$(abs_srcdir)/schtex-lib/ec.scm
+#maintainer-build:: $(abs_srcdir)/schtex-lib/eager-comprehension.sld
+#maintainer-clean::
+#	-rm -f $(abs_srcdir)/schtex-lib/eager-comprehension.sld
+#EXTRA_DIST += schtex-lib/ec.scm
+#EXTRA_DIST += schtex-lib/eager-comprehension.sld.calm1
+#EXTRA_DIST += schtex-lib/eager-comprehension.sld
+#SCHTEXLIB_SRC += schtex-lib/eager-comprehension.sld
+#CLEANFILES += schtex-lib.eager-comprehension.$(CLEAN_EXTENSIONS)
 
 $(abs_srcdir)/schtex-lib/combinators.sld: \
 	$(abs_srcdir)/schtex-lib/combinators-macros.calm1
