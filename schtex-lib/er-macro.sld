@@ -41,87 +41,108 @@
   (import (scheme base))
 
   (cond-expand
-
     (chicken
      (import (only (chicken syntax)
                    er-macro-transformer
                    strip-syntax
-                   get-line-number))
-     (begin
-       (define (identifier? x)
-         (symbol? x))
-       (define (identifier->symbol x)
-         (strip-syntax x))
-       (define (identifier=? compare a b)
-         (compare a b))
-       (define (source-location form)
-         (let ((info (and (pair? form)
-                          (get-line-number form))))
-           (and
-            (string? info)
-            (let loop ((i (- (string-length info) 1)))
-              (cond
-                ((= i -1) #f)
-                ((char=? (string-ref info i) #\:)
-                 (let ((file (substring info 0 i))
-                       (line (string->number
-                              (string-copy info (+ i 1)
-                                           (string-length info)))))
-                   (and line `(,file ,line))))
-                (else (loop (- i 1))))))))))
-
+                   get-line-number)))
     (chibi
      (import (only (chibi)
                    er-macro-transformer
                    identifier?
                    identifier->symbol
-                   strip-syntactic-closures)
-             (only (chibi ast)
-                   pair-source))
-     (begin
-       (define (strip-syntax form)
-         (strip-syntactic-closures form))
-       (define (identifier=? compare a b)
-         (compare a b))
-       (define (source-location form)
-         (let* ((unwrapped (strip-syntactic-closures form))
-                (info (and (pair? unwrapped)
-                           (pair-source unwrapped))))
-           (and (pair? info)
-                `(,(car info) ,(cdr info)))))))
-
+                   strip-syntactic-closures
+                   pair-source)))
     (gauche
      (import (only (gauche base)
                    er-macro-transformer
                    identifier?
                    identifier->symbol
                    unwrap-syntax
-                   debug-source-info))
-     (begin
-       (define (strip-syntax form)
-         (unwrap-syntax form))
-       (define (identifier=? compare a b)
-         (compare a b))
-       (define (source-location form)
-         (let ((info (debug-source-info form)))
-           (and (pair? info)
-                `(,(car info) ,(cadr info)))))))
-
+                   debug-source-info)))
     (sagittarius
      (import (only (sagittarius)
                    er-macro-transformer
                    identifier?
                    identifier->symbol
                    unwrap-syntax
-                   debug-source-info))
-     (begin
-       (define (strip-syntax form)
-         (unwrap-syntax form))
-       (define (identifier=? compare a b)
-         (compare a b))
-       (define (source-location form)
-         (let ((info (debug-source-info form)))
-           (and (pair? info)
-                `(,(car info) ,(cdr info)))))))
+                   debug-source-info))))
 
-    ))
+  (begin
+
+    (cond-expand
+
+      (chicken
+       (begin
+
+         (define (identifier? x)
+           (symbol? x))
+
+         (define (identifier->symbol x)
+           (strip-syntax x))
+
+         (define (identifier=? compare a b)
+           (compare a b))
+
+         (define (source-location form)
+           (let ((info (and (pair? form)
+                            (get-line-number form))))
+             (and
+              (string? info)
+              (let loop ((i (- (string-length info) 1)))
+                (cond
+                  ((= i -1) #f)
+                  ((char=? (string-ref info i) #\:)
+                   (let ((file (substring info 0 i))
+                         (line (string->number
+                                (string-copy
+                                 info (+ i 1)
+                                 (string-length info)))))
+                     (and line `(,file ,line))))
+                  (else (loop (- i 1))))))))))
+
+      (chibi
+       (begin
+
+         (define (strip-syntax form)
+           (strip-syntactic-closures form))
+
+         (define (identifier=? compare a b)
+           (compare a b))
+
+         (define (source-location form)
+           (let* ((unwrapped (strip-syntactic-closures form))
+                  (info (and (pair? unwrapped)
+                             (pair-source unwrapped))))
+             (and (pair? info)
+                  `(,(car info) ,(cdr info)))))))
+
+      (gauche
+       (begin
+
+         (define (strip-syntax form)
+           (unwrap-syntax form))
+
+         (define (identifier=? compare a b)
+           (compare a b))
+
+         (define (source-location form)
+           (let ((info (debug-source-info form)))
+             (and (pair? info)
+                  `(,(car info) ,(cadr info)))))))
+
+      (sagittarius
+       (begin
+
+         (define (strip-syntax form)
+           (unwrap-syntax form))
+
+         (define (identifier=? compare a b)
+           (compare a b))
+
+         (define (source-location form)
+           (let ((info (debug-source-info form)))
+             (and (pair? info)
+                  `(,(car info) ,(cdr info)))))))
+
+      )))
