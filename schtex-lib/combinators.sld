@@ -843,7 +843,8 @@
          ;; value.
          ;;
          ;; ALL THE GUARDS ARE EVALUATED. The order of evaluation is
-         ;; not specified.
+         ;; not specified. If more than one guard prove true, which
+         ;; will be selected is not specified.
          ;;
          (k ... bind*-do-if ((pred1 rule1 rule1* ...)
                              (pred2 rule2 rule2* ...)
@@ -855,7 +856,8 @@
          ;; value.
          ;;
          ;; ALL THE GUARDS ARE EVALUATED EACH TIME THROUGH THE LOOP.
-         ;; The order of evaluation is not specified.
+         ;; The order of evaluation is not specified. If more than one
+         ;; guard prove true, which will be selected is not specified.
          ;;
          (k ... bind*-do-while ((pred1 rule1 rule1* ...) ...)))
 
@@ -1109,34 +1111,31 @@
     (define-syntax bind*-do-while
       (syntax-rules (begin)
         ((_ bind* ((pred1 rule1 rule1* ...) ...) (rules ...))
-         (let ((n #f)
-               (case-order #f))
-           (unless n
-             ;;
-             ;; This is not meant to be thread-safe. Write a
-             ;; thread-safe implementation if you need one, but I do
-             ;; not believe there is a standard way to do so in R⁷RS.
-             ;;
-             ;; The order in which the do-while clauses are tested
-             ;; will be different on each run of the program.
-             ;;
-             (set! n (length '((pred1 rule1 rule1* ...) ...)))
-             (set! case-order (list->vector (iota (+ n 1))))
-             (vector-shuffle! case-order 0 n))
-           (call/cc
-            (lambda (leave)
-              (let loop1 ()
-                (let ((predicates (vector pred1 ... #t))
-                      (clauses
-                       (vector
-                        (lambda () (bind* rule1 rule1* ...) (loop1))
-                        ...
-                        (lambda () (leave (unspecified-value))))))
-                  (let loop2 ((i 0))
-                    (let ((j (vector-ref case-order i)))
-                      (if (vector-ref predicates j)
-                        ((vector-ref clauses j))
-                        (loop2 (+ i 1)))))))))
+         (let* ((n (length '(pred1 ...)))
+                (indices (make-bytevector (* 4 n))))
+           (let loop1 ()
+             (let ((predicates (vector pred1 ...))
+                   (clauses (vector (lambda () (bind* rule1 rule1* ...))
+                                    ...)))
+               (let ((count
+                      (let loop ((cnt 0)
+                                 (i 0)
+                                 (j 0))
+                        (cond
+                          ((fx=? i n) cnt)
+                          ((vector-ref predicates i)
+                           (bytevector-u32-set! indices j i (endian))
+                           (loop (fx+ cnt 1) (fx+ i 1) (fx+ j 4)))
+                          (else (loop cnt (fx+ i 1) j))))))
+                 (unless (fxzero? count)
+                   (let* ((i (if (fx=? count 1)
+                               0
+                               (random-integer count)))
+                          (j (bytevector-u32-ref indices (* 4 i)
+                                                 (endian)))
+                          (clause (vector-ref clauses j)))
+                     (clause)
+                     (loop1))))))
            (bind* rules ...)))))
 
     (define-syntax bind*-do-for
