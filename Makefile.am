@@ -48,11 +48,14 @@ EXTRA_DIST += silent-rules.mk
 DISTCLEANFILES += Makefile
 DISTCLEANFILES += GNUmakefile
 
+CSC_OPTIONS =
+
 CALM1_FLAGS =
 CALM1_FLAGS += --comment-style=r7rs
 CALM1_FLAGS += -D'SRCDIR=$(srcdir)'
 CALM1_FLAGS += -D'PACKAGE=$(PACKAGE)'
 CALM1_FLAGS += -D'VERSION=$(VERSION)'
+CALM1_FLAGS += -D'HAVE-ER-MACRO=(or chibi chicken gauche sagittarius)'
 
 $(abs_srcdir)/schtex-lib/%.sld: $(abs_srcdir)/schtex-lib/%.sld.calm1
 	CALM1_PATH=$(abs_srcdir) $(CALM1) $(CALM1_FLAGS) $(<) -o $(@)
@@ -62,7 +65,8 @@ $(abs_srcdir)/%: $(abs_srcdir)/%.calm1
 
 .PHONY: build-chicken
 build-chicken: $(SCHTEX_SRC) $(SCHTEXLIB_SRC)
-	$(CHICKEN_INSTALL) -n 2>&1 | \
+	CSC_OPTIONS='$(CSC_OPTIONS)' \
+	  $(CHICKEN_INSTALL) -n 2>&1 | \
 	  $(SED) -e '/^Warning: indirect export of syntax binding in module/d' \
 	         -e '/^[[:space:]]*$$/d'
 
@@ -92,6 +96,10 @@ EXTRA_DIST += schtex-lib/box.sld
 SCHTEXLIB_SRC += schtex-lib/box.sld
 CLEANFILES += schtex-lib.box.$(CLEAN_EXTENSIONS)
 
+EXTRA_DIST += schtex-lib/bytevector.sld
+SCHTEXLIB_SRC += schtex-lib/bytevector.sld
+CLEANFILES += schtex-lib.bytevector.$(CLEAN_EXTENSIONS)
+
 EXTRA_DIST += schtex-lib/assume.sld
 SCHTEXLIB_SRC += schtex-lib/assume.sld
 CLEANFILES += schtex-lib.assume.$(CLEAN_EXTENSIONS)
@@ -107,6 +115,14 @@ CLEANFILES += schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS)
 EXTRA_DIST += schtex-lib/define-record-factory.sld
 SCHTEXLIB_SRC += schtex-lib/define-record-factory.sld
 CLEANFILES += schtex-lib.define-record-factory.$(CLEAN_EXTENSIONS)
+
+EXTRA_DIST += schtex-lib/er-macro.sld
+SCHTEXLIB_SRC += schtex-lib/er-macro.sld
+CLEANFILES += schtex-lib.er-macro.$(CLEAN_EXTENSIONS)
+
+EXTRA_DIST += schtex-lib/call-once.sld
+SCHTEXLIB_SRC += schtex-lib/call-once.sld
+CLEANFILES += schtex-lib.call-once.$(CLEAN_EXTENSIONS)
 
 maintainer-build:: $(abs_srcdir)/schtex-lib/pltotf.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/pltotf.sld
@@ -192,3 +208,5 @@ EXTRA_DIST += schtex-lib/param.sld.calm1
 EXTRA_DIST += schtex-lib/param.sld
 SCHTEXLIB_SRC += schtex-lib/param.sld
 CLEANFILES += schtex-lib.param.$(CLEAN_EXTENSIONS)
+
+config.status: schtex.egg.in.calm1

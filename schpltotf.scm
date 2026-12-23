@@ -20,10 +20,12 @@
 ;; SOFTWARE.
 
 (import (scheme base)
-        (schtex-lib pltotf))
+        (schtex-lib pltotf)
+        (schtex-lib combinators))
 
 (import (scheme write)
         (schtex-lib uc-string))
+
 (display (uc-string->string (get-line (current-input-port))))(newline)
 (display (uc-string->string (get-line (current-input-port))))(newline)
 (display (uc-string->string (get-line (current-input-port))))(newline)

@@ -329,6 +329,8 @@
         (assume (fixnum? badval))
         badval))
 
+;;;;;;; FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME
+;;;;;;; FIXME FIXME: This might not be executed in the correct order.
     (set! bad (make-fxparam (check-badness)))
 
 ;;;---------------------------------------------------------------------

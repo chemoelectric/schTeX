@@ -5,6 +5,7 @@
  (category doc-tools)
  (dependencies (chicken "6.0.0")
                box
+               r6rs-bytevectors
                srfi-1   ;; lists
                srfi-143 ;; fixnums
                srfi-145 ;; assumptions
@@ -46,6 +47,7 @@
   (extension schtex-lib.uc-string
              (source "@srcdir@/schtex-lib/uc-string.sld")
              (component-dependencies
+              schtex-lib.bytevector
               schtex-lib.define-record-factory))
 ;;;  (extension schtex-lib.co-expression
 ;;;             (source "@srcdir@/schtex-lib/co-expression.sld"))
@@ -61,6 +63,7 @@
   (extension schtex-lib.combinators
              (source "@srcdir@/schtex-lib/combinators.sld")
              (component-dependencies
+              schtex-lib.bytevector
               schtex-lib.assume
               schtex-lib.iset
               schtex-lib.continuation-capture
@@ -71,8 +74,6 @@
              (source "@srcdir@/schtex-lib/iset.sld")
              (component-dependencies
               schtex-lib.assume))
-  (extension schtex-lib.assume
-             (source "@srcdir@/schtex-lib/assume.sld"))
   (extension schtex-lib.cut
              (source "@srcdir@/schtex-lib/cut.sld"))
 ;;;  (extension schtex-lib.eager-comprehension
@@ -81,8 +82,16 @@
              (source "@srcdir@/schtex-lib/random-fixnum.sld"))
   (extension schtex-lib.box
              (source "@srcdir@/schtex-lib/box.sld"))
+  (extension schtex-lib.bytevector
+             (source "@srcdir@/schtex-lib/bytevector.sld"))
   (extension schtex-lib.define-record-factory
              (source "@srcdir@/schtex-lib/define-record-factory.sld"))
+  (extension schtex-lib.er-macro
+             (source "@srcdir@/schtex-lib/er-macro.sld"))
+  (extension schtex-lib.call-once
+             (source "@srcdir@/schtex-lib/call-once.sld"))
+  (extension schtex-lib.assume
+             (source "@srcdir@/schtex-lib/assume.sld"))
   ))
 
 ;;; local variables:

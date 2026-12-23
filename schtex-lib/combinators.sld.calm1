@@ -63,11 +63,12 @@
   (import (scheme base)
           (only (srfi 1)
                 append! car+cdr cons* every
-                iota list-index null-list?)
+                iota null-list?)
           (srfi 143)
           (only (srfi 158) gappend)
-          (schtex-lib assume) ;; SRFI-145
-          (schtex-lib iset)   ;; SRFI-217
+          (schtex-lib bytevector) ;; (scheme bytevector)
+          (schtex-lib assume)     ;; SRFI-145
+          (schtex-lib iset)       ;; SRFI-217
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
   
@@ -932,7 +933,7 @@
               ((case1b case2b ...) (rule1b rule2b ...))
               ...)
              #f
-             (#f))))
+             ((begin)))))
 
         ((¶ (k ...) (do-case (element ∈ domain)
                       ((case1a case2a ...) rule1a rule2a ...)
@@ -1084,34 +1085,27 @@
                    (pred2 rule2 rule2* ...)
                    ...)
             (rules ...))
-         (let ((n #f)
-               (case-order #f))
-           (unless n
-             ;;
-             ;; This is not meant to be thread-safe. Write a
-             ;; thread-safe implementation if you need one, but I do
-             ;; not believe there is a standard way to do so in R⁷RS.
-             ;;
-             ;; The order in which the do-if clauses are tested will
-             ;; be different on each run of the program.
-             ;;
-             (set! n (length '((pred1 rule1 rule1* ...)
-                               (pred2 rule2 rule2* ...)
-                               ...)))
-             (set! case-order (list->vector (iota (+ n 1))))
-             (vector-shuffle! case-order 0 n))
-           (let ((predicates (vector pred1 pred2 ... #t))
-                 (clauses (vector
-                           (lambda () (bind* rule1 rule1* ...))
-                           (lambda () (bind* rule2 rule2* ...))
-                           ...
-                           (lambda () (error "do-if with no guard \
-                                            satisfied")))))
-             (let loop ((i 0))
-               (let ((j (vector-ref case-order i)))
-                 (if (vector-ref predicates j)
-                   ((vector-ref clauses j))
-                   (loop (+ i 1)))))
+         (let ((n (length '(pred1 pred2 ...)))
+               (predicates (vector pred1 pred2 ...))
+               (clauses (vector (lambda () (bind* rule1 rule1* ...))
+                                (lambda () (bind* rule2 rule2* ...))
+                                ...)))
+           (let* ((indices (make-bytevector (* 4 n)))
+                  (count
+                   (let loop ((cnt 0)
+                              (i 0)
+                              (j 0))
+                     (cond ((fx=? i n) cnt)
+                           ((vector-ref predicates i)
+                            (bytevector-u32-set! indices j i (endian))
+                            (loop (fx+ cnt 1) (fx+ i 1) (fx+ j 4)))
+                           (else (loop cnt (fx+ i 1) j))))))
+             (assume (not (fxzero? count))
+               "do-if with no guard satisfied")
+             (let* ((i (if (fx=? count 1) 0 (random-integer count)))
+                    (j (bytevector-u32-ref indices (* 4 i) (endian)))
+                    (clause (vector-ref clauses j)))
+               (clause))
              (bind* rules ...))))))
 
     (define-syntax bind*-do-while
@@ -1279,16 +1273,17 @@
                   (clauses (vector
                             (lambda () (bind* rule1a rule2a ...))
                             (lambda () (bind* rule1b rule2b ...))
-                            ...
-                            (lambda ()
-                              (bind* rule1else rule2else ...)))))
+                            ...)))
              (test-cases cases)
              (test-coverage diff)
-             (set! cases (append! cases (list diff)))
-             (let ((i (list-index (lambda (set)
-                                    (iset-contains? set elem))
-                                  cases)))
-               ((vector-ref clauses i)))
+             (let loop ((p cases)
+                        (i 0))
+               (cond ((null? p)
+                      (bind* rule1else rule2else ...))
+                     ((iset-contains? (car p) elem)
+                      ((vector-ref clauses i)))
+                     (else
+                      (loop (cdr p) (fx+ i 1)))))
              (bind* rules ...))))))
 
     (define-syntax bind*-nested

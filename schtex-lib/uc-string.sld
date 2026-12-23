@@ -135,6 +135,7 @@
   (import (scheme base)
           (scheme case-lambda)
           (scheme char)
+          (schtex-lib bytevector)
           (schtex-lib define-record-factory))
   (cond-expand
     ((library (srfi 1))
@@ -155,22 +156,6 @@
     ((library (srfi 141))
      (import (srfi 141)))
     (else))
-  (cond-expand
-    ((library (scheme bytevector))
-     (import (except (scheme bytevector)
-                     bytevector-copy!)))
-    ((library (rnrs bytevectors))
-     (import (except (rnrs bytevectors)
-                     bytevector-copy!)))
-    (chicken (import (r6rs bytevectors)))
-    (gambit
-     ;; You can get the (r6rs bytevectors) implementation from Snow.
-     ;; For instance:
-     ;;
-     ;;   snow-chibi install --implementations=gambit r6rs.bytevectors
-     ;;
-     (import (except (r6rs bytevectors)
-                     bytevector-copy!))))
 
   (begin
 
@@ -188,23 +173,6 @@
          (let-values (((q r) (euclidean/ x y))) q))
        (define (euclidean-remainder x y)
          (let-values (((q r) (euclidean/ x y))) r))))
-
-    (cond-expand
-      ((or little-endian x86_64 x86-64)
-       (define-syntax endian
-         (syntax-rules ()
-           ((endian)
-            'little))))
-      (big-endian
-       (define-syntax endian
-         (syntax-rules ()
-           ((endian)
-            'big))))
-      (else
-       (define-syntax endian
-         (syntax-rules ()
-           ((endian)
-            (native-endianness))))))
 
     (define (check-substring-bounds str start end)
       (unless (<= 0 start end (uc-string-length str))

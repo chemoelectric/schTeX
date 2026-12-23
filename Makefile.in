@@ -332,10 +332,13 @@ lib_LTLIBRARIES =
 MOSTLYCLEANFILES = schtex.{build,install}.sh
 CLEANFILES = schtex schpltotf schtex-lib.types.$(CLEAN_EXTENSIONS) \
 	schtex-lib.box.$(CLEAN_EXTENSIONS) \
+	schtex-lib.bytevector.$(CLEAN_EXTENSIONS) \
 	schtex-lib.assume.$(CLEAN_EXTENSIONS) \
 	schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
 	schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS) \
 	schtex-lib.define-record-factory.$(CLEAN_EXTENSIONS) \
+	schtex-lib.er-macro.$(CLEAN_EXTENSIONS) \
+	schtex-lib.call-once.$(CLEAN_EXTENSIONS) \
 	schtex-lib.pltotf.$(CLEAN_EXTENSIONS) \
 	schtex-lib.format.$(CLEAN_EXTENSIONS) \
 	schtex-lib.uc-string.$(CLEAN_EXTENSIONS) \
@@ -348,13 +351,13 @@ DISTCLEANFILES = Makefile GNUmakefile schtex.egg \
 	schtex-lib/unicode0.body.raw schtex-lib/unicode4.body.raw
 EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
 	schtex.scm schpltotf.scm schtex-lib/types.sld \
-	schtex-lib/box.sld schtex-lib/assume.sld \
-	schtex-lib/random-fixnum.sld \
+	schtex-lib/box.sld schtex-lib/bytevector.sld \
+	schtex-lib/assume.sld schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld \
-	schtex-lib/define-record-factory.sld \
-	schtex-lib/pltotf.sld.calm1 schtex-lib/pltotf.sld \
-	schtex-lib/strcase.scm schtex-lib/format.scm \
-	schtex-lib/replacements-for-slib.scm \
+	schtex-lib/define-record-factory.sld schtex-lib/er-macro.sld \
+	schtex-lib/call-once.sld schtex-lib/pltotf.sld.calm1 \
+	schtex-lib/pltotf.sld schtex-lib/strcase.scm \
+	schtex-lib/format.scm schtex-lib/replacements-for-slib.scm \
 	schtex-lib/format.sld.calm1 schtex-lib/format.sld \
 	schtex-lib/unicode0.body.scm schtex-lib/unicode4.body.scm \
 	schtex-lib/uc-string-macros.calm1 \
@@ -369,14 +372,18 @@ EXTRA_SCRIPTS =
 BUILT_SOURCES = 
 SCHTEX_SRC = 
 SCHTEXLIB_SRC = schtex-lib/types.sld schtex-lib/box.sld \
-	schtex-lib/assume.sld schtex-lib/random-fixnum.sld \
+	schtex-lib/bytevector.sld schtex-lib/assume.sld \
+	schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld \
-	schtex-lib/define-record-factory.sld schtex-lib/pltotf.sld \
+	schtex-lib/define-record-factory.sld schtex-lib/er-macro.sld \
+	schtex-lib/call-once.sld schtex-lib/pltotf.sld \
 	schtex-lib/format.sld schtex-lib/uc-string.sld \
 	schtex-lib/iset.sld schtex-lib/cut.sld \
 	schtex-lib/combinators.sld schtex-lib/param.sld
+CSC_OPTIONS = 
 CALM1_FLAGS = --comment-style=r7rs -D'SRCDIR=$(srcdir)' \
-	-D'PACKAGE=$(PACKAGE)' -D'VERSION=$(VERSION)'
+	-D'PACKAGE=$(PACKAGE)' -D'VERSION=$(VERSION)' \
+	-D'HAVE-ER-MACRO=(or chibi chicken gauche sagittarius)'
 CLEAN_EXTENSIONS = {static.o,{import.{scm,so},{link,so}}}
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
@@ -830,7 +837,8 @@ $(abs_srcdir)/%: $(abs_srcdir)/%.calm1
 
 .PHONY: build-chicken
 build-chicken: $(SCHTEX_SRC) $(SCHTEXLIB_SRC)
-	$(CHICKEN_INSTALL) -n 2>&1 | \
+	CSC_OPTIONS='$(CSC_OPTIONS)' \
+	  $(CHICKEN_INSTALL) -n 2>&1 | \
 	  $(SED) -e '/^Warning: indirect export of syntax binding in module/d' \
 	         -e '/^[[:space:]]*$$/d'
 
@@ -881,6 +889,8 @@ maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/combinators.sld
 
 maintainer-build:: $(abs_srcdir)/schtex-lib/param.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/param.sld
+
+config.status: schtex.egg.in.calm1
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
