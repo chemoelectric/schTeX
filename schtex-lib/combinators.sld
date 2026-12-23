@@ -76,7 +76,6 @@
 
     (define random-fixnum (make-random-fixnum))
     (define random-integer (make-random-integer random-fixnum))
-    (define vector-shuffle! (make-vector-shuffle! random-integer))
 
     (define-syntax unspecified-value
       (syntax-rules ()
