@@ -86,6 +86,10 @@
              (source "@srcdir@/schtex-lib/bytevector.sld"))
   (extension schtex-lib.define-record-factory
              (source "@srcdir@/schtex-lib/define-record-factory.sld"))
+  (extension schtex-lib.icon-macro-transformer
+             (source "@srcdir@/schtex-lib/icon-macro-transformer.sld")
+             (component-dependencies
+              schtex-lib.er-macro))
   (extension schtex-lib.er-macro
              (source "@srcdir@/schtex-lib/er-macro.sld"))
   (extension schtex-lib.call-once

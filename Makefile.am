@@ -116,6 +116,10 @@ EXTRA_DIST += schtex-lib/define-record-factory.sld
 SCHTEXLIB_SRC += schtex-lib/define-record-factory.sld
 CLEANFILES += schtex-lib.define-record-factory.$(CLEAN_EXTENSIONS)
 
+EXTRA_DIST += schtex-lib/icon-macro-transformer.sld
+SCHTEXLIB_SRC += schtex-lib/icon-macro-transformer.sld
+CLEANFILES += schtex-lib.icon-macro-transformer.$(CLEAN_EXTENSIONS)
+
 EXTRA_DIST += schtex-lib/er-macro.sld
 SCHTEXLIB_SRC += schtex-lib/er-macro.sld
 CLEANFILES += schtex-lib.er-macro.$(CLEAN_EXTENSIONS)

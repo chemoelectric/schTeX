@@ -38,6 +38,10 @@
           strip-syntax
           source-location)
 
+  (cond-expand
+    (gauche (export :info-alist))
+    (else))
+
   (import (scheme base))
 
   (cond-expand
@@ -59,7 +63,9 @@
                    identifier?
                    identifier->symbol
                    unwrap-syntax
-                   debug-source-info)))
+                   debug-source-info)
+             (only (gauche keyword)
+                   :info-alist)))
     (sagittarius
      (import (only (sagittarius)
                    er-macro-transformer
