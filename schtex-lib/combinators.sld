@@ -62,13 +62,16 @@
           (only (srfi 1)
                 append! car+cdr cons* every
                 iota null-list?)
-          (srfi 143)
           (only (srfi 158) gappend)
           (schtex-lib bytevector) ;; (scheme bytevector)
+          (schtex-lib fixnum)     ;; SRFI-143 (scheme fixnum)
           (schtex-lib assume)     ;; SRFI-145
           (schtex-lib iset)       ;; SRFI-217
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
+  (cond-expand
+    ((or chibi chicken gauche sagittarius)
+     (import (schtex-lib icon-macro))))
   
   (begin
 

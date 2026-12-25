@@ -56,6 +56,7 @@ CALM1_FLAGS += -D'SRCDIR=$(srcdir)'
 CALM1_FLAGS += -D'PACKAGE=$(PACKAGE)'
 CALM1_FLAGS += -D'VERSION=$(VERSION)'
 CALM1_FLAGS += -D'HAVE-ER-MACRO=(or chibi chicken gauche sagittarius)'
+CALM1_FLAGS += -D'HAVE-ICON-MACRO=(or chibi chicken gauche sagittarius)'
 
 $(abs_srcdir)/schtex-lib/%.sld: $(abs_srcdir)/schtex-lib/%.sld.calm1
 	CALM1_PATH=$(abs_srcdir) $(CALM1) $(CALM1_FLAGS) $(<) -o $(@)
@@ -104,6 +105,10 @@ EXTRA_DIST += schtex-lib/assume.sld
 SCHTEXLIB_SRC += schtex-lib/assume.sld
 CLEANFILES += schtex-lib.assume.$(CLEAN_EXTENSIONS)
 
+EXTRA_DIST += schtex-lib/fixnum.sld
+SCHTEXLIB_SRC += schtex-lib/fixnum.sld
+CLEANFILES += schtex-lib.fixnum.$(CLEAN_EXTENSIONS)
+
 EXTRA_DIST += schtex-lib/random-fixnum.sld
 SCHTEXLIB_SRC += schtex-lib/random-fixnum.sld
 CLEANFILES += schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS)
@@ -116,9 +121,9 @@ EXTRA_DIST += schtex-lib/define-record-factory.sld
 SCHTEXLIB_SRC += schtex-lib/define-record-factory.sld
 CLEANFILES += schtex-lib.define-record-factory.$(CLEAN_EXTENSIONS)
 
-EXTRA_DIST += schtex-lib/icon-macro-transformer.sld
-SCHTEXLIB_SRC += schtex-lib/icon-macro-transformer.sld
-CLEANFILES += schtex-lib.icon-macro-transformer.$(CLEAN_EXTENSIONS)
+EXTRA_DIST += schtex-lib/icon-macro.sld
+SCHTEXLIB_SRC += schtex-lib/icon-macro.sld
+CLEANFILES += schtex-lib.icon-macro.$(CLEAN_EXTENSIONS)
 
 EXTRA_DIST += schtex-lib/er-macro.sld
 SCHTEXLIB_SRC += schtex-lib/er-macro.sld

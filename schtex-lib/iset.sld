@@ -27,7 +27,7 @@
     (else (import (scheme case-lambda)
                   (scheme inexact)
                   (only (srfi 1) fold every xcons)
-                  (srfi 143)
+                  (schtex-lib fixnum)
                   (schtex-lib assume))))
 
   (export iset list->iset

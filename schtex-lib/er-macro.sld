@@ -46,10 +46,10 @@
 
   (cond-expand
     (chicken
-     (import (only (chicken syntax)
-                   er-macro-transformer
-                   strip-syntax
-                   get-line-number)))
+     (import (chicken syntax)))
+;;;;                   er-macro-transformer
+;;;;                   strip-syntax
+;;;;                   get-line-number)))
     (chibi
      (import (only (chibi)
                    er-macro-transformer
@@ -69,10 +69,9 @@
     (sagittarius
      (import (only (sagittarius)
                    er-macro-transformer
-                   identifier?
+                   variable
                    identifier->symbol
-                   unwrap-syntax
-                   debug-source-info))))
+                   unwrap-syntax))))
 
   (begin
 
@@ -143,12 +142,13 @@
          (define (strip-syntax form)
            (unwrap-syntax form))
 
+         (define (identifier? x)
+           (variable? x))
+
          (define (identifier=? compare a b)
            (compare a b))
 
          (define (source-location form)
-           (let ((info (debug-source-info form)))
-             (and (pair? info)
-                  `(,(car info) ,(cdr info)))))))
+           #f)))
 
       )))

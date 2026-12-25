@@ -24,6 +24,7 @@
   (extension schtex-lib.pltotf
              (source "@srcdir@/schtex-lib/pltotf.sld")
              (component-dependencies
+              schtex-lib.fixnum
               schtex-lib.box
               schtex-lib.assume
               schtex-lib.uc-string
@@ -59,6 +60,7 @@
   (extension schtex-lib.param
              (source "@srcdir@/schtex-lib/param.sld")
              (component-dependencies
+              schtex-lib.fixnum
               schtex-lib.assume))
   (extension schtex-lib.combinators
              (source "@srcdir@/schtex-lib/combinators.sld")
@@ -67,29 +69,36 @@
               schtex-lib.assume
               schtex-lib.iset
               schtex-lib.continuation-capture
-              schtex-lib.random-fixnum))
+              schtex-lib.random-fixnum
+              schtex-lib.fixnum
+              schtex-lib.icon-macro))
   (extension schtex-lib.continuation-capture
              (source "@srcdir@/schtex-lib/continuation-capture.sld"))
   (extension schtex-lib.iset
              (source "@srcdir@/schtex-lib/iset.sld")
              (component-dependencies
+              schtex-lib.fixnum
               schtex-lib.assume))
   (extension schtex-lib.cut
              (source "@srcdir@/schtex-lib/cut.sld"))
 ;;;  (extension schtex-lib.eager-comprehension
 ;;;             (source "@srcdir@/schtex-lib/eager-comprehension.sld"))
   (extension schtex-lib.random-fixnum
-             (source "@srcdir@/schtex-lib/random-fixnum.sld"))
+             (source "@srcdir@/schtex-lib/random-fixnum.sld")
+             (component-dependencies
+              schtex-lib.fixnum))
+  (extension schtex-lib.fixnum
+             (source "@srcdir@/schtex-lib/fixnum.sld"))
   (extension schtex-lib.box
              (source "@srcdir@/schtex-lib/box.sld"))
   (extension schtex-lib.bytevector
              (source "@srcdir@/schtex-lib/bytevector.sld"))
   (extension schtex-lib.define-record-factory
              (source "@srcdir@/schtex-lib/define-record-factory.sld"))
-  (extension schtex-lib.icon-macro-transformer
-             (source "@srcdir@/schtex-lib/icon-macro-transformer.sld")
+  (extension schtex-lib.icon-macro
+             (source "@srcdir@/schtex-lib/icon-macro.sld")
              (component-dependencies
-              schtex-lib.er-macro))
+              schtex-lib.fixnum))
   (extension schtex-lib.er-macro
              (source "@srcdir@/schtex-lib/er-macro.sld"))
   (extension schtex-lib.call-once

@@ -57,10 +57,7 @@
   (import (scheme base))
   (import (scheme case-lambda))
   (import (scheme file))
-  (cond-expand
-    ((library (srfi 143)) (import (srfi 143)))
-    ((library (scheme fixnum)) (import (scheme fixnum)))
-    (else (import (srfi srfi-143))))
+  (import (schtex-lib fixnum))
 
   (begin
 
