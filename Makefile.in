@@ -128,7 +128,7 @@ DIST_COMMON = $(srcdir)/Makefile.am $(top_srcdir)/configure \
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 mkinstalldirs = $(install_sh) -d
-CONFIG_CLEAN_FILES = schtex.egg schtex-lib/unicode0.body.raw \
+CONFIG_CLEAN_FILES = xschtex xschpltotf schtex-lib/unicode0.body.raw \
 	schtex-lib/unicode4.body.raw schtex-lib/strcase.raw \
 	schtex-lib/format.raw
 CONFIG_CLEAN_VPATH_FILES =
@@ -181,8 +181,8 @@ am__can_run_installinfo = \
     *) (install-info --version) >/dev/null 2>&1;; \
   esac
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
-am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/schtex.egg.in \
-	$(top_srcdir)/build-aux/compile \
+am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/xschpltotf.in \
+	$(srcdir)/xschtex.in $(top_srcdir)/build-aux/compile \
 	$(top_srcdir)/build-aux/config.guess \
 	$(top_srcdir)/build-aux/config.sub \
 	$(top_srcdir)/build-aux/install-sh \
@@ -225,8 +225,6 @@ CALM1 = @CALM1@
 CC = @CC@
 CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
-CHICKEN_INSTALL = @CHICKEN_INSTALL@
-CHICKEN_UNINSTALL = @CHICKEN_UNINSTALL@
 CPPFLAGS = @CPPFLAGS@
 CSCOPE = @CSCOPE@
 CTAGS = @CTAGS@
@@ -240,8 +238,10 @@ EGREP = @EGREP@
 ETAGS = @ETAGS@
 EXEEXT = @EXEEXT@
 FGREP = @FGREP@
+GAUCHE_CONFIG = @GAUCHE_CONFIG@
 GNU = @GNU@
 GNU_MAKE = @GNU_MAKE@
+GOSH = @GOSH@
 GREP = @GREP@
 INSTALL = @INSTALL@
 INSTALL_DATA = @INSTALL_DATA@
@@ -329,33 +329,15 @@ top_srcdir = @top_srcdir@
 ACLOCAL_AMFLAGS = -I m4 --install
 AUTOMAKE_OPTIONS = -Wno-portability
 lib_LTLIBRARIES = 
-MOSTLYCLEANFILES = schtex.{build,install}.sh
-CLEANFILES = schtex schpltotf schtex-lib.types.$(CLEAN_EXTENSIONS) \
-	schtex-lib.box.$(CLEAN_EXTENSIONS) \
-	schtex-lib.bytevector.$(CLEAN_EXTENSIONS) \
-	schtex-lib.assume.$(CLEAN_EXTENSIONS) \
-	schtex-lib.fixnum.$(CLEAN_EXTENSIONS) \
-	schtex-lib.random-fixnum.$(CLEAN_EXTENSIONS) \
-	schtex-lib.continuation-capture.$(CLEAN_EXTENSIONS) \
-	schtex-lib.define-record-factory.$(CLEAN_EXTENSIONS) \
-	schtex-lib.icon-macro.$(CLEAN_EXTENSIONS) \
-	schtex-lib.er-macro.$(CLEAN_EXTENSIONS) \
-	schtex-lib.call-once.$(CLEAN_EXTENSIONS) \
-	schtex-lib.pltotf.$(CLEAN_EXTENSIONS) \
-	schtex-lib.format.$(CLEAN_EXTENSIONS) \
-	schtex-lib.uc-string.$(CLEAN_EXTENSIONS) \
-	schtex-lib.iset.$(CLEAN_EXTENSIONS) \
-	schtex-lib.cut.$(CLEAN_EXTENSIONS) \
-	schtex-lib.combinators.$(CLEAN_EXTENSIONS) \
-	schtex-lib.param.$(CLEAN_EXTENSIONS)
-DISTCLEANFILES = Makefile GNUmakefile schtex.egg \
+MOSTLYCLEANFILES = 
+CLEANFILES = 
+DISTCLEANFILES = Makefile GNUmakefile xschtex xschpltotf \
 	schtex-lib/strcase.raw schtex-lib/format.raw \
 	schtex-lib/unicode0.body.raw schtex-lib/unicode4.body.raw
-EXTRA_DIST = silent-rules.mk schtex.egg.in.calm1 schtex.egg.in \
-	schtex.scm schpltotf.scm schtex-lib/types.sld \
-	schtex-lib/box.sld schtex-lib/bytevector.sld \
-	schtex-lib/assume.sld schtex-lib/fixnum.sld \
-	schtex-lib/random-fixnum.sld \
+EXTRA_DIST = silent-rules.mk schtex.scm xschtex.in schpltotf.scm \
+	xschpltotf.in schtex-lib/types.sld schtex-lib/box.sld \
+	schtex-lib/bytevector.sld schtex-lib/assume.sld \
+	schtex-lib/fixnum.sld schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld \
 	schtex-lib/define-record-factory.sld schtex-lib/icon-macro.sld \
 	schtex-lib/er-macro.sld schtex-lib/call-once.sld \
@@ -387,10 +369,7 @@ SCHTEXLIB_SRC = schtex-lib/types.sld schtex-lib/box.sld \
 	schtex-lib/param.sld
 CSC_OPTIONS = 
 CALM1_FLAGS = --comment-style=r7rs -D'SRCDIR=$(srcdir)' \
-	-D'PACKAGE=$(PACKAGE)' -D'VERSION=$(VERSION)' \
-	-D'HAVE-ER-MACRO=(or chibi chicken gauche sagittarius)' \
-	-D'HAVE-ICON-MACRO=(or chibi chicken gauche sagittarius)'
-CLEAN_EXTENSIONS = {static.o,{import.{scm,so},{link,so}}}
+	-D'PACKAGE=$(PACKAGE)' -D'VERSION=$(VERSION)'
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -428,7 +407,9 @@ $(top_srcdir)/configure: @MAINTAINER_MODE_TRUE@ $(am__configure_deps)
 $(ACLOCAL_M4): @MAINTAINER_MODE_TRUE@ $(am__aclocal_m4_deps)
 	$(am__cd) $(srcdir) && $(ACLOCAL) $(ACLOCAL_AMFLAGS)
 $(am__aclocal_m4_deps):
-schtex.egg: $(top_builddir)/config.status $(srcdir)/schtex.egg.in
+xschtex: $(top_builddir)/config.status $(srcdir)/xschtex.in
+	cd $(top_builddir) && $(SHELL) ./config.status $@
+xschpltotf: $(top_builddir)/config.status $(srcdir)/xschpltotf.in
 	cd $(top_builddir) && $(SHELL) ./config.status $@
 install-binPROGRAMS: $(bin_PROGRAMS)
 	@$(NORMAL_INSTALL)
@@ -841,17 +822,9 @@ $(abs_srcdir)/schtex-lib/%.sld: $(abs_srcdir)/schtex-lib/%.sld.calm1
 $(abs_srcdir)/%: $(abs_srcdir)/%.calm1
 	CALM1_PATH=$(abs_srcdir) $(CALM1) $(CALM1_FLAGS) $(<) -o $(@)
 
-.PHONY: build-chicken
-build-chicken: $(SCHTEX_SRC) $(SCHTEXLIB_SRC)
-	CSC_OPTIONS='$(CSC_OPTIONS)' \
-	  $(CHICKEN_INSTALL) -n 2>&1 | \
-	  $(SED) -e '/^Warning: indirect export of syntax binding in module/d' \
-	         -e '/^[[:space:]]*$$/d'
-
 .PHONY: maintainer-build maintainer-clean
-
-maintainer-build:: $(abs_srcdir)/schtex.egg.in
-maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex.egg.in
+xschtex: xschtex.in
+xschpltotf: xschpltotf.in
 
 maintainer-build:: $(abs_srcdir)/schtex-lib/pltotf.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/pltotf.sld
@@ -886,7 +859,6 @@ maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/cut.sld
 #EXTRA_DIST += schtex-lib/eager-comprehension.sld.calm1
 #EXTRA_DIST += schtex-lib/eager-comprehension.sld
 #SCHTEXLIB_SRC += schtex-lib/eager-comprehension.sld
-#CLEANFILES += schtex-lib.eager-comprehension.$(CLEAN_EXTENSIONS)
 
 $(abs_srcdir)/schtex-lib/combinators.sld: \
 	$(abs_srcdir)/schtex-lib/combinators-macros.calm1
@@ -895,8 +867,6 @@ maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/combinators.sld
 
 maintainer-build:: $(abs_srcdir)/schtex-lib/param.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/param.sld
-
-config.status: schtex.egg.in.calm1
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

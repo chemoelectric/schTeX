@@ -21,25 +21,9 @@
 
 AC_PREREQ([2.72])
 
-# Version numbers will be increasing numbers of digits of
-#
-#   4π³+π²+π − 1/(24(4π³+π²+π))
-#
-# This is a formula for the inverse of the fine structure constant. It
-# is based on a model of the electron as a toroid of immensely kinetic
-# little waves within Maxwell’s electromagnetic medium.
-#
-# James Clerk Maxwell’s theory of electromagnetism surely is banned
-# from online physics forums, so do not use this formula in one of
-# those. There is supposed to be no medium. They are very strict that
-# you should speak only orthodox doctrine.
-#
-# The author’s degree, however, was in electrical engineering, so he
-# can ignore physics dogma.
-#
-AC_INIT([schtex],[137.0])
+AC_INIT([schtex],[1.0.0])
 
-AC_CONFIG_SRCDIR([schtex.egg.in.calm1])
+AC_CONFIG_SRCDIR([schtex.scm])
 
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_AUX_DIR([build-aux])
@@ -68,8 +52,8 @@ AC_PROG_GREP
 AC_PROG_FGREP
 AC_PROG_EGREP
 AC_CHECK_PROGS([CALM1],[calm1])
-AC_CHECK_PROGS([CHICKEN_INSTALL],[chicken-install])
-AC_CHECK_PROGS([CHICKEN_UNINSTALL],[chicken-uninstall])
+AC_CHECK_PROGS([GOSH],[gosh])
+AC_CHECK_PROGS([GAUCHE_CONFIG],[gauche-config])
 
 # You can use ‘@GNU@’ to make GNU Make constructs unbothersome to
 # Automake. (Often you can use ‘$(eval ...)’ instead, but @GNU@ is
@@ -78,61 +62,14 @@ AC_SUBST([GNU],[])
 
 CHEM_REQUIRE_GNU_MAKE_IN_PATH
 CHEM_CONFIG_MAKEFILES
-AC_CONFIG_FILES([schtex.egg])
 AC_CONFIG_LINKS([schtex-lib/unicode0.body.raw:schtex-lib/unicode0.body.scm
                  schtex-lib/unicode4.body.raw:schtex-lib/unicode4.body.scm
                  schtex-lib/strcase.raw:schtex-lib/strcase.scm
                  schtex-lib/format.raw:schtex-lib/format.scm])
+AC_CONFIG_FILES([xschtex],[chmod +x xschtex])
+AC_CONFIG_FILES([xschpltotf],[chmod +x xschpltotf])
 
 AC_OUTPUT
-
-#
-# A final comment.
-#
-# The formula above comes from the unified field theory, which was
-# discovered by James Clerk Maxwell, although he could not prove his
-# equations contained the law of gravitation. That has now been
-# proved. Gravitation is due to stress in the electromagnetic medium
-# (the field) slowing down the pace of activity. The gradient in
-# speeds causes waves to curl towards a center of gravity. Matter is
-# made of waves, moving mostly in toroidal arrangements, and so these
-# waves, too, curl towards a center of gravity, accounting for
-# gravitational mass proportional to internal kinetic energy. The
-# internal kinetic energy is the inertial mass, and so the equivalence
-# of gravitational and inertial masses is solved.
-#
-# The slowing of the pace of activity also accounts for the effect of
-# gravitation on clocks, without the word magic that is “time
-# dilation.” It was never possible that performing a coordinate
-# transformation could have a physical effect. I do not know how to
-# get this through to physicists. Your time gauge is arbitrary. There
-# always had to be something like a field stress as the cause.
-#
-# I also do not know how to explain how perverse it was to retain
-# Maxwell’s equations but pretend they did not require a medium and
-# then even forget they imply and require strict action by direct
-# contect.
-#
-# Finally, if matter be made of electromagnetic waves in the medium,
-# then the Michelson-Morley experiment requires no explanation. None.
-# The interferometer and the light waves simply moved together with
-# the medium.
-#
-# That this did not occur to physicists was an enormous tragedy. It is
-# an even more enormous tragedy that they will no doubt now reject the
-# theory, not on scientific grounds, but on grounds that it would
-# destroy all their work, lose them all their current funding sources,
-# and require retracting everything in theoretical physics and
-# astrophysics from the 1890s onwards.
-#
-# On another day we can talk about the decline of the IEEE, which is
-# becoming a pseudoscientific physics organization without a strict
-# engineering code of ethics. The ACM remains intact, however, despite
-# that programmers no longer read “A Discipline of Programming” and
-# practice almost no discipline worth practicing.
-#
-#      -- Frédéric Blondin Custer, 15 December 2026
-# 
 
 # local variables:
 # coding: utf-8

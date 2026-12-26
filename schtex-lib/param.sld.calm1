@@ -67,7 +67,7 @@
   (export bad)
 
   (import (scheme base)
-          (srfi 143)
+          (schtex-lib fixnum)
           (schtex-lib assume))
 
   (begin

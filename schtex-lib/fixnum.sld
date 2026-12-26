@@ -44,9 +44,70 @@
     ((library (scheme fixnum)) (import (scheme fixnum)))
     ((library (srfi 143)) (import (srfi 143)))
     ((library (srfi :143)) (import (srfi :143)))
+;;;;;    (expand-unsyntax
+;;;;;     (begin
+;;;;;       (define fixnum? '#("@fixnum?@"))
+;;;;;
+;;;;;       (define fx-width '#("@fx-width@"))
+;;;;;       (define fx-greatest '#("@fx-greatest@"))
+;;;;;       (define fx-least '#("@fx-least@"))
+;;;;;
+;;;;;       (define (fx=? . i*) '#("@fx=?@"))
+;;;;;       (define (fx<? . i*) '#("@fx<?@"))
+;;;;;       (define (fx<=? . i*) '#("@fx<=?@"))
+;;;;;       (define (fx>? . i*) '#("@fx>?@"))
+;;;;;       (define (fx>=? . i*) '#("@fx>=?@"))
+;;;;;       (define (fxzero? i) '#("@fxzero?@"))
+;;;;;       (define (fxnegative? i) '#("@fxnegative?@"))
+;;;;;       (define (fxpositive? i) '#("@fxpositive?@"))
+;;;;;       (define (fxodd? i) '#("@fxodd?@"))
+;;;;;       (define (fxeven? i) '#("@fxeven?@"))
+;;;;;       (define (fxmax i . j*) '#("@fxmax@"))
+;;;;;       (define (fxmin i . j*) '#("@fxmin@"))
+;;;;;
+;;;;;       (define (fx+ i j) '#("@fx+@"))
+;;;;;       (define (fx- i j) '#("@fx-@"))
+;;;;;       (define (fxneg i) '#("@fxneg@"))
+;;;;;       (define (fx* i j) '#("@fx*@"))
+;;;;;       (define (fxquotient i j) '#("@fxquotient@"))
+;;;;;       (define (fxremainder i j) '#("@fxremainder@"))
+;;;;;       (define (fxabs i) '#("@fxabs@"))
+;;;;;       (define (fxsquare i) '#("@fxsquare@"))
+;;;;;       (define (fxsqrt i) '#("@fxsqrt@"))
+;;;;;
+;;;;;       (define (fxnot i) '#("@fxnot@"))
+;;;;;       (define (fxand . i*) '#("@fxand@"))
+;;;;;       (define (fxior . i*) '#("@fxior@"))
+;;;;;       (define (fxxor . i*) '#("@fxxor@"))
+;;;;;
+;;;;;       (define (fxarithmetic-shift i c)
+;;;;;         '#("@fxarithmetic-shift@"))
+;;;;;       (define (fxarithmetic-shift-left i c)
+;;;;;         '#("@fxarithmetic-shift-left@"))
+;;;;;       (define (fxarithmetic-shift-right i c)
+;;;;;         '#("@fxarithmetic-shift-right@"))
+;;;;;
+;;;;;       (define (fxbit-count i) '#("@fxbit-count@"))
+;;;;;       (define (fxlength i) '#("@fxlength@"))
+;;;;;       (define (fxif mask i j) '#("@fxif@"))
+;;;;;       (define (fxbit-set? index i) '#("@fxbit-set?@"))
+;;;;;       (define (fxcopy-bit index i boolean) '#("@fxcopy-bit@"))
+;;;;;       (define (fxfirst-set-bit i) '#("@fxfirst-set-bit@"))
+;;;;;
+;;;;;       (define (fxbit-field i start end)
+;;;;;         '#("@fxbit-field@"))
+;;;;;       (define (fxbit-field-rotate i count start end)
+;;;;;         '#("@fxbit-field-rotate@"))
+;;;;;       (define (fxbit-field-reverse i start end)
+;;;;;         '#("@fxbit-field-reverse@"))
+;;;;;
+;;;;;       (define (fx+/carry i j k) '#("@fx+/carry@"))
+;;;;;       (define (fx-/carry i j k) '#("@fx-/carry@"))
+;;;;;       (define (fx*/carry i j k) '#("@fx*/carry@"))
+;;;;;       ))
     (unsyntax-chicken
      ;;
-     ;; Support for expand-unsyntax here.
+     ;; Support for expand-unsyntax targeting CHICKEN.
      ;;
      )
     (unsyntax-gambit

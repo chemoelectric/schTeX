@@ -28,127 +28,132 @@
   ;;
   ;;    `(,file ,line)
   ;;
-  ;; format.
+  ;; format, or returns #f if this information be unavailable.
   ;;
 
   (export er-macro-transformer
+          ir-macro-transformer
           identifier?
-          identifier->symbol
-          identifier=?
           strip-syntax
           source-location)
-
-  (cond-expand
-    (gauche (export :info-alist))
-    (else))
 
   (import (scheme base))
 
   (cond-expand
-    (chicken
-     (import (chicken syntax)))
-;;;;                   er-macro-transformer
-;;;;                   strip-syntax
-;;;;                   get-line-number)))
     (chibi
      (import (only (chibi)
                    er-macro-transformer
                    identifier?
-                   identifier->symbol
-                   strip-syntactic-closures
-                   pair-source)))
+                   pair-source)
+             (rename (chibi)
+                     (strip-syntactic-closures strip-syntax))))
     (gauche
+     (export :info-alist)
      (import (only (gauche base)
                    er-macro-transformer
                    identifier?
-                   identifier->symbol
-                   unwrap-syntax
                    debug-source-info)
+             (rename (gauche base)
+                     (unwrap-syntax strip-syntax))
              (only (gauche keyword)
                    :info-alist)))
     (sagittarius
      (import (only (sagittarius)
-                   er-macro-transformer
-                   variable
-                   identifier->symbol
-                   unwrap-syntax))))
+                   er-macro-transformer)
+             (rename (sagittarius)
+                     (variable? identifier?)
+                     (unwrap-syntax strip-syntax)))))
 
   (begin
 
     (cond-expand
-
-      (chicken
-       (begin
-
-         (define (identifier? x)
-           (symbol? x))
-
-         (define (identifier->symbol x)
-           (strip-syntax x))
-
-         (define (identifier=? compare a b)
-           (compare a b))
-
-         (define (source-location form)
-           (let ((info (and (pair? form)
-                            (get-line-number form))))
-             (and
-              (string? info)
-              (let loop ((i (- (string-length info) 1)))
-                (cond
-                  ((= i -1) #f)
-                  ((char=? (string-ref info i) #\:)
-                   (let ((file (substring info 0 i))
-                         (line (string->number
-                                (string-copy
-                                 info (+ i 1)
-                                 (string-length info)))))
-                     (and line `(,file ,line))))
-                  (else (loop (- i 1))))))))))
-
       (chibi
        (begin
-
-         (define (strip-syntax form)
-           (strip-syntactic-closures form))
-
-         (define (identifier=? compare a b)
-           (compare a b))
-
          (define (source-location form)
-           (let* ((unwrapped (strip-syntactic-closures form))
+           (let* ((unwrapped (strip-syntax form))
                   (info (and (pair? unwrapped)
                              (pair-source unwrapped))))
              (and (pair? info)
                   `(,(car info) ,(cdr info)))))))
-
       (gauche
        (begin
-
-         (define (strip-syntax form)
-           (unwrap-syntax form))
-
-         (define (identifier=? compare a b)
-           (compare a b))
-
          (define (source-location form)
            (let ((info (debug-source-info form)))
              (and (pair? info)
                   `(,(car info) ,(cadr info)))))))
-
       (sagittarius
        (begin
-
-         (define (strip-syntax form)
-           (unwrap-syntax form))
-
-         (define (identifier? x)
-           (variable? x))
-
-         (define (identifier=? compare a b)
-           (compare a b))
-
          (define (source-location form)
-           #f)))
+           #f))))
 
-      )))
+    (define-record-type <injected>
+      (inject expr)
+      injected?
+      (expr injected-expr))
+
+    (define (collect-input-ids x accum)
+      (cond
+        ((pair? x)
+         (collect-input-ids
+          (cdr x)
+          (collect-input-ids (car x) accum)))
+        ((vector? x)
+         (let ((result accum)
+               (n (vector-length x)))
+           (do ((i 0 (+ i 1)))
+               ((= i n))
+             (collect-input-ids (vector-ref x i) result))
+           result))
+        ((identifier? x) `(,x . ,accum))
+        (else accum)))
+
+    (define (valid-atom? x)
+      (or (null? x)
+          (boolean? x)
+          (number? x)
+          (string? x)
+          (char? x)
+          (bytevector? x)))
+
+    (define (ir-rewrite x rename input-ids)
+      (cond
+        ((injected? x)
+         (let ((inner (injected-expr x)))
+           (when (injected? inner)
+             (error "nested inject in macro output" x))
+           inner))
+        ((pair? x)
+         (cons (ir-rewrite (car x) rename input-ids)
+               (ir-rewrite (cdr x) rename input-ids)))
+        ((vector? x)
+         (let* ((n (vector-length x))
+                (v (make-vector n)))
+           (let loop ((i 0))
+             (if (= i n)
+               v
+               (begin
+                 (vector-set! v i
+                              (ir-rewrite (vector-ref x i)
+                                          rename
+                                          input-ids))
+                 (loop (+ i 1)))))))
+        ((identifier? x)
+         (if (memq x input-ids)
+           x
+           (rename x)))
+        ((valid-atom? x)
+         x)
+        (else
+         (error "non-datum object in macro output" x))))
+    
+    (define-syntax ir-macro-transformer
+      (syntax-rules ()
+        ((ir-macro-transformer proc)
+         (er-macro-transformer
+          (lambda (form rename compare)
+            (let ((input-ids (collect-input-ids form '())))
+              (ir-rewrite (proc form inject compare)
+                          rename
+                          input-ids)))))))
+
+    ))

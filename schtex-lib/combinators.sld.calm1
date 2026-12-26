@@ -71,9 +71,6 @@
           (schtex-lib iset)       ;; SRFI-217
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
-  (cond-expand
-    ((@ HAVE-ICON-MACRO)
-     (import (schtex-lib icon-macro))))
   
   (begin
 

@@ -23,8 +23,7 @@
 
 ;;;---------------------------------------------------------------------
 ;;;
-;;; Hygienic macros via methods resembling an Icon string-scanning
-;;; environment.
+;;; Macros via methods resembling an Icon string-scanning environment.
 ;;;
 ;;;---------------------------------------------------------------------
 
@@ -35,7 +34,7 @@
   (export im-&form im-&subject im-&pos im-&index-origin)
 
   ;; Position changers.
-  (export im-pos im-move im-tab)
+  (export im-pos im-move im-next im-tab)
 
   ;; Matchers.
   (export im-literal im-identifier im-?)
@@ -44,42 +43,23 @@
   (export im-icon-index->offset
           im-offset->icon-index)
 
+  ;; Tests.
   (export identifier?)
+
+  ;; Injecting identifiers “unhygienically.”
+  (export im-inject im-j)
 
   (import (scheme base)
           (scheme case-lambda)
           (only (srfi 1) proper-list? reverse!)
-          (schtex-lib fixnum))
-
+          (schtex-lib fixnum)
+          (schtex-lib er-macro))
   (cond-expand
-    (chibi
-     (import (only (chibi)
-                   er-macro-transformer
-                   identifier?
-                   pair-source)
-             (rename (chibi)
-                     (strip-syntactic-closures strip-syntax))))
-    (gauche
-     (export :info-alist)
-     (import (only (gauche base)
-                   er-macro-transformer
-                   identifier?
-                   debug-source-info)
-             (rename (gauche base)
-                     (unwrap-syntax strip-syntax))
-             (only (gauche keyword)
-                   :info-alist)))
-    (sagittarius
-     (import (only (sagittarius)
-                   er-macro-transformer)
-             (rename (sagittarius)
-                     (variable? identifier?)
-                     (unwrap-syntax strip-syntax)))))
-
-  (import (scheme write));;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+    (gauche (export :info-alist))
+    (else))
 
   (begin
-  
+
     (define im-&index-origin
       (make-parameter
        1 (lambda (origin)
@@ -103,7 +83,7 @@
 
     (define im-&fail (make-parameter #f))
     (define im-&form (make-parameter #f))
-    (define im-&rename (make-parameter #f))
+    (define im-&inject (make-parameter #f))
     (define im-&compare (make-parameter #f))
 
     (define (fail!)
@@ -131,46 +111,58 @@
       ;;
       (fx+ (im-&index-origin) g))
 
-    (define (icon-macro-transformer thunk)
-      (er-macro-transformer
-       (lambda (form rename compare)
-         (unless (pair? form)
-           (error "expected compound macro form" form))
-         (let ((subj (list->vector (cdr form))))
-           (parameterize
-               ((im-&subject subj)
-                (im-&pos (im-&index-origin))
-                (im-&fail
-                 (lambda ()
-                   (let ((loc (source-location form)))
-                     (if (not loc)
-                       (error "syntax error in form:" form)
-                       (let ((file (car loc))
-                             (line (cadr loc)))
-                         (cond
-                           ((number? line)
-                            (error (string-append
-                                    "syntax error near or after "
-                                    file ":"
-                                    (number->string line))))
-                           ((string? line)
-                            (error (string-append
-                                    "syntax error near or after "
-                                    file ":" line)))
-                           (else
-                            (error (string-append
-                                    "syntax error within " file
-                                    " at:") form))))))))
-                (im-&form form)
-                (im-&rename rename)
-                (im-&compare compare))
-             (thunk))))))
+    (define (im-inject sym)
+      ((im-&inject) sym))
+
+    (define-syntax im-j
+      (syntax-rules ()
+        ((im-r id)
+         ((im-&inject) 'id))))
 
     (define-syntax icon-macro
       (syntax-rules ()
         ((icon-macro form1 form2 ...)
          (icon-macro-transformer
           (lambda () form1 form2 ...)))))
+
+    (define-syntax icon-macro-transformer
+      (syntax-rules ()
+        ((icon-macro-transformer thunk)
+         (ir-macro-transformer
+          (lambda (form inject compare)
+            (unless (pair? form)
+              (error "expected compound macro form" form))
+            (let ((subj (list->vector (cdr form))))
+              (parameterize
+                  ((im-&subject subj)
+                   (im-&pos (im-&index-origin))
+                   (im-&fail (make-failure-handler form))
+                   (im-&form form)
+                   (im-&inject inject)
+                   (im-&compare compare))
+                (thunk))))))))
+
+    (define (make-failure-handler form)
+      (lambda ()
+        (let ((loc (source-location form)))
+          (if (not loc)
+            (error "syntax error in form:" form)
+            (let ((file (car loc))
+                  (line (cadr loc)))
+              (cond
+                ((number? line)
+                 (error (string-append
+                         "syntax error near or after "
+                         file ":"
+                         (number->string line))))
+                ((string? line)
+                 (error (string-append
+                         "syntax error near or after "
+                         file ":" line)))
+                (else
+                 (error (string-append
+                         "syntax error within " file
+                         " at:") form))))))))
 
     (define (im-scan-with thunk)
       (lambda (subform)
@@ -225,6 +217,21 @@
               (loop (+ idx 1)
                     `(,(vector-ref s idx) . ,accum)))))))
 
+    (define (im-next)
+      ;;
+      ;; Matches a single S-expression element and advances im-&pos by
+      ;; 1, or fails.
+      ;;
+      (let* ((s (im-&subject))
+             (n (vector-length s))
+             (i->o (im-icon-index->offset n))
+             (g (i->o (im-&pos))))
+        (if (fx<? g n)
+          (begin
+            (im-&pos (im-offset->icon-index (fx+ g 1)))
+            (vector-ref s g))
+          (fail!))))
+
     (define (im-tab i)
       ;;
       ;; Icon tab(i): moves im-&pos to generalized Icon index “i” and
@@ -248,7 +255,7 @@
         (if (and (fx<? g n)
                  (let ((el (vector-ref s g)))
                    (and (identifier? el)
-                        ((im-&compare) el ((im-&rename) sym)))))
+                        ((im-&compare) el sym))))
           (begin
             (im-&pos (im-offset->icon-index (fx+ g 1)))
             (vector-ref s g))
@@ -284,20 +291,5 @@
             (im-&pos (im-offset->icon-index (fx+ g 1)))
             (vector-ref s g))
           (fail!))))
-
-;;;;;    (define (im-bal)
-;;;;;      ;;
-;;;;;      ;; Icon bal(): matches a single balanced S-expression element
-;;;;;      ;; and advances im-&pos by 1, or fails.
-;;;;;      ;;
-;;;;;      (let* ((s (im-&subject))
-;;;;;             (n (vector-length s))
-;;;;;             (i->o (im-icon-index->offset n))
-;;;;;             (g (i->o (im-&pos))))
-;;;;;        (if (fx<? g n)
-;;;;;          (begin
-;;;;;            (im-&pos (im-offset->icon-index (fx+ g 1)))
-;;;;;            (vector-ref s g))
-;;;;;          (fail!))))
 
     ))

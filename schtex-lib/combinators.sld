@@ -69,9 +69,6 @@
           (schtex-lib iset)       ;; SRFI-217
           (schtex-lib continuation-capture)
           (schtex-lib random-fixnum))
-  (cond-expand
-    ((or chibi chicken gauche sagittarius)
-     (import (schtex-lib icon-macro))))
   
   (begin
 

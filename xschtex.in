@@ -1,0 +1,11 @@
+#!@SHELL@
+#
+# xschtex -- schtex to run during development.
+#
+
+program=schtex
+
+exec @GOSH@ -r7 \
+     -I @abs_builddir@ \
+     -I @abs_srcdir@ \
+     @abs_srcdir@/$program.scm
