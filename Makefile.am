@@ -168,15 +168,15 @@ EXTRA_DIST += schtex-lib/cut.sld.calm1
 EXTRA_DIST += schtex-lib/cut.sld
 SCHTEXLIB_SRC += schtex-lib/cut.sld
 
-#$(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
-#	$(abs_srcdir)/schtex-lib/ec.scm
-#maintainer-build:: $(abs_srcdir)/schtex-lib/eager-comprehension.sld
-#maintainer-clean::
-#	-rm -f $(abs_srcdir)/schtex-lib/eager-comprehension.sld
-#EXTRA_DIST += schtex-lib/ec.scm
-#EXTRA_DIST += schtex-lib/eager-comprehension.sld.calm1
-#EXTRA_DIST += schtex-lib/eager-comprehension.sld
-#SCHTEXLIB_SRC += schtex-lib/eager-comprehension.sld
+$(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
+	$(abs_srcdir)/schtex-lib/ec.scm
+maintainer-build:: $(abs_srcdir)/schtex-lib/eager-comprehension.sld
+maintainer-clean::
+	-rm -f $(abs_srcdir)/schtex-lib/eager-comprehension.sld
+EXTRA_DIST += schtex-lib/ec.scm
+EXTRA_DIST += schtex-lib/eager-comprehension.sld.calm1
+EXTRA_DIST += schtex-lib/eager-comprehension.sld
+SCHTEXLIB_SRC += schtex-lib/eager-comprehension.sld
 
 $(abs_srcdir)/schtex-lib/combinators.sld: \
 	$(abs_srcdir)/schtex-lib/combinators-macros.calm1
