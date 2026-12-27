@@ -71,7 +71,24 @@
 
   (begin
 
-    (@ include-raw "schtex-lib/ec.scm")
+    (define-syntax list-ec
+      ;;
+      ;; Replace the list-ec that comes with ec.scm with one that uses
+      ;; set-cdr!
+      ;;
+      (syntax-rules ()
+        ((list-ec etc1 etc ...)
+         (let ((lst (list #f))
+               (kons (lambda (elem p)
+                       (set-cdr! p (list elem))
+                       (cdr p))))
+           (fold-ec lst etc1 etc ... kons)
+           (cdr lst)))))
+
+    (@ include-raw
+       "sed \
+          -e 's/\x28;define-syntax list-ec/\x5C;\x23;;\x28;define-syntax list-ec/' \
+          schtex-lib/ec.raw|")
 
     (define-syntax :generator
       (syntax-rules (index)

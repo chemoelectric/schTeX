@@ -71,6 +71,20 @@
 
   (begin
 
+    (define-syntax list-ec
+      ;;
+      ;; Replace the list-ec that comes with ec.scm with one that uses
+      ;; set-cdr!
+      ;;
+      (syntax-rules ()
+        ((list-ec etc1 etc ...)
+         (let ((lst (list #f))
+               (kons (lambda (elem p)
+                       (set-cdr! p (list elem))
+                       (cdr p))))
+           (fold-ec lst etc1 etc ... kons)
+           (cdr lst)))))
+
     ;;; Reference implementation of SRFI-42: Eager Comprehensions
 ;;; by Sebastian Egner
 ;;;
@@ -954,7 +968,7 @@
 ; The comprehensions list-ec string-ec vector-ec etc.
 ; ==========================================================================
 
-(define-syntax list-ec
+#;(define-syntax list-ec
   (syntax-rules ()
     ((list-ec etc1 etc ...)
      (reverse (fold-ec '() etc1 etc ... cons)) )))
