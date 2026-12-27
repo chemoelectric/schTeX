@@ -76,6 +76,17 @@
 
   (begin
 
+    (define get-prev
+      (case-lambda
+        ((sizes slot)
+         (if (zero? slot)
+           0
+           (vector-ref sizes (- slot 1))))
+        ((sizes slot lvl)
+         (if sizes
+           (get-prev sizes slot)
+           (* slot (arithmetic-shift 1 lvl))))))
+
     ;; ------------------------------------------------------------
     ;; Constants (pure define)
     ;; ------------------------------------------------------------
@@ -102,11 +113,7 @@
 
     (define object-spec
       (%make-pvec-spec
-       0
-       (lambda (n init) (make-vector n init))
-       vector-length
-       vector-ref
-       vector-set!
+       0 make-vector vector-length vector-ref vector-set!
        (case-lambda
          ((v) (vector-copy v))
          ((v start) (vector-copy v start))
@@ -119,28 +126,28 @@
     (define-record-type <node>
       (%make-node edit sizes children)
       node?
-      (edit     node-edit set-node-edit!)
-      (sizes    node-sizes set-node-sizes!)
+      (edit node-edit set-node-edit!)
+      (sizes node-sizes set-node-sizes!)
       (children node-children set-node-children!))
 
     (define-record-type <pvec>
       (%make-pvec spec count shift root tail)
       pvec?
-      (spec  pvec-spec)
+      (spec pvec-spec)
       (count pvec-length)
       (shift pvec-shift)
-      (root  pvec-root)
-      (tail  pvec-tail))
+      (root pvec-root)
+      (tail pvec-tail))
 
     (define-record-type <transient>
       (%make-transient spec edit count shift root tail)
       transient?
-      (spec  transient-spec)
-      (edit  transient-edit)
+      (spec transient-spec)
+      (edit transient-edit)
       (count transient-count set-transient-count!)
       (shift transient-shift set-transient-shift!)
-      (root  transient-root  set-transient-root!)
-      (tail  transient-tail  set-transient-tail!))
+      (root transient-root set-transient-root!)
+      (tail transient-tail set-transient-tail!))
 
     (define (edit-active? edit)
       (and (pair? edit) (car edit)))
@@ -162,28 +169,33 @@
 
     (define leaf-copy
       (case-lambda
-        ((spec leaf) ((spec-leaf-copy spec) leaf))
-        ((spec leaf start) ((spec-leaf-copy spec) leaf start))
-        ((spec leaf start end) ((spec-leaf-copy spec) leaf start end))))
+        ((spec leaf)
+         ((spec-leaf-copy spec) leaf))
+        ((spec leaf start)
+         ((spec-leaf-copy spec) leaf start))
+        ((spec leaf start end)
+         ((spec-leaf-copy spec) leaf start end))))
 
     (define (leaf-append-one spec leaf val)
       (let* ((len (leaf-len spec leaf))
              (out (make-leaf spec (+ len 1) #f)))
         (let loop ((i 0))
-          (if (< i len)
-            (begin
-              (leaf-set! spec out i (leaf-ref spec leaf i))
-              (loop (+ i 1)))
-            (begin
-              (leaf-set! spec out len val)
-              out)))))
+          (cond
+            ((< i len)
+             (leaf-set! spec out i (leaf-ref spec leaf i))
+             (loop (+ i 1)))
+            (else
+             (leaf-set! spec out len val)
+             out)))))
 
-    (define (pvec-empty . maybe-spec)
-      (let ((spec (if (null? maybe-spec) object-spec (car maybe-spec))))
-        (%make-pvec spec 0 bits #f (make-leaf spec 0 #f))))
+    (define (%pvec-empty spec)
+      (%make-pvec spec 0 bits #f (make-leaf spec 0 #f)))
+
+    (define (pvec-empty)
+      (%pvec-empty object-spec))
 
     (define (pvec-empty? pv)
-      (= (pvec-length pv) 0))
+      (zero? (pvec-length pv)))
 
     ;; ------------------------------------------------------------
     ;; Tree Size & Indexing Helpers (Regular + Relaxed RRB)
@@ -206,7 +218,8 @@
                                    (vector-ref ch (- k 1)))))))))))
 
     (define (find-relaxed-slot sizes idx)
-      (let loop ((lo 0) (hi (- (vector-length sizes) 1)))
+      (let loop ((lo 0)
+                 (hi (- (vector-length sizes) 1)))
         (if (= lo hi)
           lo
           (let ((mid (arithmetic-shift (+ lo hi) -1)))
@@ -226,9 +239,7 @@
                   (ch (node-children node)))
               (if sizes
                 (let* ((slot (find-relaxed-slot sizes rem))
-                       (prev (if (= slot 0)
-                               0
-                               (vector-ref sizes (- slot 1)))))
+                       (prev (get-prev sizes slot)))
                   (loop (vector-ref ch slot) (- lvl bits)
                         (- rem prev)))
                 (let* ((slot (bitwise-and
@@ -282,11 +293,7 @@
                          (find-relaxed-slot sizes rem)
                          (bitwise-and
                           (arithmetic-shift rem (- lvl)) mask)))
-                 (sub-rem (if sizes
-                            (- rem (if (zero? slot)
-                                     0
-                                     (vector-ref sizes (- slot 1))))
-                            (- rem (* slot (arithmetic-shift 1 lvl))))))
+                 (sub-rem (- rem (get-prev sizes slot lvl))))
             (vector-set! ch slot
                          (assoc-in-tree spec edit (- lvl bits)
                                         (vector-ref ch slot)
@@ -453,8 +460,8 @@
     (define (pvec-pop pv)
       (let ((count (pvec-length pv)))
         (cond
-          ((= count 0) (error "pvec-pop: empty vector"))
-          ((= count 1) (pvec-empty (pvec-spec pv)))
+          ((zero? count) (error "pvec-pop: empty vector"))
+          ((= count 1) (%pvec-empty (pvec-spec pv)))
           (else
            (let* ((spec (pvec-spec pv))
                   (tail (pvec-tail pv))
@@ -740,10 +747,11 @@
           (if (<= extras max-relaxed-extras)
             (redistribute-internal-nodes spec child-lvl all)
             (let ((packed-children
-                   (if (= child-lvl 0)
+                   (if (zero? child-lvl)
                      (merge-leaf-nodes spec all)
                      (let* ((flat (make-vector total-grandkids #f)))
-                       (let outer ((i 0) (pos 0))
+                       (let outer ((i 0)
+                                   (pos 0))
                          (if (< i k)
                            (let* ((ch (node-children
                                        (vector-ref all i)))
@@ -878,11 +886,7 @@
                        (find-relaxed-slot sizes start-idx)
                        (bitwise-and (arithmetic-shift
                                      start-idx (- lvl)) mask)))
-               (prev (if sizes
-                       (if (zero? slot)
-                         0
-                         (vector-ref sizes (- slot 1)))
-                       (* slot (arithmetic-shift 1 lvl))))
+               (prev (get-prev sizes slot lvl))
                (sub-start (- start-idx prev))
                (new-first (slice-tree-left spec (- lvl bits)
                                            (vector-ref ch slot)
@@ -908,8 +912,9 @@
              (error "pvec-subvec: invalid slice bounds"
                     start end len))
            (cond
-             ((= start end) (pvec-empty spec))
-             ((and (zero? start) (= end len)) pv)
+             ((= start end) (%pvec-empty spec))
+             ((and (zero? start) (= end len))
+              pv)
              (else
               (call-with-values
                   (lambda () (flush-tail-to-tree pv))
@@ -1001,21 +1006,22 @@
                                   (pvec-root pv) leaf-folder
                                   tail-accum))))
 
-    (define (pvec-map proc pv . maybe-spec)
-      (let* ((out-spec (if (null? maybe-spec)
-                         (pvec-spec pv)
-                         (car maybe-spec)))
-             (tr (pvec-transient (pvec-empty out-spec))))
+    (define (%pvec-map proc pv out-spec)
+      (let ((tr (pvec-transient (%pvec-empty out-spec))))
         (pvec-fold (lambda (_accum x)
-                     (transient-push! tr (proc x)) #f) #f pv)
+                     (transient-push! tr (proc x)) #f)
+                   #f pv)
         (pvec-persistent! tr)))
+
+    (define (pvec-map proc pv)
+      (%pvec-map proc pv object-spec))
 
     (define (pvec-for-each proc pv)
       (pvec-fold (lambda (_accum x) (proc x) #f) #f pv)
       (if #f #f))
 
     (define (pvec-find pred pv)
-      (call-with-current-continuation
+      (call/cc
        (lambda (return)
          (pvec-fold (lambda (_accum x)
                       (when (pred x) (return x))
@@ -1023,7 +1029,7 @@
                     #f pv))))
 
     (define (pvec-any pred pv)
-      (call-with-current-continuation
+      (call/cc
        (lambda (return)
          (pvec-fold (lambda (_accum x)
                       (let ((res (pred x)))
@@ -1032,7 +1038,7 @@
                     #f pv))))
 
     (define (pvec-every pred pv)
-      (call-with-current-continuation
+      (call/cc
        (lambda (return)
          (pvec-fold (lambda (_accum x)
                       (let ((res (pred x)))
@@ -1053,7 +1059,7 @@
         ((vec) (vector->pvec vec object-spec))
         ((vec spec)
          (let ((len (vector-length vec))
-               (tr (pvec-transient (pvec-empty spec))))
+               (tr (pvec-transient (%pvec-empty spec))))
            (let loop ((i 0))
              (if (< i len)
                (begin
@@ -1068,7 +1074,7 @@
       (case-lambda
         ((lst) (list->pvec lst object-spec))
         ((lst spec)
-         (let ((tr (pvec-transient (pvec-empty spec))))
+         (let ((tr (pvec-transient (%pvec-empty spec))))
            (let loop ((xs lst))
              (if (pair? xs)
                (begin
@@ -1082,10 +1088,14 @@
         ((k fill) (make-typed-pvec object-spec k fill))))
 
     (define make-typed-pvec
+      ;;
+      ;; Support for homogeneously typed persistent vectors, should we
+      ;; add them later.
+      ;;
       (case-lambda
         ((spec k) (make-typed-pvec spec k #f))
         ((spec k fill)
-         (let ((tr (pvec-transient (pvec-empty spec))))
+         (let ((tr (pvec-transient (%pvec-empty spec))))
            (let loop ((i 0))
              (if (< i k)
                (begin
@@ -1116,9 +1126,7 @@
                   (ch (node-children node)))
               (if sizes
                 (let* ((slot (find-relaxed-slot sizes rem))
-                       (prev (if (zero? slot)
-                               0
-                               (vector-ref sizes (- slot 1)))))
+                       (prev (get-prev sizes slot)))
                   (loop (vector-ref ch slot)
                         (- lvl bits)
                         (- rem prev)
@@ -1194,112 +1202,128 @@
                    (cons (cons node prev-slot) (cdr st))))
                 (climb (cdr st) (+ lvl bits))))))))
 
-    (define (pvec-cursor pv . maybe-start)
-      (let* ((total (pvec-length pv))
-             (start (if (null? maybe-start) 0 (car maybe-start)))
-             (root (pvec-root pv))
-             (shift (pvec-shift pv))
-             (tail (pvec-tail pv))
-             (tlen (vector-length tail))
-             (tree-len (- total tlen))
-             (resume-k #f)
-             (yield-k #f))
-        (define (suspend val)
-          (call-with-current-continuation
-           (lambda (k)
-             (set! resume-k k)
-             (yield-k val))))
-        (define (advance-leaf st)
-          (if (eq? st 'tail)
-            (values #f #f)
-            (let climb ((s st) (lvl bits))
-              (if (null? s)
-                (if (< 0 tlen)
-                  (values tail 'tail)
-                  (values #f #f))
-                (let* ((frame (car s))
-                       (node (car frame))
-                       (slot (cdr frame))
-                       (ch (node-children node))
-                       (next-slot (+ slot 1)))
-                  (if (< next-slot (vector-length ch))
-                    (descend-leftmost (vector-ref ch next-slot)
-                                      (- lvl bits)
-                                      (cons (cons node next-slot) (cdr s)))
-                    (climb (cdr s) (+ lvl bits))))))))
-        (define (step-forward lf off st)
-          (let ((llen (vector-length lf)))
-            (if (< (+ off 1) llen)
-              (values lf (+ off 1) st)
-              (call-with-values
-                  (lambda () (advance-leaf st))
-                (lambda (next-lf next-st)
-                  (if next-lf
-                    (values next-lf 0 next-st)
-                    (values #f #f 'eof)))))))
-        (define (step-backward lf off st)
-          (if (< 0 off)
-            (values lf (- off 1) st)
-            (call-with-values
-                (lambda ()
-                  (step-leaf-prev root shift st))
-              (lambda (prev-lf prev-st)
-                (if prev-lf
-                  (values prev-lf
-                          (- (vector-length prev-lf) 1)
-                          prev-st)
-                  (values #f #f 'bof))))))
-        (define (driver dir)
-          (if (or (= total 0)
-                  (< start 0)
-                  (<= total start))
-            (let dead-loop ((_d dir))
-              (dead-loop (suspend (eof-object))))
-            (call-with-values
-                (lambda ()
-                  (initial-tree-path shift root tail
-                                     tree-len start))
-              (lambda (init-leaf init-off init-stack)
-                ;; Position one step before start on 'next, or one
-                ;; step after on 'prev
-                (let loop ((lf init-leaf)
-                           (off init-off)
-                           (st init-stack))
-                  (let* ((val (vector-ref lf off))
-                         (next-dir (suspend val)))
-                    (if (eq? next-dir 'prev)
-                      (call-with-values
-                          (lambda ()
-                            (step-backward lf off st))
-                        (lambda (plf poff pst)
-                          (if plf
-                            (loop plf poff pst)
-                            (let bof-loop ((d2 (suspend (eof-object))))
-                              (if (eq? d2 'prev)
-                                (bof-loop (suspend (eof-object)))
-                                (loop lf off st))))))
-                      (call-with-values
-                          (lambda () (step-forward lf off st))
-                        (lambda (nlf noff nst)
-                          (if nlf
-                            (loop nlf noff nst)
-                            (let eof-loop
-                                ((d2 (suspend (eof-object))))
-                              (if (eq? d2 'prev)
-                                (loop lf off st)
-                                (eof-loop
-                                 (suspend (eof-object)))))))))))))))
-        (lambda args
-          (let ((dir (if (null? args) 'next (car args))))
-            (call-with-current-continuation
-             (lambda (yk)
-               (set! yield-k yk)
-               (if resume-k
-                 (resume-k dir)
-                 (driver dir))))))))
+    (define pvec-cursor
+      (case-lambda
+        ((pv) (pvec-cursor pv 0))
+        ((pv start)
+         (let* ((total (pvec-length pv))
+                (root (pvec-root pv))
+                (shift (pvec-shift pv))
+                (tail (pvec-tail pv))
+                (tlen (vector-length tail))
+                (tree-len (- total tlen))
+                (resume-k #f)
+                (yield-k #f))
 
-    (define (cursor-next cur . maybe-dir)
-      (if (null? maybe-dir)
-        (cur 'next)
-        (cur (car maybe-dir))))
+           (define (suspend val)
+             (call/cc
+              (lambda (k)
+                (set! resume-k k)
+                (yield-k val))))
+
+           (define (advance-leaf st)
+             (if (eq? st 'tail)
+               (values #f #f)
+               (let climb ((s st)
+                           (lvl bits))
+                 (if (null? s)
+                   (if (negative? tlen)
+                     (values tail 'tail)
+                     (values #f #f))
+                   (let* ((frame (car s))
+                          (node (car frame))
+                          (slot (cdr frame))
+                          (ch (node-children node))
+                          (next-slot (+ slot 1)))
+                     (if (< next-slot (vector-length ch))
+                       (descend-leftmost
+                        (vector-ref ch next-slot)
+                        (- lvl bits)
+                        (cons (cons node next-slot) (cdr s)))
+                       (climb (cdr s) (+ lvl bits))))))))
+
+           (define (step-forward lf off st)
+             (let ((llen (vector-length lf)))
+               (if (< (+ off 1) llen)
+                 (values lf (+ off 1) st)
+                 (let-values (((next-lf next-st)
+                               (advance-leaf st)))
+                   (if next-lf
+                     (values next-lf 0 next-st)
+                     (values #f #f 'eof))))))
+
+           (define (step-backward lf off st)
+             (if (< 0 off)
+               (values lf (- off 1) st)
+               (let-values (((prev-lf prev-st)
+                             (step-leaf-prev root shift st)))
+                 (if prev-lf
+                   (values prev-lf
+                           (- (vector-length prev-lf) 1)
+                           prev-st)
+                   (values #f #f 'bof)))))
+
+           (define (driver dir)
+             (define (suspend-forever _dir)
+               (suspend (eof-object)))
+             (if (or (= total 0)
+                     (< start 0)
+                     (<= total start))
+               (suspend-forever)
+               (let-values (((init-leaf init-off init-stack)
+                             (initial-tree-path shift root tail
+                                                tree-len start)))
+                 ;;
+                 ;; Position one step before start on 'next, or one
+                 ;; step after on 'prev
+                 ;;
+                 (let loop ((lf init-leaf)
+                            (off init-off)
+                            (st init-stack))
+
+                   (define bof-loop
+                     (case-lambda
+                       (() (bof-loop (suspend (eof-object))))
+                       ((d2) (if (eq? d2 'prev)
+                               (bof-loop (suspend (eof-object)))
+                               (loop lf off st)))))
+
+                   (define eof-loop
+                     (case-lambda
+                       (() (eof-loop (suspend (eof-object))))
+                       ((d2) (if (eq? d2 'prev)
+                               (loop lf off st)
+                               (eof-loop (suspend (eof-object)))))))
+
+                   (let* ((val (vector-ref lf off))
+                          (next-dir (suspend val)))
+                     (if (eq? next-dir 'prev)
+                       (let-values (((plf poff pst)
+                                     (step-backward lf off st)))
+                         (if plf
+                           (loop plf poff pst)
+                           (bof-loop)))
+                       (let-values (((nlf noff nst)
+                                     (step-forward lf off st)))
+                         (if nlf
+                           (loop nlf noff nst)
+                           (eof-loop)))))))))
+
+           (define (pvec-cursor-main dir)
+             (call/cc
+              (lambda (yk)
+                (set! yield-k yk)
+                (if resume-k
+                  (resume-k dir)
+                  (driver dir)))))
+
+           (case-lambda
+             (() (pvec-cursor-main 'next))
+             ((dir) (pvec-cursor-main dir)))))))
+
+    (define cursor-next
+      (case-lambda
+        ((cur) (cur 'next))
+        ((cur dir) (cur dir))))
+
     ))
