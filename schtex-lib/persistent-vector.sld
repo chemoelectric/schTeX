@@ -70,12 +70,9 @@
    cursor-next)
 
   (import (scheme base)
-          (scheme case-lambda))
+          (scheme case-lambda)
+          (scheme write))
   (cond-expand
-    ((library (scheme vector))
-     (import (scheme vector)))
-    (else (import (srfi 133))))
-  (cond-expand #|
     ((library (scheme bitwise))
      (import (only (scheme bitwise)
                    bitwise-and arithmetic-shift)))
@@ -84,10 +81,19 @@
                    bitwise-and arithmetic-shift)))
     ((library (srfi 60))
      (import (only (srfi 60)
-                   bitwise-and arithmetic-shift))) |#
+                   bitwise-and arithmetic-shift)))
     (else
      (begin
-       (define (provide . _args) (if #f #f))
+       (define slib:error
+         (let ((error error))
+           (lambda args
+             (let ((port (current-error-port)))
+               (display "Error: " port)
+               (for-each (lambda (x)
+                           (display #\space port)
+                           (write x port))
+                         args)
+               (error "")))))
        ;;;; "logical.scm", bit access and operations for integers for Scheme
 ;;; Copyright (C) 1991, 1993, 2001, 2003, 2005 Aubrey Jaffer
 ;
@@ -325,13 +331,14 @@
 (define any-bits-set? logtest)
 (define first-set-bit log2-binary-factors)
 (define bitwise-merge bitwise-if)
-(provide 'srfi-60)
+;;;(provide 'srfi-60)
 
 ;;; Legacy
 ;;(define (logical:rotate k count len) (rotate-bit-field k count 0 len))
 ;;(define (logical:ones deg) (lognot (ash -1 deg)))
 ;;(define integer-expt expt)		; legacy name
-)))
+
+       )))
 
   (begin
 

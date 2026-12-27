@@ -65,7 +65,8 @@ CHEM_CONFIG_MAKEFILES
 AC_CONFIG_LINKS([schtex-lib/unicode0.body.raw:schtex-lib/unicode0.body.scm
                  schtex-lib/unicode4.body.raw:schtex-lib/unicode4.body.scm
                  schtex-lib/strcase.raw:schtex-lib/strcase.scm
-                 schtex-lib/format.raw:schtex-lib/format.scm])
+                 schtex-lib/format.raw:schtex-lib/format.scm
+                 schtex-lib/logical.raw:schtex-lib/logical.scm])
 AC_CONFIG_FILES([xschtex],[chmod +x xschtex])
 AC_CONFIG_FILES([xschpltotf],[chmod +x xschpltotf])
 

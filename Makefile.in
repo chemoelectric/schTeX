@@ -130,7 +130,7 @@ am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
 mkinstalldirs = $(install_sh) -d
 CONFIG_CLEAN_FILES = xschtex xschpltotf schtex-lib/unicode0.body.raw \
 	schtex-lib/unicode4.body.raw schtex-lib/strcase.raw \
-	schtex-lib/format.raw
+	schtex-lib/format.raw schtex-lib/logical.raw
 CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)"
 PROGRAMS = $(bin_PROGRAMS)
@@ -188,6 +188,7 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/xschpltotf.in \
 	$(top_srcdir)/build-aux/install-sh \
 	$(top_srcdir)/build-aux/missing \
 	$(top_srcdir)/schtex-lib/format.scm \
+	$(top_srcdir)/schtex-lib/logical.scm \
 	$(top_srcdir)/schtex-lib/strcase.scm \
 	$(top_srcdir)/schtex-lib/unicode0.body.scm \
 	$(top_srcdir)/schtex-lib/unicode4.body.scm build-aux/compile \
@@ -333,7 +334,8 @@ MOSTLYCLEANFILES =
 CLEANFILES = 
 DISTCLEANFILES = Makefile GNUmakefile xschtex xschpltotf \
 	schtex-lib/strcase.raw schtex-lib/format.raw \
-	schtex-lib/unicode0.body.raw schtex-lib/unicode4.body.raw
+	schtex-lib/unicode0.body.raw schtex-lib/unicode4.body.raw \
+	schtex-lib/logical.raw
 EXTRA_DIST = silent-rules.mk schtex.scm xschtex.in schpltotf.scm \
 	xschpltotf.in schtex-lib/types.sld schtex-lib/box.sld \
 	schtex-lib/bytevector.sld schtex-lib/assume.sld \

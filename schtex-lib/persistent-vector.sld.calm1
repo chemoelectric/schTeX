@@ -70,11 +70,8 @@
    cursor-next)
 
   (import (scheme base)
-          (scheme case-lambda))
-  (cond-expand
-    ((library (scheme vector))
-     (import (scheme vector)))
-    (else (import (srfi 133))))
+          (scheme case-lambda)
+          (scheme write))
   (cond-expand
     ((library (scheme bitwise))
      (import (only (scheme bitwise)
@@ -87,8 +84,21 @@
                    bitwise-and arithmetic-shift)))
     (else
      (begin
-       (define (provide . _args) (if #f #f))
-       (@ include-raw "schtex-lib/logical.scm"))))
+       (define slib:error
+         (let ((error error))
+           (lambda args
+             (let ((port (current-error-port)))
+               (display "Error: " port)
+               (for-each (lambda (x)
+                           (display #\space port)
+                           (write x port))
+                         args)
+               (error "")))))
+       (@ include-raw
+          "sed \
+             -e 's/^\\([[:space:]]*\x28;provide \\)/;;;\\1/' \
+             schtex-lib/logical.raw|")
+       )))
 
   (begin
 

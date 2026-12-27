@@ -158,6 +158,7 @@ EXTRA_DIST += schtex-lib/logical.scm
 EXTRA_DIST += schtex-lib/persistent-vector.sld.calm1
 EXTRA_DIST += schtex-lib/persistent-vector.sld
 SCHTEXLIB_SRC += schtex-lib/persistent-vector.sld
+DISTCLEANFILES += schtex-lib/logical.raw
 
 $(abs_srcdir)/schtex-lib/cut.sld: $(abs_srcdir)/schtex-lib/cut.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/cut.sld
