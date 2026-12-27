@@ -1120,21 +1120,21 @@
           (else
            (let-values (((s1 r1) (flush-tail-to-tree pv1)))
              (let* ((spec (pvec-spec pv1))
-                      (s2 (pvec-shift pv2))
-                      (r2 (pvec-root pv2))
-                      (top-nodes (concat-subtrees spec s1 r1 s2 r2))
-                      (base-shift (max s1 s2)))
-                 (if (= (vector-length top-nodes) 1)
-                   (%make-pvec spec (+ n1 n2) base-shift
-                               (vector-ref top-nodes 0)
-                               (pvec-tail pv2))
-                   (let* ((new-shift (+ base-shift (%bits)))
-                          (new-root (%make-node
-                                     #f (compute-sizes spec new-shift
-                                                       top-nodes)
-                                     top-nodes)))
-                     (%make-pvec spec (+ n1 n2) new-shift new-root
-                                 (pvec-tail pv2))))))))))
+                    (s2 (pvec-shift pv2))
+                    (r2 (pvec-root pv2))
+                    (top-nodes (concat-subtrees spec s1 r1 s2 r2))
+                    (base-shift (max s1 s2)))
+               (if (= (vector-length top-nodes) 1)
+                 (%make-pvec spec (+ n1 n2) base-shift
+                             (vector-ref top-nodes 0)
+                             (pvec-tail pv2))
+                 (let* ((new-shift (+ base-shift (%bits)))
+                        (new-root (%make-node
+                                   #f (compute-sizes spec new-shift
+                                                     top-nodes)
+                                   top-nodes)))
+                   (%make-pvec spec (+ n1 n2) new-shift new-root
+                               (pvec-tail pv2))))))))))
 
     (define (pvec-append . pvs)
       (if (null? pvs)
@@ -1461,7 +1461,8 @@
               (if (< next-slot (vector-length ch))
                 (descend-leftmost (vector-ref ch next-slot)
                                   (- lvl (%bits))
-                                  `((,node . ,next-slot) . ,(cdr st)))
+                                  `((,node . ,next-slot)
+                                    . ,(cdr st)))
                 (climb (cdr st) (+ lvl (%bits)))))))))
 
     (define (step-leaf-prev root shift stack)
@@ -1481,7 +1482,8 @@
                   (descend-rightmost (vector-ref (node-children node)
                                                  prev-slot)
                                      (- lvl (%bits))
-                   `((,node . ,prev-slot) . ,(cdr st))))
+                                     `((,node . ,prev-slot)
+                                       . ,(cdr st))))
                 (climb (cdr st) (+ lvl (%bits)))))))))
 
     (define pvec-cursor
