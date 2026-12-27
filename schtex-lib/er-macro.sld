@@ -31,11 +31,17 @@
   ;; format, or returns #f if this information be unavailable.
   ;;
 
-  (export er-macro-transformer
-          ir-macro-transformer
+  (cond-expand
+    (cyclone)
+    (else (export er-macro-transformer)))
+  (export ir-macro-transformer
           identifier?
-          strip-syntax
+          bound-identifier=?
+          unwrap-syntax
           source-location)
+  (cond-expand
+    (gauche (export :info-alist))
+    (else))
 
   (import (scheme base))
 
@@ -46,114 +52,139 @@
                    identifier?
                    pair-source)
              (rename (chibi)
-                     (strip-syntactic-closures strip-syntax))))
+                     (strip-syntactic-closures unwrap-syntax))))
+    (cyclone)
     (gauche
-     (export :info-alist)
      (import (only (gauche base)
                    er-macro-transformer
                    identifier?
+                   unwrap-syntax
                    debug-source-info)
-             (rename (gauche base)
-                     (unwrap-syntax strip-syntax))
              (only (gauche keyword)
                    :info-alist)))
     (sagittarius
      (import (only (sagittarius)
-                   er-macro-transformer)
+                   er-macro-transformer
+                   unwrap-syntax)
              (rename (sagittarius)
-                     (variable? identifier?)
-                     (unwrap-syntax strip-syntax)))))
+                     (variable? identifier?))))
+    (unsyntax
+     (import (only (srfi 211 explicit-renaming)
+                   er-macro-transformer)
+             (only (srfi 211 implicit-renaming)
+                   ir-macro-transformer)
+             (only (srfi 211 low-level)
+                   identifier?
+                   bound-identifier=?
+                   unwrap-syntax))))
 
   (begin
 
     (cond-expand
       (chibi
        (begin
+         (define bound-identifier=? eqv?)
          (define (source-location form)
-           (let* ((unwrapped (strip-syntax form))
+           (let* ((unwrapped (unwrap-syntax form))
                   (info (and (pair? unwrapped)
                              (pair-source unwrapped))))
              (and (pair? info)
                   `(,(car info) ,(cdr info)))))))
+      (cyclone
+       (begin
+         ;;
+         ;; Cyclone support has not been tried. It might work, but has
+         ;; not been tried.
+         ;;
+         (define (unwrap-syntax x) x)
+         (define identifier? symbol?)
+         (define bound-identifier=? eqv?)
+         (define (source-location form) #f)))
       (gauche
        (begin
+         (define bound-identifier=? eqv?)
          (define (source-location form)
            (let ((info (debug-source-info form)))
              (and (pair? info)
                   `(,(car info) ,(cadr info)))))))
       (sagittarius
        (begin
-         (define (source-location form)
-           #f))))
+         (define bound-identifier=? eqv?)
+         (define (source-location form) #f)))
+      (unsyntax
+       (define (source-location form) #f)))
 
-    (define-record-type <injected>
-      (inject expr)
-      injected?
-      (expr injected-expr))
+    (cond-expand
+      (unsyntax (if #f #f))
+      (else
+       (define-record-type <injected>
+         (inject expr)
+         injected?
+         (expr injected-expr))
 
-    (define (collect-input-ids x accum)
-      (cond
-        ((pair? x)
-         (collect-input-ids
-          (cdr x)
-          (collect-input-ids (car x) accum)))
-        ((vector? x)
-         (let ((result accum)
-               (n (vector-length x)))
-           (do ((i 0 (+ i 1)))
-               ((= i n))
-             (collect-input-ids (vector-ref x i) result))
-           result))
-        ((identifier? x) `(,x . ,accum))
-        (else accum)))
+       (define (collect-input-ids x accum)
+         (cond
+           ((pair? x)
+            (collect-input-ids
+             (cdr x)
+             (collect-input-ids (car x) accum)))
+           ((vector? x)
+            (let ((result accum)
+                  (n (vector-length x)))
+              (do ((i 0 (+ i 1)))
+                  ((= i n))
+                (collect-input-ids (vector-ref x i) result))
+              result))
+           ((identifier? x) `(,x . ,accum))
+           (else accum)))
 
-    (define (valid-atom? x)
-      (or (null? x)
-          (boolean? x)
-          (number? x)
-          (string? x)
-          (char? x)
-          (bytevector? x)))
+       (define (valid-atom? x)
+         (or (null? x)
+             (boolean? x)
+             (number? x)
+             (string? x)
+             (char? x)
+             (bytevector? x)))
 
-    (define (ir-rewrite x rename input-ids)
-      (cond
-        ((injected? x)
-         (let ((inner (injected-expr x)))
-           (when (injected? inner)
-             (error "nested inject in macro output" x))
-           inner))
-        ((pair? x)
-         (cons (ir-rewrite (car x) rename input-ids)
-               (ir-rewrite (cdr x) rename input-ids)))
-        ((vector? x)
-         (let* ((n (vector-length x))
-                (v (make-vector n)))
-           (let loop ((i 0))
-             (if (= i n)
-               v
-               (begin
-                 (vector-set! v i
-                              (ir-rewrite (vector-ref x i)
-                                          rename
-                                          input-ids))
-                 (loop (+ i 1)))))))
-        ((identifier? x)
-         (if (memq x input-ids)
-           x
-           (rename x)))
-        ((valid-atom? x)
-         x)
-        (else
-         (error "non-datum object in macro output" x))))
-    
-    (define-syntax ir-macro-transformer
-      (syntax-rules ()
-        ((ir-macro-transformer proc)
-         (er-macro-transformer
-          (lambda (form rename compare)
-            (let ((input-ids (collect-input-ids form '())))
-              (ir-rewrite (proc form inject compare)
-                          rename
-                          input-ids)))))))
+       (define (ir-rewrite x rename input-ids)
+         (cond
+           ((injected? x)
+            (let ((inner (injected-expr x)))
+              (when (injected? inner)
+                (error "nested inject in macro output" x))
+              inner))
+           ((pair? x)
+            (cons (ir-rewrite (car x) rename input-ids)
+                  (ir-rewrite (cdr x) rename input-ids)))
+           ((vector? x)
+            (let* ((n (vector-length x))
+                   (v (make-vector n)))
+              (let loop ((i 0))
+                (if (= i n)
+                  v
+                  (begin
+                    (vector-set! v i
+                                 (ir-rewrite (vector-ref x i)
+                                             rename
+                                             input-ids))
+                    (loop (+ i 1)))))))
+           ((identifier? x)
+            (if (memq x input-ids)
+              x
+              (rename x)))
+           ((valid-atom? x)
+            x)
+           (else
+            (error "non-datum object in macro output" x))))
+       
+       (define-syntax ir-macro-transformer
+         (syntax-rules ()
+           ((ir-macro-transformer proc)
+            (er-macro-transformer
+             (lambda (form rename compare)
+               (let ((input-ids (collect-input-ids form '())))
+                 (ir-rewrite (proc form inject compare)
+                             rename
+                             input-ids))))))) ))
 
     ))
