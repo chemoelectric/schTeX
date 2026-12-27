@@ -363,13 +363,14 @@
         (x* (values x*))))
 
     ;; ------------------------------------------------------------
-    ;; Constants (pure define)
+    ;; Constants
     ;; ------------------------------------------------------------
 
-    (define bits 5)
-    (define width 32)
-    (define mask 31)
-    (define max-relaxed-extras 2)
+    (define-syntax %bits (syntax-rules () ((%bits) 5)))
+    (define-syntax %width (syntax-rules () ((%width) 32)))
+    (define-syntax %mask (syntax-rules () ((%mask) 31)))
+    (define-syntax %max-relaxed-extras
+      (syntax-rules () ((%max-relaxed-extras) 2)))
 
     ;; ------------------------------------------------------------
     ;; Leaf Storage Descriptors (Boxed & Bytevector-Backed)
@@ -464,7 +465,7 @@
              out)))))
 
     (define (%pvec-empty spec)
-      (%make-pvec spec 0 bits #f (make-leaf spec 0 #f)))
+      (%make-pvec spec 0 (%bits) #f (make-leaf spec 0 #f)))
 
     (define (pvec-empty)
       (%pvec-empty object-spec))
@@ -489,7 +490,7 @@
                 (if (= k 0)
                   0
                   (+ (* (- k 1) (arithmetic-shift 1 level))
-                     (subtree-size spec (- level bits)
+                     (subtree-size spec (- level (%bits))
                                    (vector-ref ch (- k 1)))))))))))
 
     (define (find-relaxed-slot sizes idx)
@@ -515,12 +516,12 @@
               (if sizes
                 (let* ((slot (find-relaxed-slot sizes rem))
                        (prev (get-prev sizes slot)))
-                  (loop (vector-ref ch slot) (- lvl bits)
+                  (loop (vector-ref ch slot) (- lvl (%bits))
                         (- rem prev)))
                 (let* ((slot (bitwise-and
-                              (arithmetic-shift rem (- lvl)) mask))
+                              (arithmetic-shift rem (- lvl)) (%mask)))
                        (step (arithmetic-shift 1 lvl)))
-                  (loop (vector-ref ch slot) (- lvl bits)
+                  (loop (vector-ref ch slot) (- lvl (%bits))
                         (- rem (* slot step))))))))))
 
     (define (pvec-ref pv idx)
@@ -554,7 +555,7 @@
 
     (define (assoc-in-tree spec edit lvl node rem val)
       (let ((n (ensure-editable edit node)))
-        (if (= lvl 0)
+        (if (zero? lvl)
           (let ((leaf (if (same-edit? edit (node-edit node))
                         (node-children n)
                         (leaf-copy spec (node-children n)))))
@@ -566,17 +567,17 @@
                  (slot (if sizes
                          (find-relaxed-slot sizes rem)
                          (bitwise-and
-                          (arithmetic-shift rem (- lvl)) mask)))
+                          (arithmetic-shift rem (- lvl)) (%mask))))
                  (sub-rem (- rem (get-prev sizes slot lvl))))
-            (vector-set! ch slot
-                         (assoc-in-tree spec edit (- lvl bits)
-                                        (vector-ref ch slot)
-                                        sub-rem val))
+            (vector-set! ch slot (assoc-in-tree spec edit
+                                                (- lvl (%bits))
+                                                (vector-ref ch slot)
+                                                sub-rem val))
             n))))
 
     (define (pvec-set pv idx val)
       (let ((count (pvec-length pv)))
-        (if (or (< idx 0) (<= count idx))
+        (if (or (negative? idx) (<= count idx))
           (error "pvec-set: index out of range" idx)
           (let* ((spec (pvec-spec pv))
                  (tail (pvec-tail pv))
@@ -586,21 +587,21 @@
                 (leaf-set! spec new-tail (- idx tree-len) val)
                 (%make-pvec spec count (pvec-shift pv)
                             (pvec-root pv) new-tail))
-              (%make-pvec
-               spec count (pvec-shift pv)
-               (assoc-in-tree spec #f (pvec-shift pv)
-                              (pvec-root pv) idx val)
-               tail))))))
+              (%make-pvec spec count (pvec-shift pv)
+                          (assoc-in-tree spec #f (pvec-shift pv)
+                                         (pvec-root pv) idx val)
+                          tail))))))
 
     ;; ------------------------------------------------------------
     ;; Push & Pop (Supporting Both Regular & Relaxed Trees)
     ;; ------------------------------------------------------------
 
     (define (new-path edit lvl leaf)
-      (let loop ((l 0) (cur (%make-node edit #f leaf)))
+      (let loop ((l 0)
+                 (cur (%make-node edit #f leaf)))
         (if (= l lvl)
           cur
-          (loop (+ l bits) (%make-node edit #f (vector cur))))))
+          (loop (+ l (%bits)) (%make-node edit #f (vector cur))))))
 
     (define (compute-sizes spec lvl children)
       (let* ((k (vector-length children))
@@ -609,7 +610,7 @@
                    (accum 0))
           (if (< i k)
             (let ((next (+ accum (subtree-size
-                                  spec (- lvl bits)
+                                  spec (- lvl (%bits))
                                   (vector-ref children i)))))
               (vector-set! sizes i next)
               (loop (+ i 1) next))
@@ -617,11 +618,11 @@
 
     (define (node-right-full? spec lvl node)
       (if (= lvl 0)
-        (= (leaf-len spec (node-children node)) width)
+        (= (leaf-len spec (node-children node)) (%width))
         (let* ((ch (node-children node))
                (k (vector-length ch)))
-          (and (= k width)
-               (node-right-full? spec (- lvl bits)
+          (and (= k (%width))
+               (node-right-full? spec (- lvl (%bits))
                                  (vector-ref ch (- k 1)))))))
 
     (define (push-tail-node spec edit lvl parent tail-leaf)
@@ -629,7 +630,7 @@
              (ch (node-children p))
              (k (vector-length ch))
              (last-idx (- k 1)))
-        (if (= lvl bits)
+        (if (= lvl (%bits))
           (let ((new-ch (vector-append
                          ch (vector (%make-node edit #f tail-leaf)))))
             (set-node-children! p new-ch)
@@ -637,16 +638,16 @@
               (set-node-sizes! p (compute-sizes spec lvl new-ch)))
             p)
           (let ((last-child (vector-ref ch last-idx)))
-            (if (not (node-right-full? spec (- lvl bits) last-child))
+            (if (not (node-right-full? spec (- lvl (%bits)) last-child))
               (begin
                 (vector-set! ch last-idx
-                             (push-tail-node spec edit (- lvl bits)
+                             (push-tail-node spec edit (- lvl (%bits))
                                              last-child tail-leaf))
                 (when (node-sizes p)
                   (set-node-sizes! p (compute-sizes spec lvl ch)))
                 p)
               (let ((new-ch (vector-append
-                             ch (vector (new-path edit (- lvl bits)
+                             ch (vector (new-path edit (- lvl (%bits))
                                                   tail-leaf)))))
                 (set-node-children! p new-ch)
                 (when (node-sizes p)
@@ -655,9 +656,9 @@
 
     (define (push-full-tail-into-tree spec edit shift root tail-leaf)
       (if (not root)
-        (values bits (new-path edit bits tail-leaf))
+        (values (%bits) (new-path edit (%bits) tail-leaf))
         (if (node-right-full? spec shift root)
-          (let* ((new-shift (+ shift bits))
+          (let* ((new-shift (+ shift (%bits)))
                  (right-branch (new-path edit shift tail-leaf))
                  (new-ch (vector root right-branch))
                  (sizes (if (node-sizes root)
@@ -672,7 +673,7 @@
              (count (pvec-length pv))
              (tail (pvec-tail pv))
              (tlen (leaf-len spec tail)))
-        (if (< tlen width)
+        (if (< tlen (%width))
           (%make-pvec spec (+ count 1)
                       (pvec-shift pv) (pvec-root pv)
                       (leaf-append-one spec tail val))
@@ -704,7 +705,7 @@
         (define (pop-rightmost-when-lvl/=bits)
           (let-values (((new-child popped)
                         (pop-rightmost-leaf
-                         spec edit (- lvl bits) last-child)))
+                         spec edit (- lvl (%bits)) last-child)))
             (if (not new-child)
               (if (= k 1)
                 (values #f popped)
@@ -722,16 +723,16 @@
                   (set-node-sizes! n (compute-sizes spec lvl nch)))
                 (values n popped)))))
 
-        (if (= lvl bits)
+        (if (= lvl (%bits))
           (pop-rightmost-when-lvl=bits)
           (pop-rightmost-when-lvl/=bits))))
 
     (define (collapse-root shift root)
       (let loop ((s shift)
                  (r root))
-        (if (and r (< bits s)
+        (if (and r (< (%bits) s)
                  (= (vector-length (node-children r)) 1))
-          (loop (- s bits) (vector-ref (node-children r) 0))
+          (loop (- s (%bits)) (vector-ref (node-children r) 0))
           (values s r))))
 
     (define (pvec-pop pv)
@@ -763,7 +764,7 @@
     (define (pvec-transient pv)
       (let* ((spec (pvec-spec pv))
              (edit (list #t))
-             (tail-buf (make-leaf spec width #f))
+             (tail-buf (make-leaf spec (%width) #f))
              (tail (pvec-tail pv))
              (tlen (leaf-len spec tail)))
         (let loop ((i 0))
@@ -791,8 +792,8 @@
               (if (zero? count)
                 0
                 (cond
-                  ((nonzero (bitwise-and count mask)) => identity)
-                  (else width))))
+                  ((nonzero (bitwise-and count (%mask))) => identity)
+                  (else (%width)))))
              (trimmed-tail (leaf-copy spec (transient-tail tr)
                                       0 tlen)))
         (%make-pvec spec count (transient-shift tr)
@@ -803,8 +804,8 @@
         ((nonzero (transient-count tr)) =>
          (lambda (count)
            (cond
-             ((nonzero (bitwise-and count mask)) => identity)
-             (else width))))
+             ((nonzero (bitwise-and count (%mask))) => identity)
+             (else (%width)))))
         (else 0)))
 
     (define (transient-ref tr idx)
@@ -850,18 +851,18 @@
              (tlen (transient-tail-len tr))
              (tail (transient-tail tr)))
         (cond
-          ((< tlen width)
+          ((< tlen (%width))
            (leaf-set! spec tail tlen val)
            (set-transient-count! tr (+ count 1))
            tr)
           (else
            (let*-values
-               (((committed-leaf) (leaf-copy spec tail 0 width))
+               (((committed-leaf) (leaf-copy spec tail 0 (%width)))
                 ((new-shift new-root) (push-full-tail-into-tree
                                        spec edit (transient-shift tr)
                                        (transient-root tr)
                                        committed-leaf))
-                ((new-tail) (make-leaf spec width #f)))
+                ((new-tail) (make-leaf spec (%width) #f)))
              (leaf-set! spec new-tail 0 val)
              (set-transient-shift! tr new-shift)
              (set-transient-root! tr new-root)
@@ -877,7 +878,7 @@
            (error "transient-pop!: empty transient"))
           ((= count 1)
            (set-transient-count! tr 0)
-           (set-transient-shift! tr bits)
+           (set-transient-shift! tr (%bits))
            (set-transient-root! tr #f)
            tr)
           (else
@@ -895,8 +896,8 @@
                                           (transient-root tr)))
                      ((final-shift final-root)
                       (collapse-root (transient-shift tr) new-root))
-                     ((new-tail) (make-leaf spec width #f)))
-                  (do-ec (:range i 0 width)
+                     ((new-tail) (make-leaf spec (%width) #f)))
+                  (do-ec (:range i 0 (%width))
                     (leaf-set! spec new-tail i
                                (leaf-ref spec popped-leaf i)))
                   (set-transient-shift! tr final-shift)
@@ -921,7 +922,7 @@
     (define (merge-leaf-nodes spec leaf-nodes)
       ;;
       ;; Redistribute elements across leaf nodes, so all leaf nodes,
-      ;; except possibly the last, have “width” items.
+      ;; except possibly the last, have (%width) items.
       ;;
       (let* ((n (vector-length leaf-nodes))
              (total-elems
@@ -931,13 +932,15 @@
                     (+ accum (leaf-len spec (vector-ref
                                              leaf-nodes i)))))
                 accum))
-             (out-count (quotient (+ total-elems (- width 1)) width))
+             (out-count (quotient (+ total-elems (- (%width) 1))
+                                  (%width)))
              (out (make-vector out-count #f)))
         (let loop ((src-idx 0)
                    (src-off 0)
                    (dst-idx 0)
                    (dst-off 0)
-                   (cur-dst (make-leaf spec (min width total-elems) #f))
+                   (cur-dst (make-leaf spec (min (%width) total-elems)
+                                       #f))
                    (rem total-elems))
           (if (zero? rem)
             out
@@ -966,21 +969,22 @@
                       (if (= next-rem 0)
                         out
                         (loop next-src-idx adj-src-off (+ dst-idx 1) 0
-                              (make-leaf spec (min width next-rem) #f)
+                              (make-leaf spec (min (%width) next-rem)
+                                         #f)
                               next-rem)))
                     (loop next-src-idx adj-src-off dst-idx next-dst-off
                           cur-dst next-rem)))))))))
 
     (define (redistribute-internal-nodes spec child-lvl subnodes)
-      ;; Pack child-lvl nodes into width-sized parent nodes at
-      ;; (+ child-lvl bits)
+      ;; Pack child-lvl nodes into (%width)-sized parent nodes at
+      ;; (+ child-lvl (%bits))
       (let* ((total (vector-length subnodes))
-             (out-count (quotient (+ total (- width 1)) width))
+             (out-count (quotient (+ total (- (%width) 1)) (%width)))
              (out (make-vector out-count #f))
-             (parent-lvl (+ child-lvl bits)))
+             (parent-lvl (+ child-lvl (%bits))))
         (do-ec (:range p 0 out-count)
-          (let* ((start (* p width))
-                 (end (min total (+ start width)))
+          (let* ((start (* p (%width)))
+                 (end (min total (+ start (%width))))
                  (slice (vector-copy subnodes start end)))
             (vector-set! out p
                          (%make-node #f (compute-sizes
@@ -992,11 +996,11 @@
       ;;
       ;; Enforces Stucki et al. search-step invariant:
       ;;
-      ;;   e = k - ceil(total_grandkids / width) <= 2
+      ;;   e = k - ceil(total_grandkids / (%width)) <= 2
       ;;
       (let* ((all (vector-append left-nodes right-nodes))
              (k (vector-length all))
-             (child-lvl (- lvl bits)))
+             (child-lvl (- lvl (%bits))))
         (let* ((total-grandkids
                 (let ((accum 0))
                   (do-ec (nested (:range i 0 k)
@@ -1007,9 +1011,9 @@
                                  (vector-length (node-children c))))))
                   accum))
                (optimal-k (quotient (+ total-grandkids
-                                       (- width 1)) width))
+                                       (- (%width) 1)) (%width)))
                (extras (- k optimal-k)))
-          (if (<= extras max-relaxed-extras)
+          (if (<= extras (%max-relaxed-extras))
             (redistribute-internal-nodes spec child-lvl all)
             (let ((packed-children
                    (if (zero? child-lvl)
@@ -1024,7 +1028,7 @@
                              (vector-copy! flat pos ch 0 clen)
                              (outer (+ i 1) (+ pos clen)))
                            (redistribute-internal-nodes
-                            spec (- child-lvl bits) flat)))))))
+                            spec (- child-lvl (%bits)) flat)))))))
               (redistribute-internal-nodes
                spec child-lvl packed-children))))))
 
@@ -1035,14 +1039,14 @@
                 (first-r (vector-ref r-ch 0))
                 (rest-r (vector-copy r-ch 1))
                 (merged (concat-subtrees spec l-lvl l-node
-                                         (- r-lvl bits) first-r)))
+                                         (- r-lvl (%bits)) first-r)))
            (rebalance-children spec r-lvl merged rest-r)))
         ((< r-lvl l-lvl)
          (let* ((l-ch (node-children l-node))
                 (last-idx (- (vector-length l-ch) 1))
                 (init-l (vector-copy l-ch 0 last-idx))
                 (last-l (vector-ref l-ch last-idx))
-                (merged (concat-subtrees spec (- l-lvl bits)
+                (merged (concat-subtrees spec (- l-lvl (%bits))
                                          last-l r-lvl r-node)))
            (rebalance-children spec l-lvl init-l merged)))
         ((= l-lvl 0)
@@ -1054,9 +1058,9 @@
                 (init-l (vector-copy l-ch 0 l-last))
                 (rest-r (vector-copy r-ch 1))
                 (merged (concat-subtrees spec
-                                         (- l-lvl bits)
+                                         (- l-lvl (%bits))
                                          (vector-ref l-ch l-last)
-                                         (- r-lvl bits)
+                                         (- r-lvl (%bits))
                                          (vector-ref r-ch 0))))
            (rebalance-children spec l-lvl init-l
                                (vector-append merged rest-r))))))
@@ -1069,7 +1073,7 @@
         (cond
           ((zero? n1) pv2)
           ((zero? n2) pv1)
-          ((<= n2 width)
+          ((<= n2 (%width))
            (let ((spec (pvec-spec pv1))
                  (tail2 (pvec-tail pv2))
                  (accum pv1))
@@ -1088,7 +1092,7 @@
                    (%make-pvec spec (+ n1 n2) base-shift
                                (vector-ref top-nodes 0)
                                (pvec-tail pv2))
-                   (let* ((new-shift (+ base-shift bits))
+                   (let* ((new-shift (+ base-shift (%bits)))
                           (new-root (%make-node
                                      #f (compute-sizes spec new-shift
                                                        top-nodes)
@@ -1114,14 +1118,14 @@
                (slot (if sizes
                        (find-relaxed-slot sizes (- end-idx 1))
                        (bitwise-and (arithmetic-shift
-                                     (- end-idx 1) (- lvl)) mask)))
+                                     (- end-idx 1) (- lvl)) (%mask))))
                (prev (if sizes
                        (if (zero? slot)
                          0
                          (vector-ref sizes (- slot 1)))
                        (* slot (arithmetic-shift 1 lvl))))
                (sub-end (- end-idx prev))
-               (new-last (slice-tree-right spec (- lvl bits)
+               (new-last (slice-tree-right spec (- lvl (%bits))
                                            (vector-ref ch slot)
                                            sub-end))
                (new-ch (make-vector (+ slot 1))))
@@ -1141,10 +1145,10 @@
                (slot (if sizes
                        (find-relaxed-slot sizes start-idx)
                        (bitwise-and (arithmetic-shift
-                                     start-idx (- lvl)) mask)))
+                                     start-idx (- lvl)) (%mask))))
                (prev (get-prev sizes slot lvl))
                (sub-start (- start-idx prev))
-               (new-first (slice-tree-left spec (- lvl bits)
+               (new-first (slice-tree-left spec (- lvl (%bits))
                                            (vector-ref ch slot)
                                            sub-start))
                (new-k (- k slot))
@@ -1205,7 +1209,7 @@
                  (st accum))
             (do-ec (:range i 0 n)
               (set! st (fold-tree-leaves-left
-                        spec (- lvl bits) (vector-ref ch i)
+                        spec (- lvl (%bits)) (vector-ref ch i)
                         proc st)))
             st))))
 
@@ -1221,7 +1225,7 @@
             (do-ec (nested (:range j 0 n)
                            (:let i (- n-1 j)))
               (set! st (fold-tree-leaves-right
-                        spec (- lvl bits) (vector-ref ch i)
+                        spec (- lvl (%bits)) (vector-ref ch i)
                         proc st)))
             st))))
 
@@ -1374,15 +1378,15 @@
                 (let* ((slot (find-relaxed-slot sizes rem))
                        (prev (get-prev sizes slot)))
                   (loop (vector-ref ch slot)
-                        (- lvl bits)
+                        (- lvl (%bits))
                         (- rem prev)
                         `((,node . ,slot) . ,stack)))
                 (let* ((slot (bitwise-and
                               (arithmetic-shift rem (- lvl))
-                              mask))
+                              (%mask)))
                        (step (arithmetic-shift 1 lvl)))
                   (loop (vector-ref ch slot)
-                        (- lvl bits)
+                        (- lvl (%bits))
                         (- rem (* slot step))
                         `((,node . ,slot) . ,stack)))))))))
 
@@ -1390,7 +1394,7 @@
       (if (= lvl 0)
         (values (node-children node) stack)
         (let ((ch (node-children node)))
-          (descend-leftmost (vector-ref ch 0) (- lvl bits)
+          (descend-leftmost (vector-ref ch 0) (- lvl (%bits))
                             `((,node . 0) . ,stack)))))
 
     (define (descend-rightmost node lvl stack)
@@ -1398,7 +1402,7 @@
         (values (node-children node) stack)
         (let* ((ch (node-children node))
                (last (- (vector-length ch) 1)))
-          (descend-rightmost (vector-ref ch last) (- lvl bits)
+          (descend-rightmost (vector-ref ch last) (- lvl (%bits))
                              `((,node . ,last) . ,stack)))))
 
     (define (step-leaf-next root shift tail tree-len stack)
@@ -1407,7 +1411,7 @@
       (if (eq? stack 'tail)
         (values #f #f)
         (let climb ((st stack)
-                    (lvl bits))
+                    (lvl (%bits)))
           (if (null? st)
             ;; checked by caller via tail len --
             (if (< tree-len (+ tree-len (leaf-len #f tail)))
@@ -1419,9 +1423,10 @@
                    (ch (node-children node))
                    (next-slot (+ slot 1)))
               (if (< next-slot (vector-length ch))
-                (descend-leftmost (vector-ref ch next-slot) (- lvl bits)
+                (descend-leftmost (vector-ref ch next-slot)
+                                  (- lvl (%bits))
                                   `((,node . ,next-slot) . ,(cdr st)))
-                (climb (cdr st) (+ lvl bits))))))))
+                (climb (cdr st) (+ lvl (%bits)))))))))
 
     (define (step-leaf-prev root shift stack)
       (if (eq? stack 'tail)
@@ -1429,7 +1434,7 @@
           (descend-rightmost root shift '())
           (values #f #f))
         (let climb ((st stack)
-                    (lvl bits))
+                    (lvl (%bits)))
           (if (null? st)
             (values #f #f)
             (let* ((frame (car st))
@@ -1439,9 +1444,9 @@
                 (let ((prev-slot (- slot 1)))
                   (descend-rightmost (vector-ref (node-children node)
                                                  prev-slot)
-                                     (- lvl bits)
+                                     (- lvl (%bits))
                    `((,node . ,prev-slot) . ,(cdr st))))
-                (climb (cdr st) (+ lvl bits))))))))
+                (climb (cdr st) (+ lvl (%bits)))))))))
 
     (define pvec-cursor
       (case-lambda
@@ -1466,7 +1471,7 @@
              (if (eq? st 'tail)
                (values #f #f)
                (let climb ((s st)
-                           (lvl bits))
+                           (lvl (%bits)))
                  (if (null? s)
                    (if (negative? tlen)
                      (values tail 'tail)
@@ -1478,10 +1483,10 @@
                           (next-slot (+ slot 1)))
                      (if (< next-slot (vector-length ch))
                        (descend-leftmost (vector-ref ch next-slot)
-                                         (- lvl bits)
+                                         (- lvl (%bits))
                                          `((,node . ,next-slot)
                                            . ,(cdr s)))
-                       (climb (cdr s) (+ lvl bits))))))))
+                       (climb (cdr s) (+ lvl (%bits)))))))))
 
            (define (step-forward lf off st)
              (let ((llen (vector-length lf)))
