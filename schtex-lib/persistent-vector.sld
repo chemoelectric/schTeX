@@ -354,6 +354,15 @@
            (get-prev sizes slot)
            (* slot (arithmetic-shift 1 lvl))))))
 
+    (define (direction-is-prev? dir)
+      (or (eq? dir 'prev)
+          (eq? dir 'previous)
+          (and (exact-integer? dir) (= dir 1))))
+
+    (define (direction-is-next? dir)
+      (or (eq? dir 'next)
+          (and (exact-integer? dir) (= dir 1))))
+
     (define (nonzero expr)
       (and (not (zero? expr)) expr))
 
@@ -387,13 +396,40 @@
       (leaf-set!   spec-leaf-set!)
       (leaf-copy   spec-leaf-copy))
 
+    (define (%%make-pvec-spec elem-bytes make-leaf leaf-length
+                              leaf-ref leaf-set! leaf-copy)
+      (%make-pvec-spec elem-bytes make-leaf
+                       (lambda (v)
+                         (if (vector? v)
+                           (leaf-length v)
+                           (leaf-length (node-children v))))
+                       (lambda (v i)
+                         (if (vector? v)
+                           (leaf-ref v i)
+                           (leaf-ref (node-children v) i)))
+                       (lambda (v i x)
+                         (if (vector? v)
+                           (leaf-set! v i x)
+                           (leaf-set! (node-children v) i x)))
+                       (case-lambda
+                         ((v)
+                          (if (vector? v)
+                            (leaf-copy v)
+                            (leaf-copy (node-children v))))
+                         ((v start)
+                          (if (vector? v)
+                            (leaf-copy v start)
+                            (leaf-copy (node-children v)
+                                       start)))
+                         ((v start end)
+                          (if (vector? v)
+                            (leaf-copy v start end)
+                            (leaf-copy (node-children v)
+                                       start end))))))
+
     (define object-spec
-      (%make-pvec-spec
-       0 make-vector vector-length vector-ref vector-set!
-       (case-lambda
-         ((v) (vector-copy v))
-         ((v start) (vector-copy v start))
-         ((v start end) (vector-copy v start end)))))
+      (%%make-pvec-spec 0 make-vector vector-length
+                        vector-ref vector-set! vector-copy))
 
     ;; ------------------------------------------------------------
     ;; Internal Node & Vector Records
@@ -605,16 +641,15 @@
 
     (define (compute-sizes spec lvl children)
       (let* ((k (vector-length children))
-             (sizes (make-vector k 0)))
-        (let loop ((i 0)
-                   (accum 0))
-          (if (< i k)
-            (let ((next (+ accum (subtree-size
-                                  spec (- lvl (%bits))
-                                  (vector-ref children i)))))
-              (vector-set! sizes i next)
-              (loop (+ i 1) next))
-            sizes))))
+             (sizes (make-vector k 0))
+             (accum 0))
+        (do-ec (:range i 0 k)
+          (begin
+            (set! accum
+              (+ accum (subtree-size spec (- lvl (%bits))
+                                     (vector-ref children i))))
+            (vector-set! sizes i accum)))
+        sizes))
 
     (define (node-right-full? spec lvl node)
       (if (= lvl 0)
@@ -928,9 +963,8 @@
              (total-elems
               (let ((accum 0))
                 (do-ec (:range i 0 n)
-                  (set! accum
-                    (+ accum (leaf-len spec (vector-ref
-                                             leaf-nodes i)))))
+                  (let ((leaf (vector-ref leaf-nodes i)))
+                    (set! accum (+ accum (leaf-len spec leaf)))))
                 accum))
              (out-count (quotient (+ total-elems (- (%width) 1))
                                   (%width)))
@@ -1073,7 +1107,9 @@
         (cond
           ((zero? n1) pv2)
           ((zero? n2) pv1)
-          ((<= n2 (%width))
+          ((<= n2
+               (leaf-len (pvec-spec pv2) (pvec-tail pv2))
+               (%width))
            (let ((spec (pvec-spec pv1))
                  (tail2 (pvec-tail pv2))
                  (accum pv1))
@@ -1543,17 +1579,22 @@
 
                    (let* ((val (vector-ref lf off))
                           (next-dir (suspend val)))
-                     (if (eq? next-dir 'prev)
-                       (let-values (((plf poff pst)
-                                     (step-backward lf off st)))
-                         (if plf
-                           (loop plf poff pst)
-                           (bof-loop)))
-                       (let-values (((nlf noff nst)
-                                     (step-forward lf off st)))
-                         (if nlf
-                           (loop nlf noff nst)
-                           (eof-loop)))))))))
+                     (cond
+                       ((direction-is-prev? next-dir)
+                        (let-values (((plf poff pst)
+                                      (step-backward lf off st)))
+                          (if plf
+                            (loop plf poff pst)
+                            (bof-loop))))
+                       ((direction-is-next? next-dir)
+                        (let-values (((nlf noff nst)
+                                      (step-forward lf off st)))
+                          (if nlf
+                            (loop nlf noff nst)
+                            (eof-loop))))
+                       (else
+                        (error "pvec-cursor: expected a direction:"
+                               next-dir))))))))
 
            (define (pvec-cursor-main dir)
              (call/cc
