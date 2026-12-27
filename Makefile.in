@@ -130,7 +130,7 @@ am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
 mkinstalldirs = $(install_sh) -d
 CONFIG_CLEAN_FILES = xschtex xschpltotf schtex-lib/unicode0.body.raw \
 	schtex-lib/unicode4.body.raw schtex-lib/strcase.raw \
-	schtex-lib/format.raw schtex-lib/logical.raw
+	schtex-lib/format.raw schtex-lib/logical.raw schtex-lib/ec.raw
 CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libdir)"
 PROGRAMS = $(bin_PROGRAMS)
@@ -187,6 +187,7 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/xschpltotf.in \
 	$(top_srcdir)/build-aux/config.sub \
 	$(top_srcdir)/build-aux/install-sh \
 	$(top_srcdir)/build-aux/missing \
+	$(top_srcdir)/schtex-lib/ec.scm \
 	$(top_srcdir)/schtex-lib/format.scm \
 	$(top_srcdir)/schtex-lib/logical.scm \
 	$(top_srcdir)/schtex-lib/strcase.scm \
@@ -335,7 +336,9 @@ CLEANFILES =
 DISTCLEANFILES = Makefile GNUmakefile xschtex xschpltotf \
 	schtex-lib/strcase.raw schtex-lib/format.raw \
 	schtex-lib/unicode0.body.raw schtex-lib/unicode4.body.raw \
-	schtex-lib/logical.raw
+	schtex-lib/logical.raw schtex-lib/ec.raw
+
+# FIXME: Add testing via Autoconf’s Autotest.
 EXTRA_DIST = silent-rules.mk schtex.scm xschtex.in schpltotf.scm \
 	xschpltotf.in schtex-lib/types.sld schtex-lib/box.sld \
 	schtex-lib/bytevector.sld schtex-lib/assume.sld \
@@ -359,7 +362,8 @@ EXTRA_DIST = silent-rules.mk schtex.scm xschtex.in schpltotf.scm \
 	schtex-lib/eager-comprehension.sld \
 	schtex-lib/combinators-macros.calm1 \
 	schtex-lib/combinators.sld.calm1 schtex-lib/combinators.sld \
-	schtex-lib/param.sld.calm1 schtex-lib/param.sld
+	schtex-lib/param.sld.calm1 schtex-lib/param.sld \
+	test-persistent-vector.scm
 EXTRA_SCRIPTS = 
 BUILT_SOURCES = 
 SCHTEX_SRC = 

@@ -177,6 +177,7 @@ EXTRA_DIST += schtex-lib/ec.scm
 EXTRA_DIST += schtex-lib/eager-comprehension.sld.calm1
 EXTRA_DIST += schtex-lib/eager-comprehension.sld
 SCHTEXLIB_SRC += schtex-lib/eager-comprehension.sld
+DISTCLEANFILES += schtex-lib/ec.raw
 
 $(abs_srcdir)/schtex-lib/combinators.sld: \
 	$(abs_srcdir)/schtex-lib/combinators-macros.calm1
@@ -192,3 +193,6 @@ maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/param.sld
 EXTRA_DIST += schtex-lib/param.sld.calm1
 EXTRA_DIST += schtex-lib/param.sld
 SCHTEXLIB_SRC += schtex-lib/param.sld
+
+# FIXME: Add testing via Autoconf’s Autotest.
+EXTRA_DIST += test-persistent-vector.scm

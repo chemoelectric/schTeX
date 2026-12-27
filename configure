@@ -5488,7 +5488,7 @@ printf "%s\n" "$as_me: WARNING: Please consider installing and using GNU Make:
    ac_config_files="$ac_config_files GNUmakefile:Makefile.in"
 
 }
-ac_config_links="$ac_config_links schtex-lib/unicode0.body.raw:schtex-lib/unicode0.body.scm schtex-lib/unicode4.body.raw:schtex-lib/unicode4.body.scm schtex-lib/strcase.raw:schtex-lib/strcase.scm schtex-lib/format.raw:schtex-lib/format.scm schtex-lib/logical.raw:schtex-lib/logical.scm"
+ac_config_links="$ac_config_links schtex-lib/unicode0.body.raw:schtex-lib/unicode0.body.scm schtex-lib/unicode4.body.raw:schtex-lib/unicode4.body.scm schtex-lib/strcase.raw:schtex-lib/strcase.scm schtex-lib/format.raw:schtex-lib/format.scm schtex-lib/logical.raw:schtex-lib/logical.scm schtex-lib/ec.raw:schtex-lib/ec.scm"
 
 ac_config_files="$ac_config_files xschtex"
 
@@ -6263,6 +6263,7 @@ do
     "schtex-lib/strcase.raw") CONFIG_LINKS="$CONFIG_LINKS schtex-lib/strcase.raw:schtex-lib/strcase.scm" ;;
     "schtex-lib/format.raw") CONFIG_LINKS="$CONFIG_LINKS schtex-lib/format.raw:schtex-lib/format.scm" ;;
     "schtex-lib/logical.raw") CONFIG_LINKS="$CONFIG_LINKS schtex-lib/logical.raw:schtex-lib/logical.scm" ;;
+    "schtex-lib/ec.raw") CONFIG_LINKS="$CONFIG_LINKS schtex-lib/ec.raw:schtex-lib/ec.scm" ;;
     "xschtex") CONFIG_FILES="$CONFIG_FILES xschtex" ;;
     "xschpltotf") CONFIG_FILES="$CONFIG_FILES xschpltotf" ;;
 

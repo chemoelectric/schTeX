@@ -67,7 +67,12 @@
 
    ;; Bidirectional two-call/cc co-expression cursor.
    pvec-cursor
-   cursor-next)
+   cursor-next
+
+   ;; Support for SRFI-42 (schtex-lib eager-comprehension).
+   pvec-ec
+   :pvec
+   )
 
   (import (scheme base)
           (scheme case-lambda)
@@ -130,6 +135,11 @@
       (case-lambda
         ((x) x)
         (x* (values x*))))
+
+;;;---------------------------------------------------------------------
+;;;
+;;; Persistent vectors.
+;;;
 
     ;; ------------------------------------------------------------
     ;; Constants
@@ -1374,5 +1384,37 @@
       (case-lambda
         ((cur) (cur 'next))
         ((cur dir) (cur dir))))
+
+;;;---------------------------------------------------------------------
+;;;
+;;; SRFI-42 (schtex-lib eager-comprehension) support for persistent
+;;; vectors.
+;;;
+
+    (define-syntax pvec-ec
+      (syntax-rules ()
+        ((pvec-ec etc1 etc ...)
+         (let ((tr (pvec-transient (pvec-empty)))
+               (kons (lambda (elem transient)
+                       (transient-push! transient elem)
+                       transient)))
+           (pvec-persistent! (fold-ec tr etc1 etc ... kons))))))
+
+    (define-syntax :pvec
+      (syntax-rules (index)
+        ((:pvec cc var (index i) arg ...)
+         (:parallel cc (:pvec var arg ...) (:integers i)) )
+        ((:pvec cc var arg1 arg2 arg ...)
+         (:pvec cc var (append arg1 arg2 arg ...)) )
+        ((:pvec cc var arg)
+         (:do cc
+              (let ((p (pvec-cursor arg 0))))
+              ((var (cursor-next p)))
+              (not (eof-object? var))
+              (let ())
+              #t
+              ((cursor-next p)) ))))
+
+;;;---------------------------------------------------------------------
 
     ))
