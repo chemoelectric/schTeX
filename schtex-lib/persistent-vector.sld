@@ -65,9 +65,11 @@
    pvec->list
    list->pvec
 
-   ;; Bidirectional two-call/cc co-expression cursor.
-   pvec-cursor
-   cursor-next
+   ;; Syntax for creating a generator (!pvec pvec1 pvec2 ...)
+   ;;
+   ;; The generator is a SRFI-158 generator: it returns an end-of-file
+   ;; object when it is done.
+   !pvec
 
    ;; Support for SRFI-42 (schtex-lib eager-comprehension).
    pvec-ec
@@ -347,6 +349,11 @@
        )))
 
   (begin
+
+    (define-syntax unspecified-value
+      (syntax-rules ()
+        ((unspecified-value)
+         (if #f #f))))
 
     (define get-prev
       (case-lambda
@@ -1321,7 +1328,7 @@
         (proc x)
         #f)
       (pvec-fold kons #f pv)
-      (if #f #f))
+      (unspecified-value))
 
     (define (pvec-find pred pv)
       (call/cc
@@ -1400,230 +1407,52 @@
     (define (pvec . args)
       (list->pvec args))
 
-    ;; --------------------------------------------------------------
-    ;; Bidirectional Two-call/cc Co-Expression Cursor (O(log n) init)
-    ;; --------------------------------------------------------------
+;;;---------------------------------------------------------------------
+;;;
+;;; SRFI-158 generators.
+;;;
 
-    (define (initial-tree-path shift root tail tree-len idx)
+    (define-syntax !pvec
       ;;
-      ;; Returns (values leaf off path-stack) where path-stack is
-      ;; ((parent-node . slot) ... (root . slot)) or 'tail when in
-      ;; tail.
+      ;; Syntax to make a generator from one or more pvec.
       ;;
-      (if (<= tree-len idx)
-        (values tail (- idx tree-len) 'tail)
-        (let loop ((node root)
-                   (lvl shift)
-                   (rem idx)
-                   (stack '()))
-          (if (zero? lvl)
-            (values (node-children node) rem stack)
-            (let ((sizes (node-sizes node))
-                  (ch (node-children node)))
-              (if sizes
-                (let* ((slot (find-relaxed-slot sizes rem))
-                       (prev (get-prev sizes slot)))
-                  (loop (vector-ref ch slot)
-                        (- lvl (%bits))
-                        (- rem prev)
-                        `((,node . ,slot) . ,stack)))
-                (let* ((slot (bitwise-and
-                              (arithmetic-shift rem (- lvl))
-                              (%mask)))
-                       (step (arithmetic-shift 1 lvl)))
-                  (loop (vector-ref ch slot)
-                        (- lvl (%bits))
-                        (- rem (* slot step))
-                        `((,node . ,slot) . ,stack)))))))))
-
-    (define (descend-leftmost node lvl stack)
-      (if (= lvl 0)
-        (values (node-children node) stack)
-        (let ((ch (node-children node)))
-          (descend-leftmost (vector-ref ch 0) (- lvl (%bits))
-                            `((,node . 0) . ,stack)))))
-
-    (define (descend-rightmost node lvl stack)
-      (if (= lvl 0)
-        (values (node-children node) stack)
-        (let* ((ch (node-children node))
-               (last (- (vector-length ch) 1)))
-          (descend-rightmost (vector-ref ch last) (- lvl (%bits))
-                             `((,node . ,last) . ,stack)))))
-
-    (define (step-leaf-next root shift tail tree-len stack)
-      ;; Returns (values next-leaf next-stack) or (values #f #f) at
-      ;; end.
-      (if (eq? stack 'tail)
-        (values #f #f)
-        (let climb ((st stack)
-                    (lvl (%bits)))
-          (if (null? st)
-            ;; checked by caller via tail len --
-            (if (< tree-len (+ tree-len (leaf-len #f tail)))
-              (values tail 'tail)
-              (values #f #f))
-            (let* ((frame (car st))
-                   (node (car frame))
-                   (slot (cdr frame))
-                   (ch (node-children node))
-                   (next-slot (+ slot 1)))
-              (if (< next-slot (vector-length ch))
-                (descend-leftmost (vector-ref ch next-slot)
-                                  (- lvl (%bits))
-                                  `((,node . ,next-slot)
-                                    . ,(cdr st)))
-                (climb (cdr st) (+ lvl (%bits)))))))))
-
-    (define (step-leaf-prev root shift stack)
-      (if (eq? stack 'tail)
-        (if root
-          (descend-rightmost root shift '())
-          (values #f #f))
-        (let climb ((st stack)
-                    (lvl (%bits)))
-          (if (null? st)
-            (values #f #f)
-            (let* ((frame (car st))
-                   (node (car frame))
-                   (slot (cdr frame)))
-              (if (< 0 slot)
-                (let ((prev-slot (- slot 1)))
-                  (descend-rightmost (vector-ref (node-children node)
-                                                 prev-slot)
-                                     (- lvl (%bits))
-                                     `((,node . ,prev-slot)
-                                       . ,(cdr st))))
-                (climb (cdr st) (+ lvl (%bits)))))))))
-
-    (define pvec-cursor
-      (case-lambda
-        ((pv) (pvec-cursor pv 0))
-        ((pv start)
-         (let* ((total (pvec-length pv))
-                (root (pvec-root pv))
-                (shift (pvec-shift pv))
-                (tail (pvec-tail pv))
-                (tlen (vector-length tail))
-                (tree-len (- total tlen))
-                (resume-k #f)
-                (yield-k #f))
-
-           (define (suspend val)
-             (call/cc
-              (lambda (k)
-                (set! resume-k k)
-                (yield-k val))))
-
-           (define (advance-leaf st)
-             (if (eq? st 'tail)
-               (values #f #f)
-               (let climb ((s st)
-                           (lvl (%bits)))
-                 (if (null? s)
-                   (if (negative? tlen)
-                     (values tail 'tail)
-                     (values #f #f))
-                   (let* ((frame (car s))
-                          (node (car frame))
-                          (slot (cdr frame))
-                          (ch (node-children node))
-                          (next-slot (+ slot 1)))
-                     (if (< next-slot (vector-length ch))
-                       (descend-leftmost (vector-ref ch next-slot)
-                                         (- lvl (%bits))
-                                         `((,node . ,next-slot)
-                                           . ,(cdr s)))
-                       (climb (cdr s) (+ lvl (%bits)))))))))
-
-           (define (step-forward lf off st)
-             (let ((llen (vector-length lf)))
-               (if (< (+ off 1) llen)
-                 (values lf (+ off 1) st)
-                 (let-values (((next-lf next-st)
-                               (advance-leaf st)))
-                   (if next-lf
-                     (values next-lf 0 next-st)
-                     (values #f #f 'eof))))))
-
-           (define (step-backward lf off st)
-             (if (< 0 off)
-               (values lf (- off 1) st)
-               (let-values (((prev-lf prev-st)
-                             (step-leaf-prev root shift st)))
-                 (if prev-lf
-                   (values prev-lf
-                           (- (vector-length prev-lf) 1)
-                           prev-st)
-                   (values #f #f 'bof)))))
-
-           (define (driver dir)
-             (define (suspend-forever _dir)
-               (suspend-forever (suspend (eof-object))))
-             (if (or (= total 0)
-                     (< start 0)
-                     (<= total start))
-               (suspend-forever dir)
-               (let-values (((init-leaf init-off init-stack)
-                             (initial-tree-path shift root tail
-                                                tree-len start)))
-                 ;;
-                 ;; Position one step before start on 'next, or one
-                 ;; step after on 'prev
-                 ;;
-                 (let loop ((lf init-leaf)
-                            (off init-off)
-                            (st init-stack))
-
-                   (define bof-loop
-                     (case-lambda
-                       (() (bof-loop (suspend (eof-object))))
-                       ((d2) (if (eq? d2 'prev)
-                               (bof-loop (suspend (eof-object)))
-                               (loop lf off st)))))
-
-                   (define eof-loop
-                     (case-lambda
-                       (() (eof-loop (suspend (eof-object))))
-                       ((d2) (if (eq? d2 'prev)
-                               (loop lf off st)
-                               (eof-loop (suspend (eof-object)))))))
-
-                   (let* ((val (vector-ref lf off))
-                          (next-dir (suspend val)))
-                     (cond
-                       ((direction-is-prev? next-dir)
-                        (let-values (((plf poff pst)
-                                      (step-backward lf off st)))
-                          (if plf
-                            (loop plf poff pst)
-                            (bof-loop))))
-                       ((direction-is-next? next-dir)
-                        (let-values (((nlf noff nst)
-                                      (step-forward lf off st)))
-                          (if nlf
-                            (loop nlf noff nst)
-                            (eof-loop))))
-                       (else
-                        (error "pvec-cursor: expected a direction:"
-                               next-dir))))))))
-
-           (define (pvec-cursor-main dir)
-             (call/cc
-              (lambda (yk)
-                (set! yield-k yk)
-                (if resume-k
-                  (resume-k dir)
-                  (driver dir)))))
-
-           (case-lambda
-             (() (pvec-cursor-main 'next))
-             ((dir) (pvec-cursor-main dir)))))))
-
-    (define cursor-next
-      (case-lambda
-        ((cur) (cur 'next))
-        ((cur dir) (cur dir))))
+      (syntax-rules ()
+        ((_ pvec1)
+         (let ((pvec pvec1)
+               (caller #f)
+               (resumption-point #f))
+           (let ((proc (lambda (i)
+                         (call/cc
+                          (lambda (ξ)
+                            (set! resumption-point ξ)
+                            (caller i))))))
+             (lambda ()
+               (call/cc
+                (lambda (ε)
+                  (set! caller ε)
+                  (if resumption-point
+                    (resumption-point (unspecified-value))
+                    (begin
+                      (pvec-for-each proc pvec)
+                      (set! resumption-point
+                        (lambda _ (caller (eof-object))))
+                      (caller (eof-object))))))))))
+        ((_ pvec1 pvec2 ...)
+         (let ((lst (list (!pvec pvec1) (!pvec pvec2) ...))
+               (done? #f))
+           (lambda ()
+             (if done?
+               (eof-object)
+               (let loop ((i ((car lst))))
+                 (if (not (eof-object? i))
+                   i
+                   (begin
+                     (set! lst (cdr lst))
+                     (if (pair? lst)
+                       (loop ((car lst)))
+                       (begin
+                         (set! done? #t)
+                         (eof-object))))))))))))
 
 ;;;---------------------------------------------------------------------
 ;;;
@@ -1644,16 +1473,9 @@
       (syntax-rules (index)
         ((:pvec cc var (index i) arg ...)
          (:parallel cc (:pvec var arg ...) (:integers i)) )
-        ((:pvec cc var arg1 arg2 arg ...)
-         (:pvec cc var (append arg1 arg2 arg ...)) )
-        ((:pvec cc var arg)
-         (:do cc
-              (let ((p (pvec-cursor arg 0))))
-              ((var (cursor-next p)))
-              (not (eof-object? var))
-              (let ())
-              #t
-              ((cursor-next p)) ))))
+        ((:pvec cc var arg ...)
+         (let ((gen (!pvec arg ...)))
+           (:generator cc var gen)))))
 
 ;;;---------------------------------------------------------------------
 

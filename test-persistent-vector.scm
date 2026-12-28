@@ -110,26 +110,6 @@
 ;;;;; (define v-f64-le (pvec-map (lambda (x) (* x 2.0)) v-f64-be f64le-spec))
 ;;;;; (check-equal "f64be -> f64le map" '(6.283185307179586 -85.0) (pvec->list v-f64-le))
 
-;; 6. Bidirectional path-stack co-expression cursor across leaf
-;;    boundaries.
-(define cur (pvec-cursor v-1200 30))
-(check-equal "cursor at 30" 60 (cursor-next cur))
-(check-equal "cursor at 31 (end of leaf 0)" 62 (cursor-next cur))
-(check-equal "cursor at 32 (start of leaf 1)" 64 (cursor-next cur))
-(check-equal "cursor at 33" 66 (cursor-next cur))
-(check-equal "cursor prev -> 32" 64 (cursor-next cur 'prev))
-(check-equal "cursor prev -> 31 (cross leaf backward)" 62 (cursor-next cur 'prev))
-(check-equal "cursor prev -> 30" 60 (cursor-next cur 'prev))
-
-;; Cursor starting in tail (index 1198 of 1200) stepping backward into
-;; tree.
-(define tail-cur (pvec-cursor v-1200 1198))
-(check-equal "tail cursor at 1198" 2396 (cursor-next tail-cur))
-(check-equal "tail cursor at 1199" 2398 (cursor-next tail-cur))
-(check-true  "tail cursor eof" (eof-object? (cursor-next tail-cur)))
-(check-equal "tail cursor step back to 1199" 2398 (cursor-next tail-cur 'prev))
-(check-equal "tail cursor step back to 1198" 2396 (cursor-next tail-cur 'prev))
-
 (display "Passed: ") (display pass-count)
 (display ", Failed: ") (display fail-count)
 (newline)
