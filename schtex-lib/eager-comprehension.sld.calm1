@@ -77,12 +77,19 @@
       ;; set-cdr!
       ;;
       (syntax-rules ()
-        ((list-ec etc1 etc ...)
-         (let ((lst (list #f))
-               (kons (lambda (elem p)
-                       (set-cdr! p (list elem))
-                       (cdr p))))
-           (fold-ec lst etc1 etc ... kons)
+        ((list-ec (nested q1 ...) q etc1 etc ...)
+         (list-ec (nested q1 ... q) etc1 etc ...) )
+        ((list-ec q1 q2             etc1 etc ...)
+         (list-ec (nested q1 q2)    etc1 etc ...) )
+        ((list-ec expression)
+         (list-ec (nested) expression) )
+        ((list-ec qualifier expression)
+         (let* ((lst (cons #f '()))
+                (p lst))
+           (do-ec qualifier
+             (let ((elem expression))
+               (set-cdr! p (cons elem '()))
+               (set! p (cdr p))))
            (cdr lst)))))
 
     (@ include-raw
