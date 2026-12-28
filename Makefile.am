@@ -168,6 +168,15 @@ EXTRA_DIST += schtex-lib/cut.sld.calm1
 EXTRA_DIST += schtex-lib/cut.sld
 SCHTEXLIB_SRC += schtex-lib/cut.sld
 
+$(abs_srcdir)/schtex-lib/fixnum.sld: $(abs_srcdir)/schtex-lib/logical.scm
+maintainer-build:: $(abs_srcdir)/schtex-lib/fixnum.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/fixnum.sld
+EXTRA_DIST += schtex-lib/logical.scm
+EXTRA_DIST += schtex-lib/fixnum.sld.calm1
+EXTRA_DIST += schtex-lib/fixnum.sld
+SCHTEXLIB_SRC += schtex-lib/fixnum.sld
+DISTCLEANFILES += schtex-lib/logical.raw
+
 $(abs_srcdir)/schtex-lib/eager-comprehension.sld: \
 	$(abs_srcdir)/schtex-lib/ec.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/eager-comprehension.sld
