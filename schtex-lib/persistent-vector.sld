@@ -438,6 +438,14 @@
     (define leaf-set! vector-set!)
     (define leaf-copy vector-copy)
 
+    (define (leaf-append-one leaf val)
+      (let* ((len (leaf-len leaf))
+             (out (make-leaf (+ len 1) #f)))
+        (do-ec (:range i 0 len)
+          (leaf-set! out i (leaf-ref leaf i)))
+        (leaf-set! out len val)
+        out))
+
     (define (pvec-empty)
       (%make-pvec 0 (%bits) #f (make-leaf 0 #f)))
 
@@ -704,7 +712,7 @@
       (let ((count (pvec-length pv)))
         (cond
           ((zero? count) (error "pvec-pop: empty vector"))
-          ((= count 1) (%pvec-empty (pvec-spec pv)))
+          ((= count 1) (pvec-empty))
           (else
            (let* ((tail (pvec-tail pv))
                   (tlen (leaf-len tail)))
@@ -1019,7 +1027,7 @@
           ((zero? n1) pv2)
           ((zero? n2) pv1)
           ((<= n2
-               (leaf-len (pvec-spec pv2) (pvec-tail pv2))
+               (leaf-len (pvec-tail pv2))
                (%width))
            (let ((tail2 (pvec-tail pv2))
                  (accum pv1))
@@ -1045,14 +1053,13 @@
                    (%make-pvec (+ n1 n2) new-shift new-root
                                (pvec-tail pv2))))))))))
 
-    (define (pvec-append . pvs)
-      (if (null? pvs)
-        (pvec-empty)
-        (let loop ((accum (car pvs))
-                   (rest (cdr pvs)))
-          (if (null? rest)
-            accum
-            (loop (pvec-append2 accum (car rest)) (cdr rest))))))
+    (define pvec-append
+      (case-lambda
+        (() (pvec-empty))
+        ((pv) pv)
+        ((pv1 pv2) (pvec-append2 pv1 pv2))
+        ((pv1 pv2 . pv3*)
+         (apply pvec-append (pvec-append2 pv1 pv2) pv3*))))
 
     (define (slice-tree-right lvl node end-idx)
       (if (zero? lvl)
@@ -1201,15 +1208,12 @@
                                   (pvec-root pv) leaf-folder
                                   tail-accum))))
 
-    (define (%pvec-map proc pv out-spec)
-      (let* ((tr (pvec-transient (%pvec-empty out-spec)))
+    (define (pvec-map proc pv)
+      (let* ((tr (pvec-transient (pvec-empty)))
              (kons (lambda (_accum x)
                      (transient-push! tr (proc x)) #f)))
         (pvec-fold kons #f pv)
         (pvec-persistent! tr)))
-
-    (define (pvec-map proc pv)
-      (%pvec-map proc pv object-spec))
 
     (define (pvec-for-each proc pv)
       (define (kons _accum x)
@@ -1274,7 +1278,7 @@
 
     (define make-pvec
       (case-lambda
-        ((k) (make-pvec spec k (unspecified-value)))
+        ((k) (make-pvec k (unspecified-value)))
         ((k fill)
          (let ((tr (pvec-transient (pvec-empty))))
            (do-ec (:range i 0 k)
