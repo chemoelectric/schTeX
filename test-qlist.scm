@@ -56,6 +56,20 @@
 (test-assert (equal? '(1 2 3 4 5) (qlist->list (qlist 1 2 3 4 5))))
 (test-assert (equal? '(1 2 3 4 5) (qlist->list-copy (qlist 1 2 3 4 5))))
 
+(let* ((lst (list 1 2 3 4 5))
+       (qlst (list->qlist lst)))
+  (test-assert (eq? lst (qlist->list qlst)))
+  (test-assert (not (eq? lst (qlist->list-copy qlst))))
+  (test-assert (equal? lst (qlist->list qlst)))
+  (test-assert (equal? lst (qlist->list-copy qlst))))
+
+(let* ((lst (list 1 2 3 4 5))
+       (qlst (list-copy->qlist lst)))
+  (test-assert (not (eq? lst (qlist->list qlst))))
+  (test-assert (not (eq? lst (qlist->list-copy qlst))))
+  (test-assert (equal? lst (qlist->list qlst)))
+  (test-assert (equal? lst (qlist->list-copy qlst))))
+
 ;;;---------------------------------------------------------------------
 
 (format #t "~5@a success~%\

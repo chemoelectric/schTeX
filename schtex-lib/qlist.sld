@@ -30,7 +30,7 @@
   ;;
 
   (export qlist? qlist make-qlist
-          list->qlist list->qlist!
+          list-copy->qlist list->qlist
           qlist->list qlist->list-copy
           qlist-length qlist-null?)
 
@@ -88,24 +88,19 @@
            (proc (%phead qlst))))))
 
     (define (qlist . lst)
-      (list->qlist! lst))
+      (list->qlist lst))
 
     (define make-qlist
       (case-lambda
-        ((k) (list->qlist! (make-list k)))
-        ((k fill) (list->qlist! (make-list k fill)))))
+        ((k) (list->qlist (make-list k)))
+        ((k fill) (list->qlist (make-list k fill)))))
+
+    (define (list-copy->qlist lst)
+      (list->qlist (list-copy lst)))
 
     (define (list->qlist lst)
-      (list->qlist! (list-copy lst)))
-
-    (define (list->qlist! lst)
-      ;;
-      ;; This procedure does not modify the original list, but puts
-      ;; the list into a situation to be modified. Thus it gets a !
-      ;; symbol in its name.
-      ;;
       ;;(assume (proper-list? lst)
-      ;;  "list->qlist! expected a proper list:" lst)
+      ;;  "list->qlist expected a proper list:" lst)
       (let ((p (cons #f lst)))
         (set-car! p (last-pair p))
         (%make-qlist p)))
