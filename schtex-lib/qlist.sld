@@ -31,14 +31,18 @@
 
   (export qlist? qlist make-qlist
           list->qlist list->qlist!
-          qlist->list qlist->list-copy)
+          qlist->list qlist->list-copy
+          qlist-length qlist-null?)
 
   (import (scheme base)
           (scheme case-lambda)
           (scheme cxr)
           (only (srfi 1)
-                last-pair proper-list?)
-          (schtex-lib assume))
+                last-pair
+                ;;proper-list?
+                )
+          ;;(schtex-lib assume)
+          )
 
   (begin
 
@@ -48,10 +52,40 @@
     ;;     (if #f #f))))
 
     (define-record-type <qlist>
-      (%make-qlist p q)
+      (%make-qlist p)
       qlist?
-      (p %p-ref %p-set!)
-      (q %q-ref %q-set!))
+      ;;
+      ;; The car points to the last pair, the cdr to the first pair.
+      ;;
+      (p %p))
+
+    (define-syntax %phead
+      (syntax-rules ()
+        ((¶ qlst)
+         (cdr (%p qlst)))))
+
+    (define-syntax %ptail
+      (syntax-rules ()
+        ((¶ qlst)
+         (car (%p qlst)))))
+
+    (define-syntax %append-list!
+      (syntax-rules ()
+        ((¶ qlst lst)
+         (let ((ptail (%ptail qlst)))
+           (set-cdr! ptail lst)
+           (set-car! (%p qlst) (cdr ptail))))))
+
+    (define-syntax %adjoin!
+      (syntax-rules ()
+        ((¶ qlst elem)
+         (%append-list! qlst (cons elem '())))))
+
+    (define-syntax %apply-proc
+      (syntax-rules ()
+        ((¶ proc)
+         (lambda (qlst)
+           (proc (%phead qlst))))))
 
     (define (qlist . lst)
       (list->qlist! lst))
@@ -73,12 +107,14 @@
       ;;(assume (proper-list? lst)
       ;;  "list->qlist! expected a proper list:" lst)
       (let ((p (cons #f lst)))
-        (%make-qlist p (last-pair p))))
+        (set-car! p (last-pair p))
+        (%make-qlist p)))
 
     (define (qlist->list qlst)
-      (cdr (%p-ref qlst)))
+      (%phead qlst))
 
-    (define (qlist->list-copy qlst)
-      (list-copy (cdr (%p-ref qlst))))
+    (define qlist->list-copy (%apply-proc list-copy))
+    (define qlist-length (%apply-proc length))
+    (define qlist-null? (%apply-proc null?))
 
     ))

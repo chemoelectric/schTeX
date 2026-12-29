@@ -21,6 +21,21 @@
 
 #---------------------------------------------------------------------
 
+@GNU@define color-flag
+@GNU@$(shell \
+@GNU@  if test "${enable_color}" = no; then \
+@GNU@    printf '%s' "--color=never"; \
+@GNU@  else \
+@GNU@    printf '%s' "--color=auto"; \
+@GNU@  fi)
+@GNU@endef
+
+@GNU@define jobs-flag
+@GNU@$(filter -j%,$(MAKEFLAGS))
+@GNU@endef
+
+#---------------------------------------------------------------------
+
 EXTRA_DIST += $(srcdir)/package.m4
 $(srcdir)/package.m4: $(top_srcdir)/configure.ac $(srcdir)/Makefile.am
 	$(AWK) \
@@ -69,6 +84,7 @@ installcheck-local:: atconfig testsuite
 
 #---------------------------------------------------------------------
 
+EXTRA_DIST += test-qlist.scm
 EXTRA_DIST += test-persistent-vector.scm
 
 #---------------------------------------------------------------------

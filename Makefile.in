@@ -367,6 +367,8 @@ DISTCLEANFILES = Makefile GNUmakefile xschtex xschpltotf \
 	schtex-lib/ec.raw testsuite testsuite.log
 
 #---------------------------------------------------------------------
+
+#---------------------------------------------------------------------
 EXTRA_DIST = silent-rules.mk schtex.scm xschtex.in schpltotf.scm \
 	xschpltotf.in schtex-lib/types.sld schtex-lib/box.sld \
 	schtex-lib/bytevector.sld schtex-lib/assume.sld \
@@ -394,7 +396,7 @@ EXTRA_DIST = silent-rules.mk schtex.scm xschtex.in schpltotf.scm \
 	schtex-lib/combinators-macros.calm1 \
 	schtex-lib/combinators.sld.calm1 schtex-lib/combinators.sld \
 	schtex-lib/param.sld.calm1 schtex-lib/param.sld \
-	$(srcdir)/package.m4 $(TESTSUITE_DEPS) \
+	$(srcdir)/package.m4 $(TESTSUITE_DEPS) test-qlist.scm \
 	test-persistent-vector.scm
 EXTRA_SCRIPTS = 
 BUILT_SOURCES = 
@@ -928,6 +930,19 @@ maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/combinators.sld
 
 maintainer-build:: $(abs_srcdir)/schtex-lib/param.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/param.sld
+
+@GNU@define color-flag
+@GNU@$(shell \
+@GNU@  if test "${enable_color}" = no; then \
+@GNU@    printf '%s' "--color=never"; \
+@GNU@  else \
+@GNU@    printf '%s' "--color=auto"; \
+@GNU@  fi)
+@GNU@endef
+
+@GNU@define jobs-flag
+@GNU@$(filter -j%,$(MAKEFLAGS))
+@GNU@endef
 $(srcdir)/package.m4: $(top_srcdir)/configure.ac $(srcdir)/Makefile.am
 	$(AWK) \
 	  'BEGIN{printf "# Signature of the current package.\n"; \

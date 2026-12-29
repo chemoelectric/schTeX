@@ -24,6 +24,31 @@ AT_COPYRIGHT([Copyright © 2026 Barry Schwartz])
 
 #---------------------------------------------------------------------
 
+AT_BANNER([(schtex-lib qlist)])
+
+AT_SETUP([(schtex-lib qlist) chibi])
+AT_KEYWORDS([qlist chibi])
+AT_CHECK([${CHIBI_SCHEME:-true} -I "${abs_srcdir}" \
+               "${abs_srcdir}"/test-qlist.scm],
+               [0],[ignore],[ignore])
+AT_CLEANUP
+
+AT_SETUP([(schtex-lib qlist) gauche])
+AT_KEYWORDS([qlist gauche gosh])
+AT_CHECK([${GOSH:-true} -r7 -I "${abs_srcdir}" \
+               "${abs_srcdir}"/test-qlist.scm],
+               [0],[ignore],[ignore])
+AT_CLEANUP
+
+AT_SETUP([(schtex-lib qlist) sagittarius])
+AT_KEYWORDS([qlist sagittarius sash])
+AT_CHECK([${SAGITTARIUS:-true} -r7 -L "${abs_srcdir}" \
+               "${abs_srcdir}"/test-qlist.scm],
+               [0],[ignore],[ignore])
+AT_CLEANUP
+
+#---------------------------------------------------------------------
+
 AT_BANNER([(schtex-lib persistent-vector)])
 
 AT_SETUP([(schtex-lib persistent-vector) chibi])
