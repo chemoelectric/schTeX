@@ -1,0 +1,54 @@
+# Copyright © 2026 Barry Schwartz
+#
+# Permission is hereby granted, free of charge, to any person
+# obtaining a copy of this software and associated documentation files
+# (the "Software"), to deal in the Software without restriction,
+# including without limitation the rights to use, copy, modify, merge,
+# publish, distribute, sublicense, and/or sell copies of the Software,
+# and to permit persons to whom the Software is furnished to do so,
+# subject to the following conditions: The above copyright notice and
+# this permission notice shall be included in all copies or
+# substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+# BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+# ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+AT_INIT
+AT_COPYRIGHT([Copyright © 2026 Barry Schwartz])
+
+#---------------------------------------------------------------------
+
+AT_BANNER([(schtex-lib persistent-vector)])
+
+AT_SETUP([(schtex-lib persistent-vector) chibi])
+AT_KEYWORDS([persistent-vector pvec chibi])
+AT_CHECK([${CHIBI_SCHEME:-true} -I "${abs_srcdir}" \
+               "${abs_srcdir}"/test-persistent-vector.scm],
+               [0],[ignore],[ignore])
+AT_CLEANUP
+
+AT_SETUP([(schtex-lib persistent-vector) gauche])
+AT_KEYWORDS([persistent-vector pvec gauche gosh])
+AT_CHECK([${GOSH:-true} -r7 -I "${abs_srcdir}" \
+               "${abs_srcdir}"/test-persistent-vector.scm],
+               [0],[ignore],[ignore])
+AT_CLEANUP
+
+AT_SETUP([(schtex-lib persistent-vector) sagittarius])
+AT_KEYWORDS([persistent-vector pvec sagittarius sash])
+AT_CHECK([${SAGITTARIUS:-true} -r7 -L "${abs_srcdir}" \
+               "${abs_srcdir}"/test-persistent-vector.scm],
+               [0],[ignore],[ignore])
+AT_CLEANUP
+
+#---------------------------------------------------------------------
+# local variables:
+# mode: autoconf
+# coding: utf-8
+# end:

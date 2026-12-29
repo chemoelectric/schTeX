@@ -160,6 +160,12 @@ EXTRA_DIST += schtex-lib/persistent-vector.sld
 SCHTEXLIB_SRC += schtex-lib/persistent-vector.sld
 DISTCLEANFILES += schtex-lib/logical.raw
 
+maintainer-build:: $(abs_srcdir)/schtex-lib/qlist.sld
+maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/qlist.sld
+EXTRA_DIST += schtex-lib/qlist.sld.calm1
+EXTRA_DIST += schtex-lib/qlist.sld
+SCHTEXLIB_SRC += schtex-lib/qlist.sld
+
 $(abs_srcdir)/schtex-lib/cut.sld: $(abs_srcdir)/schtex-lib/cut.scm
 maintainer-build:: $(abs_srcdir)/schtex-lib/cut.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/cut.sld
@@ -203,5 +209,4 @@ EXTRA_DIST += schtex-lib/param.sld.calm1
 EXTRA_DIST += schtex-lib/param.sld
 SCHTEXLIB_SRC += schtex-lib/param.sld
 
-# FIXME: Add testing via Autoconf’s Autotest.
-EXTRA_DIST += test-persistent-vector.scm
+include tests.am

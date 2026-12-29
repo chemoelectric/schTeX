@@ -1,0 +1,74 @@
+# Copyright © 2026 Barry Schwartz
+#
+# Permission is hereby granted, free of charge, to any person
+# obtaining a copy of this software and associated documentation files
+# (the "Software"), to deal in the Software without restriction,
+# including without limitation the rights to use, copy, modify, merge,
+# publish, distribute, sublicense, and/or sell copies of the Software,
+# and to permit persons to whom the Software is furnished to do so,
+# subject to the following conditions: The above copyright notice and
+# this permission notice shall be included in all copies or
+# substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+# BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+# ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+#---------------------------------------------------------------------
+
+EXTRA_DIST += $(srcdir)/package.m4
+$(srcdir)/package.m4: $(top_srcdir)/configure.ac $(srcdir)/Makefile.am
+	$(AWK) \
+	  'BEGIN{printf "# Signature of the current package.\n"; \
+		 printf "m4_define([AT_PACKAGE_NAME],"; \
+		 printf "[$(PACKAGE_NAME)])\n"; \
+		 printf "m4_define([AT_PACKAGE_TARNAME],"; \
+		 printf "[$(PACKAGE_TARNAME)])\n"; \
+		 printf "m4_define([AT_PACKAGE_VERSION],"; \
+		 printf "[$(PACKAGE_VERSION)])\n"; \
+		 printf "m4_define([AT_PACKAGE_STRING],"; \
+		 printf "[$(PACKAGE_STRING)])\n"; \
+		 printf "m4_define([AT_PACKAGE_BUGREPORT],"; \
+		 printf "[$(PACKAGE_BUGREPORT)])\n"; \
+		 printf "m4_define([AT_PACKAGE_URL],"; \
+		 printf "[$(PACKAGE_URL)])\n"}' > $(@)
+
+AUTOM4TE = $(SHELL) $(srcdir)/build-aux/missing --run autom4te
+
+EXTRA_DIST += $(TESTSUITE_DEPS)
+TESTSUITE_DEPS =
+TESTSUITE_DEPS += $(srcdir)/atconfig.in
+TESTSUITE_DEPS += $(srcdir)/package.m4
+TESTSUITE_DEPS += $(srcdir)/testsuite.at
+
+DISTCLEANFILES += testsuite testsuite.log
+testsuite: $(TESTSUITE_DEPS)
+	$(AUTOM4TE) --language=autotest \
+		-I '$(srcdir)' -o $(@) $(srcdir)/$(@).at
+
+AM_DISTCHECK_CONFIGURE_FLAGS =
+
+ALL_THE_CHECK_FLAGS = $(color-flag) $(jobs-flag) $(TESTSUITEFLAGS)
+
+check-local:: atconfig testsuite
+	$(SHELL) testsuite $(ALL_THE_CHECK_FLAGS)
+
+#
+# installcheck is disabled.
+#
+installcheck-local:: atconfig testsuite
+	@if false; then \
+		$(SHELL) testsuite AUTOTEST_PATH='$(bindir)' \
+			$(ALL_THE_CHECK_FLAGS); \
+	fi
+
+#---------------------------------------------------------------------
+
+EXTRA_DIST += test-persistent-vector.scm
+
+#---------------------------------------------------------------------

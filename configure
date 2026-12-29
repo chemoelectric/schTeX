@@ -647,8 +647,10 @@ ifnGNUmake
 ifGNUmake
 GNU_MAKE
 GNU
+SAGITTARIUS
 GAUCHE_CONFIG
 GOSH
+CHIBI_SCHEME
 CALM1
 EGREP
 FGREP
@@ -5255,6 +5257,54 @@ fi
   test -n "$CALM1" && break
 done
 
+for ac_prog in chibi-scheme
+do
+  # Extract the first word of "$ac_prog", so it can be a program name with args.
+set dummy $ac_prog; ac_word=$2
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_prog_CHIBI_SCHEME+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) if test -n "$CHIBI_SCHEME"; then
+  ac_cv_prog_CHIBI_SCHEME="$CHIBI_SCHEME" # Let the user override the test.
+else
+as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in $PATH
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_prog_CHIBI_SCHEME="$ac_prog"
+    printf "%s\n" "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+fi ;;
+esac
+fi
+CHIBI_SCHEME=$ac_cv_prog_CHIBI_SCHEME
+if test -n "$CHIBI_SCHEME"; then
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $CHIBI_SCHEME" >&5
+printf "%s\n" "$CHIBI_SCHEME" >&6; }
+else
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+fi
+
+
+  test -n "$CHIBI_SCHEME" && break
+done
+
 for ac_prog in gosh
 do
   # Extract the first word of "$ac_prog", so it can be a program name with args.
@@ -5351,6 +5401,65 @@ fi
   test -n "$GAUCHE_CONFIG" && break
 done
 
+for ac_prog in sagittarius
+do
+  # Extract the first word of "$ac_prog", so it can be a program name with args.
+set dummy $ac_prog; ac_word=$2
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_prog_SAGITTARIUS+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) if test -n "$SAGITTARIUS"; then
+  ac_cv_prog_SAGITTARIUS="$SAGITTARIUS" # Let the user override the test.
+else
+as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in $PATH
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_prog_SAGITTARIUS="$ac_prog"
+    printf "%s\n" "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+fi ;;
+esac
+fi
+SAGITTARIUS=$ac_cv_prog_SAGITTARIUS
+if test -n "$SAGITTARIUS"; then
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $SAGITTARIUS" >&5
+printf "%s\n" "$SAGITTARIUS" >&6; }
+else
+  { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf "%s\n" "no" >&6; }
+fi
+
+
+  test -n "$SAGITTARIUS" && break
+done
+
+
+# FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME
+# FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME
+# FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME
+#AM_CONDITIONAL([HAVE_CHIBI_SCHEME],[test x"$CHIBI_SCHEME" != x])
+#AM_CONDITIONAL([HAVE_GOSH],[test x"$GOSH" != x])
+#AM_CONDITIONAL([HAVE_GAUCHE_CONFIG],[test x"$GAUCH_CONFIG" != x])
+#AM_CONDITIONAL([HAVE_SAGITTARIUS],[test x"$SAGITTARIUS" != x])
+# FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME
+# FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME
+# FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME FIXME
 
 # You can use ‘@GNU@’ to make GNU Make constructs unbothersome to
 # Automake. (Often you can use ‘$(eval ...)’ instead, but @GNU@ is
@@ -5493,6 +5602,8 @@ ac_config_links="$ac_config_links schtex-lib/unicode0.body.raw:schtex-lib/unicod
 ac_config_files="$ac_config_files xschtex"
 
 ac_config_files="$ac_config_files xschpltotf"
+
+ac_config_files="$ac_config_files atconfig"
 
 
 cat >confcache <<\_ACEOF
@@ -6266,6 +6377,7 @@ do
     "schtex-lib/ec.raw") CONFIG_LINKS="$CONFIG_LINKS schtex-lib/ec.raw:schtex-lib/ec.scm" ;;
     "xschtex") CONFIG_FILES="$CONFIG_FILES xschtex" ;;
     "xschpltotf") CONFIG_FILES="$CONFIG_FILES xschpltotf" ;;
+    "atconfig") CONFIG_FILES="$CONFIG_FILES atconfig" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;
   esac
