@@ -35,12 +35,26 @@
 (define-syntax test-assert
   (syntax-rules ()
     ((¶ description asserted)
-     (let ((a ((lambda () asserted))))
-       (if a
-         (set! successes (+ successes 1))
-         (begin
-           (set! failures (+ failures 1))
-           (format #t "failed: ~a~%" description)))))
+     (let ((register-success
+            (lambda ()
+              (set! successes (+ successes 1))))
+           (register-failure
+            (lambda (obj)
+             (set! failures (+ failures 1))
+             (format #t "failed: ~a~%" description)
+             (if (error-object? obj)
+               (if (null? (error-object-irritants obj))
+                 (format #t "~8t~a~%"
+                         (error-object-message obj))
+                 (format #t "~8t~a: ~a~%"
+                         (error-object-message obj)
+                         (error-object-irritants obj)))
+               (format #t "~8tgot ~s~%" obj)))))
+     (guard (exc (else (register-failure exc)))
+       (let ((a ((lambda () asserted))))
+         (if a
+           (register-success)
+           (register-failure a))))))
     ((¶ asserted)
      (test-assert 'asserted asserted))))
 
@@ -145,6 +159,62 @@
 (test-assert (qlist= = (qlist 1 2 3) (qlist 1 2 3) (qlist 1 2 3)))
 (test-assert (not (qlist= = (qlist 1 2 3) (qlist 1 2 3) (qlist 1 2))))
 (test-assert (not (qlist= = (qlist 1 2 3) (qlist 1 2.1 3))))
+
+(test-assert (eq? 'a (qlist-car (list->qlist '(a)))))
+(test-assert (eq? 'b (qlist-cdr (list->qlist '(a . b)))))
+
+(test-assert (eq? 'a (qlist-caar (list->qlist '((a . b) . c)))))
+(test-assert (eq? 'b (qlist-cadr (list->qlist '(a . (b . c))))))
+(test-assert (eq? 'b (qlist-cdar (list->qlist '((a . b) . c)))))
+(test-assert (eq? 'c (qlist-cddr (list->qlist '(a . (b . c))))))
+
+(test-assert (eq? 'a (qlist-caaar (list->qlist '(((a . b) . c) . d)))))
+(test-assert (eq? 'b (qlist-caadr (list->qlist '(a . ((b . c) . d))))))
+(test-assert (eq? 'b (qlist-cadar (list->qlist '((a . (b . c)) . d)))))
+(test-assert (eq? 'c (qlist-caddr (list->qlist '(a . (b . (c . d)))))))
+(test-assert (eq? 'b (qlist-cdaar (list->qlist '(((a . b) . c) . d)))))
+(test-assert (eq? 'c (qlist-cdadr (list->qlist '(a . ((b . c) . d))))))
+(test-assert (eq? 'c (qlist-cddar (list->qlist '((a . (b . c)) . d)))))
+(test-assert (eq? 'd (qlist-cdddr (list->qlist '(a . (b . (c . d)))))))
+
+(test-assert (eq? 'a (qlist-caaaar
+                      (list->qlist '((((a . b) . c) . d) . e)))))
+(test-assert (eq? 'b (qlist-caaadr
+                      (list->qlist '(a . (((b . c) . d) . e))))))
+(test-assert (eq? 'b (qlist-caadar
+                      (list->qlist '((a . ((b . c) . d)) . e)))))
+(test-assert (eq? 'c (qlist-caaddr
+                      (list->qlist '(a . (b . ((c . d) . e)))))))
+(test-assert (eq? 'b (qlist-cadaar
+                      (list->qlist '(((a . (b . c)) . d) . e)))))
+(test-assert (eq? 'c (qlist-cadadr
+                      (list->qlist '(a . ((b . (c . d)) . e))))))
+(test-assert (eq? 'c (qlist-caddar
+                      (list->qlist '((a . (b . (c . d))) . e)))))
+(test-assert (eq? 'd (qlist-cadddr
+                      (list->qlist '(a . (b . (c . (d . e))))))))
+(test-assert (eq? 'b (qlist-cdaaar
+                      (list->qlist '((((a . b) . c) . d) . e)))))
+(test-assert (eq? 'c (qlist-cdaadr
+                      (list->qlist '(a . (((b . c) . d) . e))))))
+(test-assert (eq? 'c (qlist-cdadar
+                      (list->qlist '((a . ((b . c) . d)) . e)))))
+(test-assert (eq? 'd (qlist-cdaddr
+                      (list->qlist '(a . (b . ((c . d) . e)))))))
+(test-assert (eq? 'c (qlist-cddaar
+                      (list->qlist '(((a . (b . c)) . d) . e)))))
+(test-assert (eq? 'd (qlist-cddadr
+                      (list->qlist '(a . ((b . (c . d)) . e))))))
+(test-assert (eq? 'd (qlist-cdddar
+                      (list->qlist '((a . (b . (c . d))) . e)))))
+(test-assert (eq? 'e (qlist-cddddr
+                      (list->qlist '(a . (b . (c . (d . e))))))))
+
+(test-assert (eq? 'a (qlist-ref (qlist 'a 'b 'c 'd 'e) 0)))
+(test-assert (eq? 'b (qlist-ref (qlist 'a 'b 'c 'd 'e) 1)))
+(test-assert (eq? 'c (qlist-ref (qlist 'a 'b 'c 'd 'e) 2)))
+(test-assert (eq? 'd (qlist-ref (qlist 'a 'b 'c 'd 'e) 3)))
+(test-assert (eq? 'e (qlist-ref (qlist 'a 'b 'c 'd 'e) 4)))
 
 ;;;---------------------------------------------------------------------
 

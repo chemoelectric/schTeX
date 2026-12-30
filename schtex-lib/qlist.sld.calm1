@@ -61,6 +61,19 @@
            qlist=)
 
 ;;;
+;;; Selector.
+;;;
+   (export qlist-car qlist-cdr
+           qlist-caar qlist-cadr qlist-cdar qlist-cddr
+           qlist-caaar qlist-caadr qlist-cadar qlist-caddr
+           qlist-cdaar qlist-cdadr qlist-cddar qlist-cdddr
+           qlist-caaaar qlist-caaadr qlist-caadar qlist-caaddr
+           qlist-cadaar qlist-cadadr qlist-caddar qlist-cadddr
+           qlist-cdaaar qlist-cdaadr qlist-cdadar qlist-cdaddr
+           qlist-cddaar qlist-cddadr qlist-cdddar qlist-cddddr
+           qlist-ref)
+
+;;;
 ;;; Miscellaneous: length, append, concatenate, reverse, zip, count.
 ;;;
   (export qlist-length)
@@ -200,6 +213,40 @@
 
     (define (qlist= elt= . qlst*)
       (apply list= elt= (map! qlist->list qlst*)))
+
+    (define qlist-car (%apply-proc car))
+    (define qlist-cdr (%apply-proc cdr))
+    (define qlist-caar (%apply-proc caar))
+    (define qlist-cadr (%apply-proc cadr))
+    (define qlist-cdar (%apply-proc cdar))
+    (define qlist-cddr (%apply-proc cddr))
+    (define qlist-caaar (%apply-proc caaar))
+    (define qlist-caadr (%apply-proc caadr))
+    (define qlist-cadar (%apply-proc cadar))
+    (define qlist-caddr (%apply-proc caddr))
+    (define qlist-cdaar (%apply-proc cdaar))
+    (define qlist-cdadr (%apply-proc cdadr))
+    (define qlist-cddar (%apply-proc cddar))
+    (define qlist-cdddr (%apply-proc cdddr))
+    (define qlist-caaaar (%apply-proc caaaar))
+    (define qlist-caaadr (%apply-proc caaadr))
+    (define qlist-caadar (%apply-proc caadar))
+    (define qlist-caaddr (%apply-proc caaddr))
+    (define qlist-cadaar (%apply-proc cadaar))
+    (define qlist-cadadr (%apply-proc cadadr))
+    (define qlist-caddar (%apply-proc caddar))
+    (define qlist-cadddr (%apply-proc cadddr))
+    (define qlist-cdaaar (%apply-proc cdaaar))
+    (define qlist-cdaadr (%apply-proc cdaadr))
+    (define qlist-cdadar (%apply-proc cdadar))
+    (define qlist-cdaddr (%apply-proc cdaddr))
+    (define qlist-cddaar (%apply-proc cddaar))
+    (define qlist-cddadr (%apply-proc cddadr))
+    (define qlist-cdddar (%apply-proc cdddar))
+    (define qlist-cddddr (%apply-proc cddddr))
+
+    (define (qlist-ref qlst i)
+      (list-ref (%phead qlst) i))
 
     (define qlist-length (%apply-proc length))
 
