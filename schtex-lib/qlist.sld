@@ -75,7 +75,8 @@
            qlist-fourth qlist-fifth qlist-sixth qlist-seventh
            qlist-eighth qlist-ninth qlist-tenth qlist-car+cdr
            qlist-take qlist-drop qlist-take-right qlist-drop-right
-           qlist-take! qlist-drop! qlist-take-right! qlist-drop-right!)
+           qlist-take! qlist-drop! qlist-take-right! qlist-drop-right!
+           qlist-split-at qlist-split-at! qlist-last qlist-last-pair)
 
 ;;;
 ;;; Miscellaneous: length, append, concatenate, reverse, zip, count.
@@ -93,8 +94,7 @@
   (import (scheme base)
           (scheme case-lambda)
           (schtex-lib list)
-          ;;(schtex-lib assume)
-          )
+          (schtex-lib assume))
 
 ;;;---------------------------------------------------------------------
 
@@ -132,6 +132,13 @@
       (syntax-rules ()
         ((¶ qlst lst)
          (set-car! (%p qlst) lst))))
+
+    (define-syntax %set-to-null!
+      (syntax-rules ()
+        ((¶ qlst)
+         (begin
+           (%set-phead! qlst '())
+           (%set-ptail! qlst (%p qlst))))))
 
     (define-syntax %append-list!
       (syntax-rules ()
@@ -288,7 +295,9 @@
       (list->qlist (drop-right (%phead qlst) i)))
 
     (define (qlist-take! qlst i)
-      (list->qlist (take! (%phead qlst) i)))
+      (let ((phead (%phead qlst)))
+        (%set-to-null! qlst)
+        (list->qlist (take! phead i))))
 
     (define (qlist-drop! qlst i)
       ;;
@@ -311,7 +320,30 @@
         qlst))
 
     (define (qlist-drop-right! qlst i)
-      (list->qlist (drop-right! (%phead qlst) i)))
+      (let ((phead (%phead qlst)))
+        (%set-to-null! qlst)
+        (list->qlist (drop-right! phead i))))
+
+    (define (qlist-split-at qlst i)
+      (let-values (((x y) (split-at (%phead qlst) i)))
+        (values (list->qlist x) (list->qlist y))))
+
+    (define (qlist-split-at! qlst i)
+      (let-values (((x y) (split-at! (%phead qlst) i)))
+        (%set-to-null! qlst)
+        (values (list->qlist x) (list->qlist y))))
+
+    (define (qlist-last qlst)
+      (let ((ptail (%ptail qlst)))
+        (assume (not (eq? ptail (%p qlst)))
+          "qlist-last: qlist must not be null")
+        (car ptail)))
+
+    (define (qlist-last-pair qlst)
+      (let ((ptail (%ptail qlst)))
+        (assume (not (eq? ptail (%p qlst)))
+          "qlist-last-pair: qlist must not be null")
+        (list->qlist ptail)))
 
     (define qlist-length (%apply-proc length))
 

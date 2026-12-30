@@ -276,6 +276,19 @@
                      (qlist 'a 'b 'c)
                      (qlist-drop-right! (qlist 'a 'b 'c 'd 'e) 2)))
 
+(let-values (((x y)
+              (qlist-split-at (qlist 'a 'b 'c 'd 'e 'f 'g 'h) 3)))
+  (test-assert (qlist= equal? (qlist 'a 'b 'c) x))
+  (test-assert (qlist= equal? (qlist 'd 'e 'f 'g 'h) y)))
+(let-values (((x y)
+              (qlist-split-at! (qlist 'a 'b 'c 'd 'e 'f 'g 'h) 3)))
+  (test-assert (qlist= equal? (qlist 'a 'b 'c) x))
+  (test-assert (qlist= equal? (qlist 'd 'e 'f 'g 'h) y)))
+
+(test-assert (eq? 'e (qlist-last (qlist 'a 'b 'c 'd 'e))))
+(test-assert (equal? '(e) (qlist->list
+                           (qlist-last-pair (qlist 'a 'b 'c 'd 'e)))))
+
 ;;;---------------------------------------------------------------------
 ;;;
 ;;; Primitive side effect.
