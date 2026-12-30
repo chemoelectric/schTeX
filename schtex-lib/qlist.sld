@@ -21,24 +21,51 @@
 
 (define-library (schtex-lib qlist)
 
-  ;;
-  ;; Lists with tail pointers. These are lists with efficient
-  ;; adjoining of elements to the tail, and efficient concatenation.
-  ;;
-  ;; The name “qlist” refers to the potential use of such a list as a
-  ;; queue that is also a stack at one end.
-  ;;
+;;;---------------------------------------------------------------------
+;;;
+;;; Lists with tail pointers. These are lists with efficient adjoining
+;;; of elements to the tail, and efficient concatenation.
+;;;
+;;; The name “qlist” refers to the potential use of such a list as a
+;;; queue that is also a stack at one end.
+;;;
 
-  (export qlist? qlist make-qlist
-          list-copy->qlist list->qlist
-          qlist->list qlist->list-copy
-          qlist-length qlist-null?)
+;;;
+;;; Constructor.
+;;;
+  (export qlist-cons! ;; Accepts multiple elements, like cons*
+          qlist-cons  ;; Accepts multiple elements, like cons*
+          qlist-xcons! qlist-xcons
+          qlist make-qlist qlist-tabulate
+          qlist-copy qlist-iota)
+
+;;;
+;;; Container conversion.
+;;;
+   (export list->qlist qlist->list
+           list-copy->qlist qlist->list-copy)
+
+;;;
+;;; Predicate.
+;;;
+  (export qlist? qlist-null?)
+
+;;;
+;;; Miscellaneous: length, append, concatenate, reverse, zip, count.
+;;;
+  (export qlist-length)
+
+;;;---------------------------------------------------------------------
 
   (import (scheme base)
           (scheme case-lambda)
           (scheme cxr)
           (only (srfi 1)
+                car+cdr
+                cons*
+                iota
                 last-pair
+                list-tabulate
                 ;;proper-list?
                 )
           ;;(schtex-lib assume)
@@ -69,6 +96,11 @@
         ((¶ qlst)
          (car (%p qlst)))))
 
+    (define-syntax %set-phead!
+      (syntax-rules ()
+        ((¶ qlst lst)
+         (set-cdr! (%p qlst) lst))))
+
     (define-syntax %append-list!
       (syntax-rules ()
         ((¶ qlst lst)
@@ -87,6 +119,41 @@
          (lambda (qlst)
            (proc (%phead qlst))))))
 
+    (define-syntax %pair-copy
+      (syntax-rules ()
+        ((¶ pair)
+         (let-values (((kar kdr) (car+cdr pair)))
+           `(,kar . ,kdr)))))
+
+    (define qlist-cons!
+      ;;
+      ;; This serves the role of cons* as well.
+      ;;
+      (case-lambda
+        ((elem qlst)
+         (%set-phead! qlst (cons elem (%phead qlst)))
+         qlst)
+        ((elem1 elem2 . rest)
+         (qlist-cons! elem1 (apply qlist-cons! elem2 rest)))))
+
+    (define qlist-cons
+      ;;
+      ;; This serves the role of cons* as well.
+      ;;
+      (case-lambda
+        ((elem qlst)
+         (qlist-cons! elem (%make-qlist (%pair-copy (%p qlst)))))
+        ((elem1 elem2 qlst)
+         (qlist-cons! elem1 (qlist-cons elem2 qlst)))
+        ((elem1 elem2 elem3 . rest)
+         (qlist-cons elem1 (apply qlist-cons elem2 elem3 rest)))))
+
+    (define (qlist-xcons! qlst elem)
+      (qlist-cons! elem qlst))
+
+    (define (qlist-xcons qlst elem)
+      (qlist-cons elem qlst))
+
     (define (qlist . lst)
       (list->qlist lst))
 
@@ -95,12 +162,22 @@
         ((k) (list->qlist (make-list k)))
         ((k fill) (list->qlist (make-list k fill)))))
 
+    (define (qlist-tabulate n init-proc)
+      (list->qlist (list-tabulate n init-proc)))
+
+    (define (qlist-copy qlst)
+      (list-copy->qlist (%phead qlst)))
+
+    (define qlist-iota
+      (case-lambda
+        ((count) (list->qlist (iota count)))
+        ((count start) (list->qlist (iota count start)))
+        ((count start step) (list->qlist (iota count start step)))))
+
     (define (list-copy->qlist lst)
       (list->qlist (list-copy lst)))
 
     (define (list->qlist lst)
-      ;;(assume (proper-list? lst)
-      ;;  "list->qlist expected a proper list:" lst)
       (let ((p (cons #f lst)))
         (set-car! p (last-pair p))
         (%make-qlist p)))
@@ -109,7 +186,7 @@
       (%phead qlst))
 
     (define qlist->list-copy (%apply-proc list-copy))
-    (define qlist-length (%apply-proc length))
     (define qlist-null? (%apply-proc null?))
+    (define qlist-length (%apply-proc length))
 
     ))

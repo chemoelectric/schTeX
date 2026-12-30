@@ -70,6 +70,57 @@
   (test-assert (equal? lst (qlist->list qlst)))
   (test-assert (equal? lst (qlist->list-copy qlst))))
 
+(test-assert (eq? '() (qlist->list (make-qlist 0))))
+(test-assert (equal? '(6 6 6 6 6) (qlist->list (make-qlist 5 6))))
+(test-assert (= 5 (qlist-length (make-qlist 5))))
+
+(let* ((q (qlist))
+       (r (qlist-cons! 'a 'b 'c q))
+       (s (qlist-cons! 1 2 3 q)))
+  (test-assert (equal? '(1 2 3 a b c) (qlist->list q)))
+  (test-assert (equal? '(1 2 3 a b c) (qlist->list r)))
+  (test-assert (equal? '(1 2 3 a b c) (qlist->list s))))
+
+(let* ((q (qlist))
+       (r (qlist-cons 'a 'b 'c q))
+       (s (qlist-cons 1 2 3 q))
+       (t (qlist-cons 1 2 3 r)))
+  (test-assert (equal? '() (qlist->list q)))
+  (test-assert (equal? '(a b c) (qlist->list r)))
+  (test-assert (equal? '(1 2 3) (qlist->list s)))
+  (test-assert (equal? '(1 2 3 a b c) (qlist->list t))))
+
+(let* ((q (qlist))
+       (r (qlist-xcons! q 'c))
+       (s (qlist-xcons! q 3)))
+  (test-assert (equal? '(3 c) (qlist->list q)))
+  (test-assert (equal? '(3 c) (qlist->list r)))
+  (test-assert (equal? '(3 c) (qlist->list s))))
+
+(let* ((q (qlist))
+       (r (qlist-xcons q 'c))
+       (s (qlist-xcons q 3))
+       (t (qlist-xcons r 3)))
+  (test-assert (equal? '() (qlist->list q)))
+  (test-assert (equal? '(c) (qlist->list r)))
+  (test-assert (equal? '(3) (qlist->list s)))
+  (test-assert (equal? '(3 c) (qlist->list t))))
+
+(test-assert (equal? '(0 1 2 3)
+                     (qlist->list (qlist-tabulate 4 values))))
+
+(let* ((q (qlist 1 2 3 4 5))
+       (r (qlist-copy q)))
+  (test-assert (not (eq? (qlist->list q) (qlist->list r))))
+  (test-assert (equal? (qlist->list q) (qlist->list r)))
+  (test-assert (equal? '(1 2 3 4 5) (qlist->list q)))
+  (test-assert (equal? '(1 2 3 4 5) (qlist->list r))))
+
+(test-assert (equal? '(0 1 2 3 4) (qlist->list (qlist-iota 5))))
+(test-assert (equal? '(2 3 4 5 6) (qlist->list (qlist-iota 5 2))))
+(test-assert (equal? '(-1 -2 -3 -4 -5)
+                     (qlist->list (qlist-iota 5 -1 -1))))
+
 ;;;---------------------------------------------------------------------
 
 (format #t "~5@a success~%\
