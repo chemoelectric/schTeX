@@ -85,6 +85,5 @@ installcheck-local:: atconfig testsuite
 #---------------------------------------------------------------------
 
 EXTRA_DIST += test-qlist.scm
-EXTRA_DIST += test-persistent-vector.scm
 
 #---------------------------------------------------------------------

@@ -157,15 +157,6 @@ EXTRA_DIST += schtex-lib/iset.sld.calm1
 EXTRA_DIST += schtex-lib/iset.sld
 SCHTEXLIB_SRC += schtex-lib/iset.sld
 
-$(abs_srcdir)/schtex-lib/persistent-vector.sld: $(abs_srcdir)/schtex-lib/logical.scm
-maintainer-build:: $(abs_srcdir)/schtex-lib/persistent-vector.sld
-maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/persistent-vector.sld
-EXTRA_DIST += schtex-lib/logical.scm
-EXTRA_DIST += schtex-lib/persistent-vector.sld.calm1
-EXTRA_DIST += schtex-lib/persistent-vector.sld
-SCHTEXLIB_SRC += schtex-lib/persistent-vector.sld
-DISTCLEANFILES += schtex-lib/logical.raw
-
 maintainer-build:: $(abs_srcdir)/schtex-lib/qlist.sld
 maintainer-clean:: ; -rm -f $(abs_srcdir)/schtex-lib/qlist.sld
 EXTRA_DIST += schtex-lib/qlist.sld.calm1

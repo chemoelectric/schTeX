@@ -48,31 +48,6 @@ AT_CHECK([${SAGITTARIUS:-true} -r7 -L "${abs_srcdir}" \
 AT_CLEANUP
 
 #---------------------------------------------------------------------
-
-AT_BANNER([(schtex-lib persistent-vector)])
-
-AT_SETUP([(schtex-lib persistent-vector) chibi])
-AT_KEYWORDS([persistent-vector pvec chibi])
-AT_CHECK([${CHIBI_SCHEME:-true} -I "${abs_srcdir}" \
-               "${abs_srcdir}"/test-persistent-vector.scm],
-               [0],[ignore],[ignore])
-AT_CLEANUP
-
-AT_SETUP([(schtex-lib persistent-vector) gauche])
-AT_KEYWORDS([persistent-vector pvec gauche gosh])
-AT_CHECK([${GOSH:-true} -r7 -I "${abs_srcdir}" \
-               "${abs_srcdir}"/test-persistent-vector.scm],
-               [0],[ignore],[ignore])
-AT_CLEANUP
-
-AT_SETUP([(schtex-lib persistent-vector) sagittarius])
-AT_KEYWORDS([persistent-vector pvec sagittarius sash])
-AT_CHECK([${SAGITTARIUS:-true} -r7 -L "${abs_srcdir}" \
-               "${abs_srcdir}"/test-persistent-vector.scm],
-               [0],[ignore],[ignore])
-AT_CLEANUP
-
-#---------------------------------------------------------------------
 # local variables:
 # mode: autoconf
 # coding: utf-8
