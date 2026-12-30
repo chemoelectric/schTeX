@@ -81,7 +81,9 @@
 ;;;
 ;;; Miscellaneous: length, append, concatenate, reverse, zip, count.
 ;;;
-   (export qlist-length)
+   (export qlist-length
+           qlist-append qlist-append!
+           qlist-concatenate qlist-concatenate!)
 
 ;;;
 ;;; Primitive side effect.
@@ -140,18 +142,6 @@
            (%set-phead! qlst '())
            (%set-ptail! qlst (%p qlst))))))
 
-    (define-syntax %append-list!
-      (syntax-rules ()
-        ((¶ qlst lst)
-         (let ((ptail (%ptail qlst)))
-           (set-cdr! ptail lst)
-           (set-car! (%p qlst) (cdr ptail))))))
-
-    (define-syntax %adjoin!
-      (syntax-rules ()
-        ((¶ qlst elem)
-         (%append-list! qlst (cons elem '())))))
-
     (define-syntax %apply-proc
       (syntax-rules ()
         ((¶ proc)
@@ -193,8 +183,13 @@
     (define (qlist-xcons qlst elem)
       (qlist-cons elem qlst))
 
-    (define (qlist . lst)
-      (list->qlist lst))
+    (define qlist
+      (case-lambda
+        (() ;; Fast path.
+         (let ((qlst (%make-qlist (cons #f '()))))
+           (%set-ptail! qlst (%p qlst))
+           qlst))
+        (lst (list->qlist lst))))
 
     (define make-qlist
       (case-lambda
@@ -346,6 +341,69 @@
         (list->qlist ptail)))
 
     (define qlist-length (%apply-proc length))
+
+    (define qlist-append
+      (case-lambda
+        (() (qlist))
+        ((qlst) qlst)
+        ((qlst1 qlst2)
+         (list->qlist (append (%phead qlst1) (%phead qlst2))))
+        ((qlst1 qlst2 qlst3 . qlst*)
+         (qlist-append (qlist-append qlst1 qlst2)
+                       (apply qlist-append qlst3 qlst*)))))
+
+    (define qlist-append!
+      (case-lambda
+        (() (qlist))
+        ((qlst) qlst)
+        ((qlst1 qlst2)
+         (let ((ptail1 (%ptail qlst1))
+               (phead2 (%phead qlst2))
+               (ptail2 (%ptail qlst2)))
+           (set-cdr! ptail1 phead2)
+           (unless (eq? ptail2 (%p qlst2))
+             (%set-ptail! qlst1 ptail2)
+             (%set-to-null! qlst2))
+           qlst1))
+        ((qlst1 qlst2 qlst3 . qlst*)
+         (qlist-append! (qlist-append! qlst1 qlst2)
+                        (apply qlist-append! qlst3 qlst*)))))
+
+    (define (qlist-concatenate obj)
+      (if (qlist? obj)
+        (qlist-concatenate (qlist->list obj))
+        (cond
+          ((null-list? obj)
+           (qlist))
+          ((null-list? (cdr obj))
+           (first obj))
+          ((null-list? (cddr obj))
+           (qlist-append (first obj) (second obj)))
+          (else
+           (let loop ((accum (qlist-append (first obj) (second obj)))
+                      (qlst* (cddr obj)))
+             (if (null-list? qlst*)
+               accum
+               (let-values (((qlst qlst*) (car+cdr qlst*)))
+                 (loop (qlist-append accum qlst) qlst*))))))))
+
+    (define (qlist-concatenate! obj)
+      (if (qlist? obj)
+        (qlist-concatenate! (qlist->list obj))
+        (cond
+          ((null-list? obj)
+           (qlist))
+          ((null-list? (cdr obj))
+           (first obj))
+          ((null-list? (cddr obj))
+           (qlist-append! (first obj) (second obj)))
+          (else
+           (let loop ((accum (qlist-append! (first obj) (second obj)))
+                      (qlst* (cddr obj)))
+             (if (null-list? qlst*)
+               accum
+               (let-values (((qlst qlst*) (car+cdr qlst*)))
+                 (loop (qlist-append! accum qlst) qlst*))))))))
 
     (define (qlist-set-car! qlst obj)
       (set-car! (%phead qlst) obj))

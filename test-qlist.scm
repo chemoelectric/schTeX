@@ -291,6 +291,169 @@
 
 ;;;---------------------------------------------------------------------
 ;;;
+;;; Miscellaneous: length, append, concatenate, reverse, zip, count.
+;;;
+
+(test-assert (eq? '() (qlist->list (qlist-append))))
+(test-assert (eq? '() (qlist->list (qlist-append (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append (qlist) (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append (qlist) (qlist)
+                                                 (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append (qlist) (qlist)
+                                                 (qlist) (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append (qlist) (qlist)
+                                                 (qlist) (qlist)
+                                                 (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append (qlist) (qlist)
+                                                 (qlist) (qlist)
+                                                 (qlist) (qlist)))))
+(test-assert (equal? '(1 2 3 4 5 6 7 8 a b c d)
+                     (qlist->list (qlist-append (qlist) (qlist)
+                                                (qlist 1 2 3 4)
+                                                (qlist)
+                                                (qlist 5 6 7 8)
+                                                (qlist 'a 'b 'c 'd)
+                                                (qlist)))))
+
+(test-assert (eq? '() (qlist->list (qlist-append!))))
+(test-assert (eq? '() (qlist->list (qlist-append! (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append! (qlist) (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append! (qlist) (qlist)
+                                                  (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append! (qlist) (qlist)
+                                                  (qlist) (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append! (qlist) (qlist)
+                                                  (qlist) (qlist)
+                                                  (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-append! (qlist) (qlist)
+                                                  (qlist) (qlist)
+                                                  (qlist) (qlist)))))
+(test-assert (equal? '(1 2 3 4 5 6 7 8 a b c d)
+                     (qlist->list (qlist-append! (qlist) (qlist)
+                                                 (qlist 1 2 3 4)
+                                                 (qlist)
+                                                 (qlist 5 6 7 8)
+                                                 (qlist 'a 'b 'c 'd)
+                                                 (qlist)))))
+
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (list)))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (list (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (list (qlist) (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (list (qlist) (qlist)
+                                          (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (list (qlist) (qlist)
+                                          (qlist) (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (list (qlist) (qlist)
+                                          (qlist) (qlist)
+                                          (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (list (qlist) (qlist)
+                                          (qlist) (qlist)
+                                          (qlist) (qlist))))))
+
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (qlist (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (qlist (qlist) (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (qlist (qlist) (qlist)
+                                           (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (qlist (qlist) (qlist)
+                                           (qlist) (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (qlist (qlist) (qlist)
+                                           (qlist) (qlist)
+                                           (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate
+                                    (qlist (qlist) (qlist)
+                                           (qlist) (qlist)
+                                           (qlist) (qlist))))))
+(test-assert (equal? '(1 2 3 4 5 6 7 8 a b c d)
+                     (qlist->list (qlist-concatenate
+                                   (list (qlist) (qlist)
+                                         (qlist 1 2 3 4)
+                                         (qlist)
+                                         (qlist 5 6 7 8)
+                                         (qlist 'a 'b 'c 'd)
+                                         (qlist))))))
+(test-assert (equal? '(1 2 3 4 5 6 7 8 a b c d)
+                     (qlist->list (qlist-concatenate
+                                   (qlist (qlist) (qlist)
+                                          (qlist 1 2 3 4)
+                                          (qlist)
+                                          (qlist 5 6 7 8)
+                                          (qlist 'a 'b 'c 'd)
+                                          (qlist))))))
+
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (list)))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (list (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (list (qlist) (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (list (qlist) (qlist)
+                                          (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (list (qlist) (qlist)
+                                          (qlist) (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (list (qlist) (qlist)
+                                          (qlist) (qlist)
+                                          (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (list (qlist) (qlist)
+                                          (qlist) (qlist)
+                                          (qlist) (qlist))))))
+
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (qlist)))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (qlist (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (qlist (qlist) (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (qlist (qlist) (qlist)
+                                           (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (qlist (qlist) (qlist)
+                                           (qlist) (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (qlist (qlist) (qlist)
+                                           (qlist) (qlist)
+                                           (qlist))))))
+(test-assert (eq? '() (qlist->list (qlist-concatenate!
+                                    (qlist (qlist) (qlist)
+                                           (qlist) (qlist)
+                                           (qlist) (qlist))))))
+(test-assert (equal? '(1 2 3 4 5 6 7 8 a b c d)
+                     (qlist->list (qlist-concatenate!
+                                   (list (qlist) (qlist)
+                                         (qlist 1 2 3 4)
+                                         (qlist)
+                                         (qlist 5 6 7 8)
+                                         (qlist 'a 'b 'c 'd)
+                                         (qlist))))))
+(test-assert (equal? '(1 2 3 4 5 6 7 8 a b c d)
+                     (qlist->list (qlist-concatenate!
+                                   (qlist (qlist) (qlist)
+                                          (qlist 1 2 3 4)
+                                          (qlist)
+                                          (qlist 5 6 7 8)
+                                          (qlist 'a 'b 'c 'd)
+                                          (qlist))))))
+
+;;;---------------------------------------------------------------------
+;;;
 ;;; Primitive side effect.
 ;;;
 
