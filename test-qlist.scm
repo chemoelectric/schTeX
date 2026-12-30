@@ -121,6 +121,16 @@
 (test-assert (equal? '(-1 -2 -3 -4 -5)
                      (qlist->list (qlist-iota 5 -1 -1))))
 
+(test-assert (proper-qlist? (qlist)))
+(test-assert (not (dotted-qlist? (qlist))))
+(test-assert (proper-qlist? (qlist 1 2 3 4 5)))
+(test-assert (not (dotted-qlist? (qlist 1 2 3 4 5))))
+
+(test-assert (not (proper-qlist? (list->qlist 5))))
+(test-assert (dotted-qlist? (list->qlist 5)))
+(test-assert (not (proper-qlist? (list->qlist '(1 2 3 4 . 5)))))
+(test-assert (dotted-qlist? (list->qlist '(1 2 3 4 . 5))))
+
 ;;;---------------------------------------------------------------------
 
 (format #t "~5@a success~%\

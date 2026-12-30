@@ -26,7 +26,8 @@
     ((library (srfi 217)) (import (srfi 217)))
     (else (import (scheme case-lambda)
                   (scheme inexact)
-                  (only (srfi 1) fold every xcons)
+                  (only (schtex-lib list)
+                        fold every xcons)
                   (schtex-lib fixnum)
                   (schtex-lib assume))))
 

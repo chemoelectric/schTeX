@@ -42,49 +42,36 @@
   (import (scheme base))
 
   (cond-expand
-    ((library (scheme fixnum)) (import (scheme fixnum)))
-    ((library (srfi 143)) (import (srfi 143)))
-    ((library (srfi :143)) (import (srfi :143)))
+;;    ((library (scheme fixnum)) (import (scheme fixnum)))
+;;    ((library (srfi 143)) (import (srfi 143)))
+;;    ((library (srfi :143)) (import (srfi :143)))
     (else
-     (cond-expand
-       ((library (scheme division))
-        (import (only (scheme division) balanced/)))
-       ((library (srfi 141))
-        (import (only (scheme 141) balanced/)))
-       (else
-        (begin
-
-          (define (euclidean/ n d)
-            (let-values (((q r) (truncate/ n d)))
-              (cond
-                ((not (negative? r))
-                 (values q r))
-                ((positive? d)
-                 (values (- q 1) (+ r d)))
-                (else
-                 (values (+ q 1) (- r d))))))
-
-          (define (balanced/ n d)
-            (let-values (((q r) (euclidean/ n d)))
-              (cond
-                ((< (+ r r) (abs d))
-                 (values q r))
-                ((positive? d)
-                 (values (+ q 1) (- r d)))
-                (else
-                 (values (- q 1) (+ r d))))))
-
-          )))
+     (import (only (schtex-lib division) balanced/))
+     (import (scheme write))
      (cond-expand
        ((library (scheme bitwise))
         (import (only (scheme bitwise)
-                      bitwise-and arithmetic-shift)))
+                      bitwise-not bitwise-and bitwise-ior bitwise-xor
+                      bit-count integer-length
+                      bitwise-if bit-set? copy-bit first-set-bit
+                      bit-field bit-field-rotate bit-field-reverse
+                      arithmetic-shift)))
        ((library (srfi 151))
         (import (only (srfi 151)
-                      bitwise-and arithmetic-shift)))
+                      bitwise-not bitwise-and bitwise-ior bitwise-xor
+                      bit-count integer-length
+                      bitwise-if bit-set? copy-bit first-set-bit
+                      bit-field bit-field-rotate bit-field-reverse
+                      arithmetic-shift)))
        ((library (srfi 60))
         (import (only (srfi 60)
-                      bitwise-and arithmetic-shift)))
+                      bitwise-not bitwise-and bitwise-ior bitwise-xor
+                      bit-count integer-length
+                      bitwise-if bit-set? copy-bit first-set-bit
+                      bit-field arithmetic-shift)
+                (rename (srfi 60)
+                        (rotate-bit-field bit-field-rotate)
+                        (reverse-bit-field bit-field-reverse))))
        (else
         (begin
           (define slib:error
@@ -341,6 +328,9 @@
 ;;(define (logical:ones deg) (lognot (ash -1 deg)))
 ;;(define integer-expt expt)		; legacy name
 
+
+          (define bit-field-rotate rotate-bit-field)
+          (define bit-field-reverse reverse-bit-field)
           )))
      (begin
        ;;

@@ -86,6 +86,12 @@ SCHTEXLIB_SRC += schtex-lib/bytevector.sld
 EXTRA_DIST += schtex-lib/assume.sld
 SCHTEXLIB_SRC += schtex-lib/assume.sld
 
+EXTRA_DIST += schtex-lib/list.sld
+SCHTEXLIB_SRC += schtex-lib/list.sld
+
+EXTRA_DIST += schtex-lib/division.sld
+SCHTEXLIB_SRC += schtex-lib/division.sld
+
 EXTRA_DIST += schtex-lib/fixnum.sld
 SCHTEXLIB_SRC += schtex-lib/fixnum.sld
 

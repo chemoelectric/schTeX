@@ -136,43 +136,11 @@
           (scheme case-lambda)
           (scheme char)
           (schtex-lib bytevector)
-          (schtex-lib define-record-factory))
-  (cond-expand
-    ((library (srfi 1))
-     (import (only (srfi 1)
-                   not-pair? null-list? every
-                   unfold last drop-right)))
-    ((library (scheme list))
-     (import (only (scheme list)
-                   not-pair? null-list? every
-                   unfold last drop-right)))
-    (else
-     (import (only (srfi srfi-1)
-                   not-pair? null-list? every
-                   unfold last drop-right))))
-  (cond-expand
-    ((library (scheme division))
-     (import (scheme division)))
-    ((library (srfi 141))
-     (import (srfi 141)))
-    (else))
+          (schtex-lib define-record-factory)
+          (schtex-lib list)
+          (schtex-lib division))
 
   (begin
-
-    (cond-expand
-      ((library (scheme division))
-       (if #f #f))
-      ((library (srfi 141))
-       (if #f #f))
-      (else
-       (define (euclidean/ x y)
-         (if (positive? y)
-           (floor/ x y)
-           (ceiling/ x y)))
-       (define (euclidean-quotient x y)
-         (let-values (((q r) (euclidean/ x y))) q))
-       (define (euclidean-remainder x y)
-         (let-values (((q r) (euclidean/ x y))) r))))
 
     (define (check-substring-bounds str start end)
       (unless (<= 0 start end (uc-string-length str))

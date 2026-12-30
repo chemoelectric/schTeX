@@ -372,6 +372,7 @@ DISTCLEANFILES = Makefile GNUmakefile xschtex xschpltotf \
 EXTRA_DIST = silent-rules.mk schtex.scm xschtex.in schpltotf.scm \
 	xschpltotf.in schtex-lib/types.sld schtex-lib/box.sld \
 	schtex-lib/bytevector.sld schtex-lib/assume.sld \
+	schtex-lib/list.sld schtex-lib/division.sld \
 	schtex-lib/fixnum.sld schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld \
 	schtex-lib/define-record-factory.sld schtex-lib/icon-macro.sld \
@@ -403,6 +404,7 @@ BUILT_SOURCES =
 SCHTEX_SRC = 
 SCHTEXLIB_SRC = schtex-lib/types.sld schtex-lib/box.sld \
 	schtex-lib/bytevector.sld schtex-lib/assume.sld \
+	schtex-lib/list.sld schtex-lib/division.sld \
 	schtex-lib/fixnum.sld schtex-lib/random-fixnum.sld \
 	schtex-lib/continuation-capture.sld \
 	schtex-lib/define-record-factory.sld schtex-lib/icon-macro.sld \

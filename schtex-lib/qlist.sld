@@ -48,7 +48,16 @@
 ;;;
 ;;; Predicate.
 ;;;
-  (export qlist? qlist-null?)
+   (export qlist?
+           ;; qlist? can mean either a proper OR a dotted qlist.
+           ;; (Circular qlists are not a thing, because a qlist must
+           ;; have a last cdr.)
+           ;;
+           qlist-pair?
+           qlist-not-pair?
+           qlist-null? ;; Based on null?
+           null-qlist? ;; Based on null-list?
+           proper-qlist? dotted-qlist?)
 
 ;;;
 ;;; Miscellaneous: length, append, concatenate, reverse, zip, count.
@@ -59,17 +68,11 @@
 
   (import (scheme base)
           (scheme case-lambda)
-          (scheme cxr)
-          (only (srfi 1)
-                car+cdr
-                cons*
-                iota
-                last-pair
-                list-tabulate
-                ;;proper-list?
-                )
+          (schtex-lib list)
           ;;(schtex-lib assume)
           )
+
+;;;---------------------------------------------------------------------
 
   (begin
 
@@ -186,7 +189,14 @@
       (%phead qlst))
 
     (define qlist->list-copy (%apply-proc list-copy))
+
+    (define proper-qlist? (%apply-proc proper-list?))
+    (define dotted-qlist? (%apply-proc dotted-list?))
     (define qlist-null? (%apply-proc null?))
+    (define null-qlist? (%apply-proc null-list?))
+    (define qlist-pair? (%apply-proc pair?))
+    (define qlist-not-pair? (%apply-proc not-pair?))
+
     (define qlist-length (%apply-proc length))
 
     ))

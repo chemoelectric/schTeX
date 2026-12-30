@@ -61,10 +61,10 @@
           $fxfrom)
 
   (import (scheme base)
-          (only (srfi 1)
+          (only (srfi 158) gappend)
+          (only (schtex-lib list)
                 append! car+cdr cons* every
                 iota null-list?)
-          (only (srfi 158) gappend)
           (schtex-lib bytevector) ;; (scheme bytevector)
           (schtex-lib fixnum)     ;; SRFI-143 (scheme fixnum)
           (schtex-lib assume)     ;; SRFI-145
