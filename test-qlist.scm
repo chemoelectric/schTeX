@@ -229,6 +229,53 @@
 (test-assert (eq? 'd (qlist-ref (qlist 'a 'b 'c 'd 'e) 3)))
 (test-assert (eq? 'e (qlist-ref (qlist 'a 'b 'c 'd 'e) 4)))
 
+(test-assert (= 1 (qlist-first (qlist 1 2 3 4 5 6 7 8 9 10))))
+(test-assert (= 2 (qlist-second (qlist 1 2 3 4 5 6 7 8 9 10))))
+(test-assert (= 3 (qlist-third (qlist 1 2 3 4 5 6 7 8 9 10))))
+(test-assert (= 4 (qlist-fourth (qlist 1 2 3 4 5 6 7 8 9 10))))
+(test-assert (= 5 (qlist-fifth (qlist 1 2 3 4 5 6 7 8 9 10))))
+(test-assert (= 6 (qlist-sixth (qlist 1 2 3 4 5 6 7 8 9 10))))
+(test-assert (= 7 (qlist-seventh (qlist 1 2 3 4 5 6 7 8 9 10))))
+(test-assert (= 8 (qlist-eighth (qlist 1 2 3 4 5 6 7 8 9 10))))
+(test-assert (= 9 (qlist-ninth (qlist 1 2 3 4 5 6 7 8 9 10))))
+(test-assert (= 10 (qlist-tenth (qlist 1 2 3 4 5 6 7 8 9 10))))
+
+(let-values (((kar kdr) (qlist-car+cdr (list->qlist '(a . b)))))
+  (test-assert (eq? kar 'a))
+  (test-assert (eq? kdr 'b)))
+
+(test-assert (qlist= equal?
+                     (qlist 'a 'b)
+                     (qlist-take (qlist 'a 'b 'c 'd 'e) 2)))
+(test-assert (qlist= equal?
+                     (qlist 'c 'd 'e)
+                     (qlist-drop (qlist 'a 'b 'c 'd 'e) 2)))
+(test-assert (qlist= equal?
+                     (qlist 'd 'e)
+                     (qlist-take-right (qlist 'a 'b 'c 'd 'e) 2)))
+(test-assert (qlist= equal?
+                     (qlist 'a 'b 'c)
+                     (qlist-drop-right (qlist 'a 'b 'c 'd 'e) 2)))
+
+(test-assert (qlist= equal?
+                     (qlist 'a 'b)
+                     (qlist-take! (qlist 'a 'b 'c 'd 'e) 2)))
+(test-assert (qlist= equal?
+                     (qlist 'c 'd 'e)
+                     (qlist-drop! (qlist 'a 'b 'c 'd 'e) 2)))
+(test-assert (qlist= equal?
+                     (qlist)
+                     (qlist-drop! (qlist 'a 'b 'c 'd 'e) 5)))
+(test-assert (qlist= equal?
+                     (qlist 'd 'e)
+                     (qlist-take-right! (qlist 'a 'b 'c 'd 'e) 2)))
+(test-assert (qlist= equal?
+                     (qlist)
+                     (qlist-take-right! (qlist 'a 'b 'c 'd 'e) 0)))
+(test-assert (qlist= equal?
+                     (qlist 'a 'b 'c)
+                     (qlist-drop-right! (qlist 'a 'b 'c 'd 'e) 2)))
+
 ;;;---------------------------------------------------------------------
 ;;;
 ;;; Primitive side effect.

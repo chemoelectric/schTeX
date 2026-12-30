@@ -71,7 +71,11 @@
            qlist-cadaar qlist-cadadr qlist-caddar qlist-cadddr
            qlist-cdaaar qlist-cdaadr qlist-cdadar qlist-cdaddr
            qlist-cddaar qlist-cddadr qlist-cdddar qlist-cddddr
-           qlist-ref)
+           qlist-ref qlist-first qlist-second qlist-third
+           qlist-fourth qlist-fifth qlist-sixth qlist-seventh
+           qlist-eighth qlist-ninth qlist-tenth qlist-car+cdr
+           qlist-take qlist-drop qlist-take-right qlist-drop-right
+           qlist-take! qlist-drop! qlist-take-right! qlist-drop-right!)
 
 ;;;
 ;;; Miscellaneous: length, append, concatenate, reverse, zip, count.
@@ -123,6 +127,11 @@
       (syntax-rules ()
         ((¶ qlst lst)
          (set-cdr! (%p qlst) lst))))
+
+    (define-syntax %set-ptail!
+      (syntax-rules ()
+        ((¶ qlst lst)
+         (set-car! (%p qlst) lst))))
 
     (define-syntax %append-list!
       (syntax-rules ()
@@ -253,6 +262,56 @@
 
     (define (qlist-ref qlst i)
       (list-ref (%phead qlst) i))
+
+    (define qlist-first (%apply-proc first))
+    (define qlist-second (%apply-proc second))
+    (define qlist-third (%apply-proc third))
+    (define qlist-fourth (%apply-proc fourth))
+    (define qlist-fifth (%apply-proc fifth))
+    (define qlist-sixth (%apply-proc sixth))
+    (define qlist-seventh (%apply-proc seventh))
+    (define qlist-eighth (%apply-proc eighth))
+    (define qlist-ninth (%apply-proc ninth))
+    (define qlist-tenth (%apply-proc tenth))
+    (define qlist-car+cdr (%apply-proc car+cdr))
+
+    (define (qlist-take qlst i)
+      (list->qlist (take (%phead qlst) i)))
+
+    (define (qlist-drop qlst i)
+      (list->qlist (drop (%phead qlst) i)))
+
+    (define (qlist-take-right qlst i)
+      (list->qlist (take-right (%phead qlst) i)))
+
+    (define (qlist-drop-right qlst i)
+      (list->qlist (drop-right (%phead qlst) i)))
+
+    (define (qlist-take! qlst i)
+      (list->qlist (take! (%phead qlst) i)))
+
+    (define (qlist-drop! qlst i)
+      ;;
+      ;; Avoid finding a new last pair.
+      ;;
+      (let ((phead (drop (%phead qlst) i)))
+        (%set-phead! qlst phead)
+        (when (null? phead)
+          (%set-ptail! qlst (%p qlst)))
+        qlst))
+
+    (define (qlist-take-right! qlst i)
+      ;;
+      ;; Avoid finding a new last pair.
+      ;;
+      (let ((phead (take-right (%phead qlst) i)))
+        (%set-phead! qlst phead)
+        (when (null? phead)
+          (%set-ptail! qlst (%p qlst)))
+        qlst))
+
+    (define (qlist-drop-right! qlst i)
+      (list->qlist (drop-right! (%phead qlst) i)))
 
     (define qlist-length (%apply-proc length))
 
