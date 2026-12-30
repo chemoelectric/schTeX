@@ -76,7 +76,13 @@
 ;;;
 ;;; Miscellaneous: length, append, concatenate, reverse, zip, count.
 ;;;
-  (export qlist-length)
+   (export qlist-length)
+
+;;;
+;;; Primitive side effect.
+;;;
+   (export qlist-set-car! qlist-set-cdr!
+           qlist-set!)
 
 ;;;---------------------------------------------------------------------
 
@@ -249,5 +255,14 @@
       (list-ref (%phead qlst) i))
 
     (define qlist-length (%apply-proc length))
+
+    (define (qlist-set-car! qlst obj)
+      (set-car! (%phead qlst) obj))
+
+    (define (qlist-set-cdr! qlst obj)
+      (set-cdr! (%phead qlst) obj))
+
+    (define (qlist-set! qlst k obj)
+      (list-set! (%phead qlst) k obj))
 
     ))

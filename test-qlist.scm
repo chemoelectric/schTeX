@@ -59,6 +59,9 @@
      (test-assert 'asserted asserted))))
 
 ;;;---------------------------------------------------------------------
+;;;
+;;; Constructor.
+;;;
 
 (test-assert (zero? (qlist-length (qlist))))
 (test-assert (qlist-null? (qlist)))
@@ -130,6 +133,11 @@
   (test-assert (equal? '(1 2 3 4 5) (qlist->list q)))
   (test-assert (equal? '(1 2 3 4 5) (qlist->list r))))
 
+;;;---------------------------------------------------------------------
+;;;
+;;; Predicate.
+;;;
+
 (test-assert (equal? '(0 1 2 3 4) (qlist->list (qlist-iota 5))))
 (test-assert (equal? '(2 3 4 5 6) (qlist->list (qlist-iota 5 2))))
 (test-assert (equal? '(-1 -2 -3 -4 -5)
@@ -159,6 +167,11 @@
 (test-assert (qlist= = (qlist 1 2 3) (qlist 1 2 3) (qlist 1 2 3)))
 (test-assert (not (qlist= = (qlist 1 2 3) (qlist 1 2 3) (qlist 1 2))))
 (test-assert (not (qlist= = (qlist 1 2 3) (qlist 1 2.1 3))))
+
+;;;---------------------------------------------------------------------
+;;;
+;;; Selector.
+;;;
 
 (test-assert (eq? 'a (qlist-car (list->qlist '(a)))))
 (test-assert (eq? 'b (qlist-cdr (list->qlist '(a . b)))))
@@ -215,6 +228,29 @@
 (test-assert (eq? 'c (qlist-ref (qlist 'a 'b 'c 'd 'e) 2)))
 (test-assert (eq? 'd (qlist-ref (qlist 'a 'b 'c 'd 'e) 3)))
 (test-assert (eq? 'e (qlist-ref (qlist 'a 'b 'c 'd 'e) 4)))
+
+;;;---------------------------------------------------------------------
+;;;
+;;; Primitive side effect.
+;;;
+
+(let ((qlst (list->qlist `(a . b))))
+  (qlist-set-car! qlst 'c)
+  (test-assert (equal? '(c . b) (qlist->list qlst)))
+  (qlist-set-cdr! qlst 'd)
+  (test-assert (equal? '(c . d) (qlist->list qlst))))
+
+(let ((qlst (list->qlist `(a b c d e))))
+  (qlist-set! qlst 0 'f)
+  (test-assert (equal? '(f b c d e) (qlist->list qlst)))
+  (qlist-set! qlst 1 'g)
+  (test-assert (equal? '(f g c d e) (qlist->list qlst)))
+  (qlist-set! qlst 2 'h)
+  (test-assert (equal? '(f g h d e) (qlist->list qlst)))
+  (qlist-set! qlst 3 'i)
+  (test-assert (equal? '(f g h i e) (qlist->list qlst)))
+  (qlist-set! qlst 4 'j)
+  (test-assert (equal? '(f g h i j) (qlist->list qlst))))
 
 ;;;---------------------------------------------------------------------
 
