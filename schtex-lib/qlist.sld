@@ -57,7 +57,8 @@
            qlist-not-pair?
            qlist-null? ;; Based on null?
            null-qlist? ;; Based on null-list?
-           proper-qlist? dotted-qlist?)
+           proper-qlist? dotted-qlist?
+           qlist=)
 
 ;;;
 ;;; Miscellaneous: length, append, concatenate, reverse, zip, count.
@@ -196,6 +197,9 @@
     (define null-qlist? (%apply-proc null-list?))
     (define qlist-pair? (%apply-proc pair?))
     (define qlist-not-pair? (%apply-proc not-pair?))
+
+    (define (qlist= elt= . qlst*)
+      (apply list= elt= (map! qlist->list qlst*)))
 
     (define qlist-length (%apply-proc length))
 

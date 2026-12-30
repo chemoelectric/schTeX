@@ -131,6 +131,21 @@
 (test-assert (not (proper-qlist? (list->qlist '(1 2 3 4 . 5)))))
 (test-assert (dotted-qlist? (list->qlist '(1 2 3 4 . 5))))
 
+(test-assert (qlist-null? (qlist)))
+(test-assert (not (qlist-null? (qlist 1 2 3 4 5))))
+(test-assert (null-qlist? (qlist)))
+(test-assert (not (null-qlist? (qlist 1 2 3 4 5))))
+(test-assert (not (qlist-pair? (qlist))))
+(test-assert (qlist-pair? (qlist 1 2 3 4 5)))
+(test-assert (qlist-not-pair? (qlist)))
+(test-assert (not (qlist-not-pair? (qlist 1 2 3 4 5))))
+
+(test-assert (qlist= eq?))
+(test-assert (qlist= eq? (qlist 'a)))
+(test-assert (qlist= = (qlist 1 2 3) (qlist 1 2 3) (qlist 1 2 3)))
+(test-assert (not (qlist= = (qlist 1 2 3) (qlist 1 2 3) (qlist 1 2))))
+(test-assert (not (qlist= = (qlist 1 2 3) (qlist 1 2.1 3))))
+
 ;;;---------------------------------------------------------------------
 
 (format #t "~5@a success~%\
